@@ -394,3 +394,29 @@ test('counted chords in Swing Life Away stay anchored when wrapped and transpose
   expect(await lyricBox()).toBe(true);
   await expect(page.locator('#chords')).not.toContainText('×');
 });
+
+test('tablet Back returns to the song and then the same library position', async ({page}) => {
+  await page.setViewportSize({width:768,height:900});
+  await openOffline(page);
+  await page.locator('#toggle').click();
+  await page.locator('#search').fill('a');
+  const row=page.locator('#list .item').nth(30);
+  await row.scrollIntoViewIfNeeded();
+  const position=await page.evaluate(()=>scrollY);
+  await row.click();
+  const title=await page.locator('#title').textContent();
+  await page.locator('#play').click();
+  await page.goBack();
+  await expect(page.locator('#score')).toBeVisible();
+  await expect(page.locator('#exit-play')).toBeHidden();
+  await expect(page.locator('#title')).toHaveText(title);
+  await page.goBack();
+  await expect(page.locator('#search')).toHaveValue('a');
+  await expect(row).toBeVisible();
+  expect(Math.abs(await page.evaluate(()=>scrollY)-position)).toBeLessThan(2);
+  await row.click();
+  await page.locator('#play').click();
+  await page.locator('#exit-play').click();
+  await page.locator('#toggle').click();
+  await expect(row).toBeVisible();
+});

@@ -1055,12 +1055,19 @@ input:focus-visible,select:focus-visible {
 @keyframes beat-pulse { 0%,100% { transform: translateY(3px) } 18% { transform: translateY(-4px) } }
 @media(max-width:480px){ .playing #play-bar { padding: 4px 8px; gap: 6px } #play-bar button { padding: 5px 8px; font-size: .84rem } }
 
+body:not(.browse) #toggle .bars { height: 2px }
+body:not(.browse) #toggle .bars::before, body:not(.browse) #toggle .bars::after {
+  width: 9px; left: 0; top: 0; transform-origin: 1px center;
+}
+body:not(.browse) #toggle .bars::before { transform: rotate(45deg) }
+body:not(.browse) #toggle .bars::after { transform: rotate(-45deg) }
+
     </style>
   </head>
   <body>
     <header>
       <div class="brand">
-        <button id="toggle" type="button" aria-label="Menu knihovny" data-en-aria-label="Library menu" aria-controls="library" aria-expanded="false"><span class="bars"></span>
+        <button id="toggle" type="button" aria-label="Zpět mezi knihovnou a skladbou" data-en-aria-label="Back between library and song" aria-controls="library" aria-expanded="false"><span class="bars"></span>
         </button><b data-en="KK Songbook">Zpěvník KK</b></div>
       <div>
         <button id="language" type="button">
@@ -1106,6 +1113,7 @@ input:focus-visible,select:focus-visible {
               <p id="settings-status" role="status" hidden></p>
               <button id="export-notes">Export připomínek</button>
             </section>
+            <p id="offline-ready" hidden data-en="Ready to open offline">Zpěvník je připravený offline</p>
             <a id="share-songbook" href="https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/index.html" target="_blank" rel="noopener"><img alt="" width="540" height="540" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAhwAAAIcAQAAAACVhUrRAAAEBElEQVR4nO1dUa7jIAw0aP+TG7z7H2tvEE7gFRiMidMnrVKqpJlR1ZKUWOmAZTMQGphOI8XzNohgxAOceIATD3DiAU48wIkHOPEAJx7gxAOceICTK3NCXNCPl1rmrb/TwrzlmvnbVqGeZ+btOj8nwogDOJnMySI+xHLU3UReKYSVQgiHldE6R0CPfRAnIWQHoRJrciGFWmhxRyAFrTzjTk4gnrm4AUY8wInHH38qLBzKO6U1e1AKTFRDTik7gFgPcPJE32HxlxRo4bBsxY+27D6tPOdOIow4gJN7+A6PX4R2hlNOzsR9NADxRX9OhBEHcDKZk5RHMKIGhB8OP1kikBFNLhdkuWDdV37/nZxCPHe5AEY8wMnLuDPEkRRkmCNlLUg65yMUiD0COttTOAkiQZeAYqd7RGrjv/mkym6iwolw/fY7OYd48voCGPEAJwfQmZo6Gcp9AjTPh44v+arOk7ZrMTd6BHS2x2gFS9bQOK1WCshidXGWLK+18zUmpZW64HadnxNhxAGczF2Tk1GiSYZOg5YY1FfjmElSiUEVWJNzAPTYB/kOibNQSc/Ua+Rlk7qWueUDrGe7QRNHGJk+N7rs07ZQCv2wJG9GiNNFOWgdD3Dy9ZxQy7uaaLCYddQlrOQDU7B6AnK2OzRxhJHpzyAsRlvjvTf1Ac74VALGOy+AHvv1nJA6iH1Cp8INfLpGrR4EreDqTRxhZOp4h6sivdVVoO2MDnzayuq6RlSE67feSYQRB3ByZU7IJ2ZkxjU2ElmZGnHnPk0cYWS2VkB2OEMtSXMeVA+blI2c7QXQY5+ls5HArLqpddpgp0/0tEgE37l8E0cYmb6ugKsOQHZtm0DlAl3GpkEHWsEx0GMfprNt7cy4eMBWHrI1+M4NmjjCyAfWs5GuYTNjnD7SkVRN9QRo1L8BPfZxWgFJoFFtTZe3mfqDQyFnu3oTRxj5zFpQHsc7u+Wgw4VdmkPreICTp+psPESi3aagNsGD71y+iSOMfEArIPOs6DA92mr6aVP4zgugx349JzQqZtRHNOOSg1pZHxU1FZCzXbuJI4x8gpMlu0Le7kPiTnlOZ3+FkRSw18droMc+hZOgWMuhvmsuVwKQ7NWmu7TNuJNziCevL4ARD3Dy214f8hnKu+4IWncHXTbZF7Tu0mbqFIBYD3Dy9ZzQMKix0zr6xKhq1OOf70CjvkkTRxiZvl+B24laoP+J0PZ4z7tLyb7uDWgdD3DyRN8hzdzSWhM28/ibugxytps0cYSR2ZzwuKhAsTuZC8OGumidQ6DHPvT/Rtk8Cjfsz7Z7tAdzozdo4ggjczgJR//j9p9IaB0PcOIBTjzAiQc48QAnHuDEA5x4gBMPcOIBTjy+jJN/8+fGw2DGPy4AAAAASUVORK5CYII="><span data-en="Download the latest songbook">Stáhnout nejnovější zpěvník</span>
           </a></div>
         </details>
@@ -1118,7 +1126,7 @@ input:focus-visible,select:focus-visible {
         <div id="play-bar"><span id="playing-title"></span>
           <span id="beat" hidden aria-hidden="true">●</span>
           <button id="play-controls-toggle" aria-expanded="false" aria-controls="play-controls" data-en="Playback">Přehrávání</button>
-          <button id="exit-play" data-en="Exit play mode">Zavřít hraní</button></div>
+          <button id="exit-play" data-en="Back to song">Zpět na skladbu</button></div>
         <div id="play-controls" hidden>
           <div><button id="auto-scroll" aria-pressed="false" data-en="Auto-scroll">Autoposun</button>
             <label><span data-en="Speed">Rychlost</span> <input type="range" id="scroll-speed" min="5" max="100" value="25"><output for="scroll-speed"></output></label></div>
@@ -1254,12 +1262,46 @@ function rememberLibrary(){
  try{sessionStorage.setItem('zpevnik.library-view',JSON.stringify(libraryView))}catch(ignore){}
 }
 window.addEventListener('pagehide',rememberLibrary);
+var songScroll=0;
+function compactLayout(){return matchMedia('(max-width:1100px),(pointer:coarse),(hover:none)').matches}
+function showLibrary(open){
+ document.body.classList.toggle('browse',open);
+ el('toggle').setAttribute('aria-expanded',String(open));
+ if(open)el('list').scrollTop=libraryView.top||0;
+ window.scrollTo(0,open?libraryView.page||0:songScroll);
+}
+function pushView(view){
+ if(compactLayout()){
+  try{history.pushState({songbookView:view},'')}catch(ignore){}
+ }
+}
+function prepareHistory(){
+ if(!compactLayout() || (history.state && history.state.songbookView))return;
+ try{
+  history.replaceState({songbookView:'library'},'');
+  if(!document.body.classList.contains('browse'))pushView('song');
+ }catch(ignore){}
+}
+function backView(){
+ if(compactLayout() && history.state && ['play','song'].indexOf(history.state.songbookView)>=0){
+  history.back();return;
+ }
+ if(document.body.classList.contains('playing'))playMode(false);
+ else showLibrary(true);
+}
+window.addEventListener('popstate',function(event){
+ var view=event.state && event.state.songbookView;
+ if(!view)return;
+ if(document.body.classList.contains('browse'))rememberLibrary();
+ if(document.body.classList.contains('playing') && view!=='play')playMode(false);
+ showLibrary(view==='library');
+ if(view==='play'&&!document.body.classList.contains('playing'))playMode(true);
+ rememberLibrary();
+});
 el('toggle').onclick=function(){
- rememberLibrary();
- var opened=document.body.classList.toggle('browse');el('toggle').setAttribute('aria-expanded',String(opened));
- if(opened)el('list').scrollTop=libraryView.top||0;
- window.scrollTo(0,opened?libraryView.page||0:0);
- rememberLibrary();
+ prepareHistory();
+ if(!document.body.classList.contains('browse')){backView();return}
+ rememberLibrary();pushView('song');showLibrary(false);rememberLibrary();
 };
 function formatLibraryDate(song){
  var stamp=songDate(song);
@@ -1304,7 +1346,8 @@ el('clear-search').onclick=function(){
 };
 function openSong(s,button){
  rememberLibrary();
- current=s;loadSongSettings();
+ if(document.body.classList.contains('browse')){prepareHistory();pushView('song')}
+ songScroll=0;current=s;loadSongSettings();
  var active=el('list').querySelector('[aria-current="true"]');
  if(active)active.setAttribute('aria-current','false');
  button.setAttribute('aria-current','true');document.body.classList.remove('browse');
@@ -1885,6 +1928,7 @@ el('play-controls-toggle').onclick=function(){
  schedulePages();
 };
 function playMode(on){
+ if(on)songScroll=window.pageYOffset;
  if(!on){
   setAutoScroll(false);setMetronome(false);touchingScore=false;
   el('play-controls').hidden=true;el('play-controls-toggle').setAttribute('aria-expanded','false');
@@ -1897,10 +1941,10 @@ function playMode(on){
  if(on){schedulePages();el('exit-play').focus()}
  else if(pageTail){pageTail.remove();pageTail=null}
  el('playing-title').textContent=current.title;
- window.scrollTo(0,0);
+ window.scrollTo(0,on?0:songScroll);
 }
-el('play').onclick=function(){playMode(!document.body.classList.contains('playing'))};
-el('exit-play').onclick=function(){playMode(false);el('play').focus()};
+el('play').onclick=function(){prepareHistory();pushView('play');playMode(true)};
+el('exit-play').onclick=backView;
 function turnPage(direction){
  yieldToScroll();
  var area=el('score');
@@ -2084,7 +2128,7 @@ document.addEventListener('keydown',function(e){
   return;
  }
  if(!document.body.classList.contains('playing'))return;
- if(e.key==='Escape')playMode(false);
+ if(e.key==='Escape')backView();
  if(['PageDown','PageUp','ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].indexOf(e.key)>=0){e.preventDefault();turnPage(['PageDown','ArrowRight','ArrowDown'].indexOf(e.key)>=0?1:-1)}
 });
 
@@ -2242,6 +2286,17 @@ document.body.classList.toggle('browse',!!libraryView.browse);
 el('toggle').setAttribute('aria-expanded',String(!!libraryView.browse));
 list();render();el('list').scrollTop=libraryView.top||0;
 if(libraryView.browse)window.scrollTo(0,libraryView.page||0);
+if(compactLayout()){
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ prepareHistory();
+ var initialView=history.state && history.state.songbookView;
+ if(initialView){showLibrary(initialView==='library');if(initialView==='play')playMode(true)}
+}
+if(location.protocol==='https:' && 'serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){
+  el('offline-ready').hidden=false;
+ }).catch(function(){});
+}
 })();
 </script>
   </body>

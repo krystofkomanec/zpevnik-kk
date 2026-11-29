@@ -1,8 +1,10 @@
 # KK Songbook
 
-**[Download the offline songbook](https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/index.html)**
+**[Open the songbook in Safari](https://krystofkomanec.github.io/zpevnik-kk/)** · **[Download the offline songbook](https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/index.html)**
 
 Open the downloaded `index.html` in your browser on a tablet, phone, or computer. The file includes the app and the song library. Once downloaded, it works offline.
+
+On iPhone or iPad, open the Safari link once while online. Wait for **Ready to open offline** under Library tools. Bookmark the page or use Share → Add to Home Screen. Open the saved shortcut once while online so its browser storage is ready too. On a tablet, Back returns from play mode to the song, then to the previous library position.
 
 ## Playing songs
 

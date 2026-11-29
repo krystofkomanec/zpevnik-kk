@@ -1048,3 +1048,10 @@ input:focus-visible,select:focus-visible {
 #beat { color: var(--accent); animation: beat-pulse var(--beat-period,667ms) linear infinite; }
 @keyframes beat-pulse { 0%,100% { transform: translateY(3px) } 18% { transform: translateY(-4px) } }
 @media(max-width:480px){ .playing #play-bar { padding: 4px 8px; gap: 6px } #play-bar button { padding: 5px 8px; font-size: .84rem } }
+
+body:not(.browse) #toggle .bars { height: 2px }
+body:not(.browse) #toggle .bars::before, body:not(.browse) #toggle .bars::after {
+  width: 9px; left: 0; top: 0; transform-origin: 1px center;
+}
+body:not(.browse) #toggle .bars::before { transform: rotate(45deg) }
+body:not(.browse) #toggle .bars::after { transform: rotate(-45deg) }

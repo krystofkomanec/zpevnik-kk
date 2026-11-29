@@ -10,7 +10,7 @@
   <body>
     <header>
       <div class="brand">
-        <button id="toggle" type="button" aria-label="Menu knihovny" data-en-aria-label="Library menu" aria-controls="library" aria-expanded="false"><span class="bars"></span>
+        <button id="toggle" type="button" aria-label="Zpět mezi knihovnou a skladbou" data-en-aria-label="Back between library and song" aria-controls="library" aria-expanded="false"><span class="bars"></span>
         </button><b data-en="KK Songbook">Zpěvník KK</b></div>
       <div>
         <button id="language" type="button">
@@ -56,6 +56,7 @@
               <p id="settings-status" role="status" hidden></p>
               <button id="export-notes">Export připomínek</button>
             </section>
+            <p id="offline-ready" hidden data-en="Ready to open offline">Zpěvník je připravený offline</p>
             <a id="share-songbook" href="https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/index.html" target="_blank" rel="noopener"><img alt="" width="540" height="540" src="data:image/png;base64,{{share_png}}"><span data-en="Download the latest songbook">Stáhnout nejnovější zpěvník</span>
           </a></div>
         </details>
@@ -68,7 +69,7 @@
         <div id="play-bar"><span id="playing-title"></span>
           <span id="beat" hidden aria-hidden="true">●</span>
           <button id="play-controls-toggle" aria-expanded="false" aria-controls="play-controls" data-en="Playback">Přehrávání</button>
-          <button id="exit-play" data-en="Exit play mode">Zavřít hraní</button></div>
+          <button id="exit-play" data-en="Back to song">Zpět na skladbu</button></div>
         <div id="play-controls" hidden>
           <div><button id="auto-scroll" aria-pressed="false" data-en="Auto-scroll">Autoposun</button>
             <label><span data-en="Speed">Rychlost</span> <input type="range" id="scroll-speed" min="5" max="100" value="25"><output for="scroll-speed"></output></label></div>
