@@ -309,6 +309,23 @@ button:disabled {
 #harp {
   font-weight: bold;
 }
+@media (max-width: 600px) {
+  #score .line, #score .progression-text {
+    text-wrap: balance;
+  }
+  #score .lyrics-only {
+    padding-top: 0;
+  }
+  #score .line {
+    margin-bottom: .28em;
+  }
+  #score .section {
+    margin: 1.25em 0 .55em;
+  }
+  #score .stanza-block:first-child > .section:first-child {
+    margin-top: .5em;
+  }
+}
 .progression>.word {
   line-height: 0;
 }

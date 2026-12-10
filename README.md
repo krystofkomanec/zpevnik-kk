@@ -69,7 +69,7 @@ Uploaded PDFs are stored in the repository and inherit its visibility.
 ## Library statistics
 
 <!-- statistics:start -->
-**601 songs** · 1 added · 452 revisions since tracking began.
+**601 songs** · 1 added · 453 revisions since tracking began.
 
 ```mermaid
 pie showData
@@ -84,11 +84,12 @@ The initial 600 arrangements form the baseline. Each subsequent entry records th
 
 ```text
 2026-11  ████████████████████████  1 added · 447 updated
-2026-12  █  0 added · 5 updated
+2026-12  █  0 added · 6 updated
 ```
 
 | Date | Song | Change | Revision | Contributor |
 |---|---|---|---:|---|
+| 2026-12-10 | Petr Hapka – Dívám se, dívám | Updated | 3 | krystofkomanec |
 | 2026-12-10 | Olympic – Dej mi víc své lásky (kapo 2) | Updated | 2 | krystofkomanec |
 | 2026-12-10 | Bob Dylan – Blowin’ in the Wind | Updated | 4 | krystofkomanec |
 | 2026-12-10 | Samson – Už to nenapravím | Updated | 3 | krystofkomanec |
