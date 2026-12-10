@@ -1217,8 +1217,11 @@ body.browse #resume-song:not([hidden]) {
         <label><span data-en="Issue">Problém</span>
           <select id="report-kind">
             <option value="missing-chord" data-en="Missing chord">Chybí akord</option>
+            <option value="wrong-chord" data-en="Wrong chord">Chybný akord</option>
             <option value="move-chord" data-en="Move a chord">Posunout akord</option>
             <option value="lyrics" data-en="Incorrect lyrics">Chybný text</option>
+            <option value="line-break" data-en="Wrong line break">Špatné zalomení</option>
+            <option value="section-break" data-en="Wrong section break">Špatně rozdělený text</option>
           </select>
         </label>
         <label><span data-en="Note (optional)">Poznámka (nepovinná)</span><textarea id="report-detail" rows="2"></textarea>
@@ -2029,10 +2032,11 @@ var notePrefix='zpevnik.line-note.',selectedLine=null,triggerRow=null;
 function openReport(row){
  if(!row)return;
  var index=Number(row.dataset.sourceLine),lines=current.cho.split(/\r?\n/);
- selectedLine={song:current.title,artist:current.artist,file:current.file,id:current.id,revision:current.revision||1,
-  libraryVersion:libraryVersion,line:index+1,section:row.dataset.section||'',block:Number(row.closest('.stanza-block').dataset.block),source:lines[index],displayShift:shift};
+ selectedLine={revision:current.revision||1,line:index+1};
+ if(current.id)selectedLine.id=current.id;else selectedLine.file=current.file;
  triggerRow=row;
- el('report-context').textContent=[current.title,selectedLine.section||t('Blok ','Block ')+selectedLine.block,t('řádek ','line ')+(index+1)].filter(Boolean).join(' · ');
+ var section=row.dataset.section||t('Blok ','Block ')+row.closest('.stanza-block').dataset.block;
+ el('report-context').textContent=[current.title,section,t('řádek ','line ')+(index+1)].join(' · ');
  el('report-text').textContent=lines[index];el('report-detail').value='';el('report-error').textContent='';
  el('report-overlay').hidden=false;el('report-kind').focus();
 }
@@ -2043,7 +2047,7 @@ function closeReport(){
 el('report-cancel').onclick=closeReport;
 el('report-form').onsubmit=function(event){
  event.preventDefault();if(!selectedLine)return;
- var record=selectedLine;record.type=el('report-kind').value;record.detail=el('report-detail').value;record.created=new Date().toISOString();
+ var record=selectedLine;record.type=el('report-kind').value;if(shift)record.displayShift=shift;var detail=el('report-detail').value.trim();if(detail)record.detail=detail;record.created=new Date().toISOString();
  try{localStorage.setItem(notePrefix+Date.now()+'.'+Math.random().toString(36).slice(2),JSON.stringify(record))}
  catch(error){el('report-error').textContent=t('Připomínku se nepodařilo uložit.','Could not save this report.');return}
  triggerRow.classList.add('reported');closeReport();reportCount();
@@ -2082,7 +2086,14 @@ function downloadJson(filename,data){
  var link=make('a');link.download=filename;link.href=url;document.body.appendChild(link);link.click();link.remove();
  setTimeout(function(){URL.revokeObjectURL(url)},30000);
 }
-el('export-notes').onclick=function(){downloadJson('songbook-reports.json',reports())};
+function exportReport(record){
+ var item={revision:record.revision,line:record.line,type:record.type};
+ if(record.id)item.id=record.id;else item.file=record.file;
+ if(record.detail)item.detail=record.detail;
+ if(record.displayShift && /^(missing-chord|move-chord|wrong-chord)$/.test(record.type))item.displayShift=record.displayShift;
+ return item;
+}
+el('export-notes').onclick=function(){downloadJson('songbook-reports.json',reports().map(exportReport))};
 function settingsMessage(message){
  var status=el('settings-status');status.hidden=false;status.textContent=message;
 }
