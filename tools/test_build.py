@@ -47,7 +47,6 @@ class BuildTests(unittest.TestCase):
         shutil.copy(build.ROOT / 'cteni.js', self.root)
         (self.root / 'README.md').write_text(
             '<!-- statistics:start -->\n<!-- statistics:end -->\n'
-            '<!-- pending:start -->\n<!-- pending:end -->\n'
         )
         self.git('init', '-q')
         self.git('config', 'user.name', 'Arrangement Editor')

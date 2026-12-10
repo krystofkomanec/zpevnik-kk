@@ -438,3 +438,16 @@ test('fresh visits open the library and can resume the last choice', async ({pag
   await next.locator('#home-button').click();
   await expect(next.locator('article')).toBeHidden();
 });
+
+test('tapping outside a report dismisses it and returns focus to the line', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 740});
+  await openOffline(page);
+  const line = page.locator('#score .line').first();
+  await line.press('Enter');
+  await page.locator('#report-detail').click();
+  await expect(page.locator('#report-form')).toBeVisible();
+  await page.locator('#report-overlay').click({position: {x: 4, y: 4}});
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(line).toBeFocused();
+  await expect(page.locator('#export-notes')).toBeDisabled();
+});

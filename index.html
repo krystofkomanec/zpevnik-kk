@@ -2045,6 +2045,14 @@ function closeReport(){
  if(triggerRow){triggerRow.focus();triggerRow=null}
 }
 el('report-cancel').onclick=closeReport;
+var reportOverlay=el('report-overlay'),startedOnBackdrop=false;
+reportOverlay.addEventListener('pointerdown',function(event){
+ startedOnBackdrop=event.target===reportOverlay;
+});
+reportOverlay.addEventListener('click',function(event){
+ if(event.target===reportOverlay && (startedOnBackdrop || !window.PointerEvent))closeReport();
+ startedOnBackdrop=false;
+});
 el('report-form').onsubmit=function(event){
  event.preventDefault();if(!selectedLine)return;
  var record=selectedLine;record.type=el('report-kind').value;if(shift)record.displayShift=shift;var detail=el('report-detail').value.trim();if(detail)record.detail=detail;record.created=new Date().toISOString();
