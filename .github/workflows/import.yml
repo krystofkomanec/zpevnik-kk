@@ -24,10 +24,20 @@ jobs:
         run: python3 -m unittest discover -s tools
       - name: Build songbook
         env:
+          FAIL_ON_IMPORT_ERROR: 'true'
           REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
         run: python3 tools/build.py
       - name: Check arrangements
         run: python3 tools/check_arrangements.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify the built reader before publishing
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
       - name: Save converted songs
         run: |
           git config user.name 'github-actions[bot]'

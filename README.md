@@ -12,7 +12,7 @@ Search by title or artist to see lyrics, chords and guitar fingerings. In **Play
 
 ## Add a song or report a correction
 
-Upload one PDF per song to the [song inbox](https://github.com/krystofkomanec/zpevnik-kk/upload/main/inbox), named `Artist - Title.pdf`. Contributors with write access can upload. Converted songs appear in the next library update.
+Upload one PDF per song to the [song inbox](https://github.com/krystofkomanec/zpevnik-kk/upload/main/inbox), named `Artist - Title.pdf`. Contributors with write access can upload directly. Other GitHub users can add a PDF to their fork and open a pull request. After it is merged and converted, the song appears in the next library update.
 
 To report a correction, long-press or right-click the affected line. Use **Library tools → Export reports** to share your notes.
 
@@ -23,8 +23,12 @@ To report a correction, long-press or right-click the affected line. Use **Libra
 
 ```mermaid
 pie showData
-    title Song collection
-    "Czech" : 463
+    title Lyrics languages
+    "Czech" : 451
     "English" : 138
+    "Slovak" : 9
+    "Italian" : 1
+    "No lyrics" : 1
+    "Polish" : 1
 ```
 <!-- statistics:end -->

@@ -451,3 +451,44 @@ test('tapping outside a report dismisses it and returns focus to the line', asyn
   await expect(line).toBeFocused();
   await expect(page.locator('#export-notes')).toBeDisabled();
 });
+
+test('report history, damaged notes and keyboard playback controls', async ({page}) => {
+  await page.setViewportSize({width:360,height:740});
+  await openOffline(page);
+  await page.locator('#play').click();
+  const line=page.locator('#score .line').first();
+  await line.press('Enter');
+  await page.goBack();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(page.locator('body')).toHaveClass(/playing/);
+  await expect(line).toBeFocused();
+  await page.goForward();
+  await expect(page.locator('#report-form')).toBeVisible();
+  await page.evaluate(()=>localStorage.setItem('zpevnik.line-note.broken','{'));
+  await page.locator('#report-form [type=submit]').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(page.locator('#export-notes')).toBeEnabled();
+  await page.locator('#play-controls-toggle').click();
+  for(const id of ['scroll-speed','beat-tempo']){
+    const slider=page.locator('#'+id), value=Number(await slider.inputValue());
+    await slider.press('ArrowRight');
+    expect(Number(await slider.inputValue())).toBeGreaterThan(value);
+    await expect(page.locator('#page-count')).toContainText('Strana 1 ');
+  }
+});
+
+test('offers the updated app independently of the song library', async ({page}) => {
+  await openOffline(page);
+  const manifest=JSON.parse(await fs.readFile(path.join(__dirname,'..','version.json'),'utf8'));
+  const privateBuild=await page.evaluate(()=>window.privateRepository);
+  await page.route(privateBuild?'https://api.github.com/repos/**':'https://raw.githubusercontent.com/**',
+    route=>route.fulfill({json:{...manifest,appBuild:'different'}}));
+  await page.locator('#library-tools > summary').click();
+  await page.locator('#check-library').click();
+  if(privateBuild){
+    await page.locator('#library-token').fill('offline-test-fixture');
+    await page.locator('#private-update').click();
+  }
+  await expect(page.locator('#update-app')).toBeVisible();
+  await expect(page.locator('#update-library')).toBeHidden();
+});

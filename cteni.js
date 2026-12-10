@@ -94,6 +94,12 @@ function backView(){
 }
 window.addEventListener('popstate',function(event){
  var view=event.state && event.state.songbookView;
+ if(event.state && Number.isInteger(event.state.reportLine)){
+  var row=el('score').querySelector('[data-source-line="'+event.state.reportLine+'"]');
+  if(row)openReport(row,true);
+  return;
+ }
+ if(selectedLine){hideReport();return}
  if(!view)return;
  if(document.body.classList.contains('browse'))rememberLibrary();
  if(document.body.classList.contains('playing') && view!=='play')playMode(false);
@@ -795,8 +801,12 @@ function groupStanzas(score){
  });
 }
 var notePrefix='zpevnik.line-note.',selectedLine=null,triggerRow=null;
-function openReport(row){
- if(!row)return;
+function openReport(row,restoring){
+ if(!row || selectedLine)return;
+ if(!restoring){
+  var state=history.state||{songbookView:document.body.classList.contains('playing')?'play':'song'};
+  try{history.pushState(Object.assign({},state,{reportLine:Number(row.dataset.sourceLine)}),'')}catch(ignore){}
+ }
  var index=Number(row.dataset.sourceLine),lines=current.cho.split(/\r?\n/);
  selectedLine={revision:current.revision||1,line:index+1};
  if(current.id)selectedLine.id=current.id;else selectedLine.file=current.file;
@@ -807,6 +817,10 @@ function openReport(row){
  el('report-overlay').hidden=false;el('report-kind').focus();
 }
 function closeReport(){
+ if(history.state && Number.isInteger(history.state.reportLine)){history.back();return}
+ hideReport();
+}
+function hideReport(){
  el('report-overlay').hidden=true;selectedLine=null;
  if(triggerRow){triggerRow.focus();triggerRow=null}
 }
@@ -831,7 +845,10 @@ function reports(){
  for(var i=0;i<localStorage.length;i++){
   var key=localStorage.key(i);
   if(!key || key.indexOf(notePrefix)!==0)continue;
-  var record=JSON.parse(localStorage.getItem(key));
+  var record;
+  try{record=JSON.parse(localStorage.getItem(key))}catch(ignore){continue}
+  if(!record || !(typeof record.id==='string' || typeof record.file==='string') ||
+     !Number.isInteger(record.line) || record.line<1)continue;
   var resolved=resolveSongKey(record.file);
   if(!record.id && resolved && resolved.indexOf('id:')===0){
    record.id=resolved.slice(3);
@@ -839,7 +856,7 @@ function reports(){
   }
   items.push(record);
  }
- return items.sort(function(a,b){return a.created.localeCompare(b.created)});
+ return items.sort(function(a,b){return String(a.created||'').localeCompare(String(b.created||''))});
 }
 function markReports(score){
  try{
@@ -966,6 +983,7 @@ document.addEventListener('keydown',function(e){
  }
  if(!document.body.classList.contains('playing'))return;
  if(e.key==='Escape')backView();
+ if(e.target.closest('input,select,textarea,[contenteditable=true]'))return;
  if(['PageDown','PageUp','ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].indexOf(e.key)>=0){e.preventDefault();turnPage(['PageDown','ArrowRight','ArrowDown'].indexOf(e.key)>=0?1:-1)}
 });
 
@@ -1089,11 +1107,14 @@ function requestLibrary(check){
    var data=JSON.parse(request.responseText);
    if(!check){installLibrary(data);return}
    if(typeof data.version!=='number'||data.version<1||data.version%1!==0)throw Error('version');
+   var differentApp=typeof data.appBuild==='string' && data.appBuild!==appBuild;
+   el('update-app').hidden=!differentApp;
    var newer=data.version>libraryVersion;
    el('update-library').hidden=!newer;el('update-fallback').hidden=true;
    var versions=t('Místní verze ','Local version ')+libraryVersion+t(' · GitHub ',' · GitHub ')+data.version;
    updateMessage((newer?'Je dostupná aktualizace. ':'Data jsou aktuální. ')+versions,
     (newer?'Update available. ':'Library is up to date. ')+versions);
+   if(differentApp)el('update-status').textContent+=t(' Je k dispozici jiné vydání aplikace.',' A different app build is available.');
   }catch(error){failed()}
  };
  request.onerror=request.ontimeout=failed;
@@ -1124,6 +1145,9 @@ list();render();showLibrary(startHome);
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 prepareHistory();
 if(!startHome && initialView==='play')playMode(true);
+if(!startHome && history.state && Number.isInteger(history.state.reportLine)){
+ openReport(el('score').querySelector('[data-source-line="'+history.state.reportLine+'"]'),true);
+}
 if(location.protocol==='https:' && 'serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){
   el('offline-ready').hidden=false;

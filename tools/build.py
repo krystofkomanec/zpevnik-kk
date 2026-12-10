@@ -1,6 +1,8 @@
 """Import new inbox PDFs and build the offline library from individual ChordPro files."""
 import base64
 import hashlib
+import html
+from collections import Counter
 import os
 import json
 import re
@@ -28,6 +30,15 @@ def lyrics_language(chordpro):
     words = set(re.findall(r'[^\W\d_]+', lyrics))
     english = set("the you your yours i i'm my me mine is are it it's was were be been being of to through they them he she we us our their in on by with as but when where why what how this that these those all will would could should said have has had only know day night heart love never always and for from who take can don't just not".split())
     czech = set("já ty mě mně můj má moje mi se si jsme jsem jsi jsou být byl byla když jak kde kdo co že už tě tebe jeho její tak aby ale jen až na za do od pro při bez pod nad ten ta tohle který které mám máš víš proč kde zas není jako stále tvůj tvá svůj nebo pak než nás vás jí nic však jenom".split())
+    if not words:
+        return 'zxx'
+    for code, markers in {
+        'sk': 'som keď ktorý iba nie niečo čo ako ešte mojeho chcem máš byť všetko veľmi',
+        'it': 'una sono nella gli che della non per questo mattina partigiano',
+        'pl': 'się jest mnie niech przez gdy który czy tylko moja nie mała',
+    }.items():
+        if len(words.intersection(markers.split())) >= 3:
+            return code
     en_score = len(words & english)
     cs_score = len(words & czech) + min(4, sum(bool(re.search('[ěščřžýáíéúůťďň]', w)) for w in words))
     if en_score >= 2 and en_score > cs_score:
@@ -49,15 +60,13 @@ def song_change(path, revision):
 
 
 def update_readme(songs):
-    english = sum(song.get('lyricsLanguage') == 'en' for song in songs)
-    chart = f"""**{len(songs)} songs**
-
-```mermaid
-pie showData
-    title Song collection
-    "Czech" : {len(songs) - english}
-    "English" : {english}
-```"""
+    names = {'cs':'Czech', 'en':'English', 'sk':'Slovak', 'it':'Italian', 'pl':'Polish',
+             'zxx':'No lyrics', 'und':'Undetermined'}
+    counts = Counter(song['lyricsLanguage'] for song in songs)
+    chart = '\n'.join([f'**{len(songs)} songs**', '', '```mermaid', 'pie showData',
+                       '    title Lyrics languages',
+                       *(f'    "{names.get(code, code)}" : {count}' for code, count in counts.most_common()),
+                       '```'])
     path = ROOT / 'README.md'
     start, end = '<!-- statistics:start -->', '<!-- statistics:end -->'
     before, section = path.read_text().split(start)
@@ -146,6 +155,7 @@ def import_pdfs(state, arrangements, previous, catalog):
             if entry and not entry.get('generated'):
                 raise ValueError('Revised source for a manually edited arrangement; review before replacing')
             cho = convert(path, artist, title).rstrip() + '\n'
+            cho += '{language: ' + lyrics_language(cho) + '}\n'
             arrangements[file] = (target, identifier, cho)
             provenance[file] = path.relative_to(ROOT)
             state[key] = dict(sha256=digest, file=file, generated=True, generatedHash=digest_text(cho))
@@ -153,7 +163,7 @@ def import_pdfs(state, arrangements, previous, catalog):
         except (ValueError, subprocess.CalledProcessError) as error:
             print(f'Review required: {key}: {error}')
             catalog.append(dict(name=path.name, title=title, artist=artist, format='PDF',
-                                inbox=key, lyricsLanguage=language))
+                                inbox=key, reason=str(error), lyricsLanguage=language))
     return provenance
 
 
@@ -182,6 +192,15 @@ def build():
         arrangements[file] = (path, identifier, cho)
     provenance = import_pdfs(state, arrangements, previous, catalog)
 
+    rejected = [item for item in catalog if item.get('reason')]
+    if rejected and os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+            summary.write('### PDF imports requiring attention\n\n')
+            for item in rejected:
+                summary.write(f"- <code>{html.escape(item['inbox'])}</code>: {html.escape(item['reason'])}\n")
+    if rejected and os.environ.get('FAIL_ON_IMPORT_ERROR') == 'true':
+        raise ValueError(f'{len(rejected)} PDF import(s) require attention before publication')
+
     by_prior_file = {}
     new = []
     pending_sources = []
@@ -205,9 +224,10 @@ def build():
             return match[1].strip() if match else ''
         title = directive('title') or song.get('title') or path.stem
         song.update(file=file, id=identifier, cho=cho, title=title, artist=directive('artist'))
+        language = directive('language') or song.get('lyricsLanguage') or lyrics_language(cho)
+        song['lyricsLanguage'] = language
         if not prior or file in provenance:
-            language = lyrics_language(cho)
-            song.update(lyricsLanguage=language, lang=chord_notation(cho, language))
+            song['lang'] = chord_notation(cho, language)
         if prior and prior['file'] != file:
             song['legacyFiles'] = list(dict.fromkeys([*prior.get('legacyFiles', []), prior['file']]))
         tab_files = re.findall(r'^\{image: src="(tabs/[a-z0-9-]+\.png)"\}$', cho, re.M)
@@ -251,7 +271,13 @@ def build():
     # Keep the empty catalog field for older offline readers.
     catalog=[]
     payload.write_text(dump(dict(schema=1,version=version,songs=songs,catalog=catalog))+'\n')
-    (ROOT/'version.json').write_text(dump(dict(version=version,count=len(songs)))+'\n')
+    assets = ROOT / 'app'
+    fingerprint = hashlib.sha256()
+    for asset in ('songbook.html', 'songbook.css', 'share.png', 'sw.js'):
+        fingerprint.update((assets / asset).read_bytes())
+    fingerprint.update((ROOT / 'cteni.js').read_bytes())
+    app_build = fingerprint.hexdigest()[:16]
+    (ROOT/'version.json').write_text(dump(dict(version=version, count=len(songs), appBuild=app_build))+'\n')
     # Escape HTML end tags inside song data before embedding it in a script element.
     data='var songs='+dump(songs)+';\nvar catalog='+dump(catalog)+';'
     library.write_text(data+'\n')
@@ -259,9 +285,8 @@ def build():
     visibility=os.environ.get('REPOSITORY_PRIVATE','true').lower()
     if visibility not in ('true','false'):
         raise ValueError('Invalid repository visibility')
-    assets = ROOT / 'app'
     library_script = (data.replace('<', '\\u003c') + '\nvar libraryVersion=' + str(version)
-                      + ';var privateRepository=' + visibility + ';')
+                      + ';var appBuild=' + dump(app_build) + ';var privateRepository=' + visibility + ';')
     parts = {
         'styles': (assets / 'songbook.css').read_text(),
         'share_png': base64.b64encode((assets / 'share.png').read_bytes()).decode('ascii'),

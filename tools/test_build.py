@@ -71,7 +71,7 @@ class BuildTests(unittest.TestCase):
         original = self.root / 'ChordPro/Original.cho'
         original.write_text(ORIGINAL)
         revision = dict(revision=2, author='First Editor', date='2024-01-01T00:00:00+00:00')
-        legacy = dict(file='Original.cho', title='Song', artist='Artist', lang='cz',
+        legacy = dict(file='Original.cho', title='Song', artist='Artist', lang='cz', lyricsLanguage='en',
                       cho=ORIGINAL, note='Editorial note', revision=2, changes=[revision],
                       addedAt='2023-06-03', sourceDate='2023-06-02',
                       sourceTimestamp='2023-06-02T12:34:56')
