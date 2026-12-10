@@ -171,6 +171,37 @@ def digest_text(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def preview_library(songs):
+    """Render a readable library for file previews that do not execute scripts."""
+    entries = []
+    for song in sorted(songs, key=lambda s: (s['title'].casefold(), s['artist'].casefold())):
+        heading = ' · '.join(filter(None, (song['title'], song['artist'])))
+        lines = []
+        images = []
+        for line in song['cho'].splitlines():
+            if line.startswith('#'):
+                continue
+            directive = re.fullmatch(r'\{([^}:]+)(?::\s*([^}]*))?\}', line.strip())
+            if not directive:
+                lines.append(line)
+                continue
+            key, value = directive[1].lower(), directive[2] or ''
+            if key in ('comment', 'c', 'subtitle'):
+                lines.append(value)
+            elif key in ('capo', 'tempo', 'tuning') and value and value != '0':
+                label = {'capo': 'Kapodastr', 'tempo': 'Tempo', 'tuning': 'Ladění'}[key]
+                lines.append(f'{label} · {value}')
+            elif key == 'image':
+                source = re.fullmatch(r'src="([^"]+)"', value)
+                if source and source[1] in song.get('tabImages', {}):
+                    image = song['tabImages'][source[1]]
+                    images.append(f'<img alt="Tabulatura" src="data:image/png;base64,{image}">')
+        text = html.escape('\n'.join(lines).strip())
+        entries.append(f'<details><summary>{html.escape(heading)}</summary>'
+                       f'<pre>{text}</pre>{"".join(images)}</details>')
+    return '\n'.join(entries)
+
+
 def build():
     library = ROOT/'knihovna.js'
     payload = ROOT/'library.json'
@@ -291,6 +322,7 @@ def build():
         'styles': (assets / 'songbook.css').read_text(),
         'share_png': base64.b64encode((assets / 'share.png').read_bytes()).decode('ascii'),
         'library': library_script,
+        'preview_library': preview_library(songs),
         'reader': (ROOT / 'cteni.js').read_text(),
     }
     template = (assets / 'songbook.html').read_text()

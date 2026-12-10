@@ -7,7 +7,7 @@
       {{styles}}
     </style>
   </head>
-  <body class="browse">
+  <body class="browse preview-mode">
     <header>
       <div class="brand">
         <button id="toggle" type="button" aria-label="Zpět mezi knihovnou a skladbou" data-en-aria-label="Back between library and song" aria-controls="library" aria-expanded="false"><span class="bars"></span>
@@ -16,6 +16,12 @@
         <button id="language" type="button">
         </button> <button id="theme" title="Tmavý režim" data-en-title="Dark mode" aria-label="Tmavý režim" data-en-aria-label="Dark mode" aria-pressed="false">☀</button></div>
     </header>
+    <section id="file-preview">
+      <h1>Zpěvník KK</h1>
+      <p>Vyber skladbu pro zobrazení textu a akordů.</p>
+      <p><a href="https://krystofkomanec.github.io/zpevnik-kk/">Otevřít plný zpěvník v Safari</a></p>
+      {{preview_library}}
+    </section>
     <main>
       <aside id="library">
         <div class="library-title">

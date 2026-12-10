@@ -516,3 +516,19 @@ test('arrangement defaults distinguish versions and yield to local song settings
   await page.reload();
   await expect(page.locator('#beat-tempo')).toHaveValue('140');
 });
+
+test.describe('offline file preview', () => {
+  test.use({javaScriptEnabled:false, viewport:{width:390,height:844}, hasTouch:true});
+  test('shows the bundled songs and opens lyrics without running the reader', async ({page}) => {
+    await page.context().setOffline(true);
+    await page.goto(offlineFile);
+    const preview=page.locator('#file-preview');
+    const manifest=JSON.parse(await fs.readFile(path.join(__dirname,'..','version.json'),'utf8'));
+    await expect(preview.locator('details')).toHaveCount(manifest.count);
+    await expect(page.locator('#library')).toBeHidden();
+    const song=preview.locator('details').filter({has:page.locator('summary',{hasText:'500 mil'})});
+    await song.locator('summary').tap();
+    await expect(song.locator('pre')).toBeVisible();
+    await expect(song.locator('pre')).toContainText('[G]');
+  });
+});

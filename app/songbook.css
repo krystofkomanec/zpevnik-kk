@@ -1088,3 +1088,10 @@ body.browse #resume-song:not([hidden]) {
 @media(min-width: 850px) {
   body.browse #list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 16px }
 }
+
+body.preview-mode > header, body.preview-mode > main { display: none }
+#file-preview { max-width: 46rem; margin: auto; padding: 1rem }
+#file-preview summary { padding: .65rem 0; cursor: pointer }
+#file-preview details { border-bottom: 1px solid var(--edge) }
+#file-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 1rem/1.5 monospace }
+#file-preview img { max-width: 100%; height: auto }
