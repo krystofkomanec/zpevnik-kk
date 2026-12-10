@@ -1,6 +1,6 @@
 # KK Songbook
 
-[Open the songbook](https://krystofkomanec.github.io/zpevnik-kk/) · [Download for offline use](https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/index.html)
+[Open the songbook](https://krystofkomanec.github.io/zpevnik-kk/) · [Download for offline use](https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.html)
 
 Search by title or artist to see lyrics, chords and guitar fingerings. In **Play mode**, turn pages, use auto-scroll or follow the visual metronome. Each song remembers your text size, transposition and capo on this device.
 

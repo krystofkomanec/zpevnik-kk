@@ -51,7 +51,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "library-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" index.html library.json --target "$(git rev-parse HEAD)" --title "Offline Songbook · build ${GITHUB_RUN_NUMBER}" --notes "Download index.html for the complete offline songbook, or library.json to update an existing copy." --latest
+          # Older offline copies and printed QR codes use the index.html asset.
+          cp index.html zpevnik-kk.html
+          gh release create "library-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" zpevnik-kk.html index.html library.json --target "$(git rev-parse HEAD)" --title "Offline Songbook · build ${GITHUB_RUN_NUMBER}" --notes "Download zpevnik-kk.html for the complete offline songbook, or library.json to update an existing copy." --latest
 
       - name: Prepare Safari and offline web app
         run: |
