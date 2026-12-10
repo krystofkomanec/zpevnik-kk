@@ -492,3 +492,27 @@ test('offers the updated app independently of the song library', async ({page}) 
   await expect(page.locator('#update-app')).toBeVisible();
   await expect(page.locator('#update-library')).toBeHidden();
 });
+
+test('arrangement defaults distinguish versions and yield to local song settings', async ({page}) => {
+  await openOffline(page);
+  await page.locator('#search').fill('Amazonka');
+  await page.locator('#list .item').first().click();
+  await expect(page.locator('#title')).toHaveText('Amazonka');
+  await expect(page.locator('#cap')).toContainText('2.');
+  await page.locator('#song-settings-button').click();
+  await page.locator('#capo-fret').selectOption('4');
+  await expect(page.locator('#cap')).toContainText('4.');
+  await page.locator('#search').fill('Exitlude');
+  const versions=page.locator('#list .item');
+  await expect(versions).toHaveCount(2);
+  await expect(versions.filter({hasText:'bez kapodastru'})).toHaveCount(1);
+  await expect(versions.filter({hasText:'kapodastr 2'})).toHaveCount(1);
+  await page.locator('#search').fill('Mulholland Drive');
+  await page.locator('#list .item').first().click();
+  await expect(page.locator('#beat-tempo')).toHaveValue('158');
+  await page.locator('#play').click();
+  await page.locator('#play-controls-toggle').click();
+  await page.locator('#beat-tempo').fill('140');
+  await page.reload();
+  await expect(page.locator('#beat-tempo')).toHaveValue('140');
+});

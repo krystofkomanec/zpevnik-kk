@@ -19,13 +19,13 @@ To report a correction, long-press or right-click the affected line. Use **Libra
 ## Library
 
 <!-- statistics:start -->
-**601 songs**
+**602 songs**
 
 ```mermaid
 pie showData
     title Lyrics languages
     "Czech" : 451
-    "English" : 138
+    "English" : 139
     "Slovak" : 9
     "Italian" : 1
     "No lyrics" : 1

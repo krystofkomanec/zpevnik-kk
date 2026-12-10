@@ -129,10 +129,23 @@ def convert(path, artist, title):
         starts = [i for i,line in enumerate(lines[:-1]) if chord_row(line) and len(re.findall(r'\b[^\W\d_]{2,}\b',joined[i+1]))>=2]
     if not starts:
         raise ValueError('No chord-over-lyric section found')
+    preamble = '\n'.join(joined[:starts[0]])
+    suffix = re.search(r'\s*\((?:[ck]apo(?:dastr)?\s+(1[0-2]|[0-9])|bez kapodastru|no capo)\)$', title, re.I)
+    capo = re.search(r'(?i)\b(?:capo|kapo(?:dastr)?)\s*[:?]?\s*(?:on\s+)?(1[0-2]|[0-9])(?=\b|st\b|nd\b|rd\b|th\b)', preamble)
+    no_capo = re.search(r'(?im)^\s*(?:no capo|bez kapodastru)\s*$', preamble)
+    fret = '0' if no_capo else capo[1] if capo else None
+    if suffix:
+        if fret is None:
+            fret = suffix[1] or '0'
+        title = title[:suffix.start()]
     header = ['{title: '+title+'}', '{artist: '+artist+'}']
-    capo = re.search(r'(?im)\b(?:capo|kapodastr)\s*[:?]?\s*(\d+)','\n'.join(joined[:starts[0]]))
-    if capo and 0<int(capo[1])<=12:
-        header.append('{capo: '+capo[1]+'}')
+    if fret is not None:
+        header.append('{capo: '+fret+'}')
+    tempo = re.search(r'(?im)^\s*(?:tempo\s*[:=]?\s*(\d{2,3})(?:\s*bpm)?|(\d{2,3})\s*bpm)\s*$', preamble)
+    if tempo:
+        bpm = int(tempo[1] or tempo[2])
+        if 30 <= bpm <= 240:
+            header.append('{tempo: '+str(bpm)+'}')
     out, pending, pairs = [], [], 0
     for line,s in zip(lines[starts[0]:],joined[starts[0]:]):
         if re.fullmatch(r'(?:Page|Strana)\s*\d+(?:\s*/\s*\d+)?',s,re.I):
