@@ -7,11 +7,11 @@
       {{styles}}
     </style>
   </head>
-  <body>
+  <body class="browse">
     <header>
       <div class="brand">
         <button id="toggle" type="button" aria-label="Zpět mezi knihovnou a skladbou" data-en-aria-label="Back between library and song" aria-controls="library" aria-expanded="false"><span class="bars"></span>
-        </button><b data-en="KK Songbook">Zpěvník KK</b></div>
+        </button><button id="home-button" data-en="KK Songbook" title="Knihovna" data-en-title="Library">Zpěvník KK</button></div>
       <div>
         <button id="language" type="button">
         </button> <button id="theme" title="Tmavý režim" data-en-title="Dark mode" aria-label="Tmavý režim" data-en-aria-label="Dark mode" aria-pressed="false">☀</button></div>
@@ -22,6 +22,10 @@
           <h2 data-en="Library">Knihovna</h2>
           <p id="count" role="status"></p>
         </div>
+        <button id="resume-song" hidden>
+          <small data-en="Continue playing">Pokračovat v hraní</small>
+          <strong id="resume-title"></strong><span id="resume-artist"></span>
+        </button>
         <input type="search" id="search" placeholder="Skladba nebo interpret" data-en-placeholder="Song or artist" aria-label="Hledat" data-en-aria-label="Search">
         <label class="library-order"><span data-en="Sort by">Řadit podle</span>
           <select id="library-order">

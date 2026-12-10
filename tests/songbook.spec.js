@@ -39,7 +39,8 @@ async function openOffline(page) {
   page.on('pageerror', error => failures.push(error.message));
   await page.route(/^https?:/, route => route.abort());
   await page.goto(offlineFile);
-  await expect(page.locator('#title')).not.toBeEmpty();
+  await expect(page.locator('#library')).toBeVisible();
+  await page.locator('#list .item').first().click();
   return failures;
 }
 
@@ -419,4 +420,21 @@ test('tablet Back returns to the song and then the same library position', async
   await page.locator('#exit-play').click();
   await page.locator('#toggle').click();
   await expect(row).toBeVisible();
+});
+
+test('fresh visits open the library and can resume the last choice', async ({page})=>{
+  await page.goto(offlineFile);
+  await expect(page.locator('article')).toBeHidden();
+  await expect(page.locator('#resume-song')).toBeHidden();
+  await page.locator('#search').fill('500 mil');
+  await page.locator('#list .item').first().click();
+  await expect(page.locator('#title')).toHaveText('500 mil');
+  const next=await page.context().newPage();
+  await next.goto(offlineFile);
+  await expect(next.locator('article')).toBeHidden();
+  await expect(next.locator('#resume-title')).toHaveText('500 mil');
+  await next.locator('#resume-song').click();
+  await expect(next.locator('#title')).toHaveText('500 mil');
+  await next.locator('#home-button').click();
+  await expect(next.locator('article')).toBeHidden();
 });

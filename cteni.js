@@ -69,7 +69,6 @@ function rememberLibrary(){
 }
 window.addEventListener('pagehide',rememberLibrary);
 var songScroll=0;
-function compactLayout(){return matchMedia('(max-width:1100px),(pointer:coarse),(hover:none)').matches}
 function showLibrary(open){
  document.body.classList.toggle('browse',open);
  el('toggle').setAttribute('aria-expanded',String(open));
@@ -77,19 +76,17 @@ function showLibrary(open){
  window.scrollTo(0,open?libraryView.page||0:songScroll);
 }
 function pushView(view){
- if(compactLayout()){
-  try{history.pushState({songbookView:view},'')}catch(ignore){}
- }
+ try{history.pushState({songbookView:view},'')}catch(ignore){}
 }
 function prepareHistory(){
- if(!compactLayout() || (history.state && history.state.songbookView))return;
+ if(history.state && history.state.songbookView)return;
  try{
   history.replaceState({songbookView:'library'},'');
   if(!document.body.classList.contains('browse'))pushView('song');
  }catch(ignore){}
 }
 function backView(){
- if(compactLayout() && history.state && ['play','song'].indexOf(history.state.songbookView)>=0){
+ if(history.state && ['play','song'].indexOf(history.state.songbookView)>=0){
   history.back();return;
  }
  if(document.body.classList.contains('playing'))playMode(false);
@@ -104,6 +101,10 @@ window.addEventListener('popstate',function(event){
  if(view==='play'&&!document.body.classList.contains('playing'))playMode(true);
  rememberLibrary();
 });
+el('home-button').onclick=function(){
+ if(document.body.classList.contains('browse')){window.scrollTo(0,0);return}
+ backView();
+};
 el('toggle').onclick=function(){
  prepareHistory();
  if(!document.body.classList.contains('browse')){backView();return}
@@ -120,7 +121,18 @@ function formatLibraryDate(song){
  var time=order.value==='source'?stamp.slice(11,16):day.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hour12:false});
  return label+' · '+time;
 }
+function updateResume(){
+ var key=resolveSongKey(get('last-opened',''));
+ var recent=songs.find(function(song){return visible(song)&&songKey(song)===key});
+ var button=el('resume-song');
+ button.hidden=!recent;
+ if(!recent)return;
+ el('resume-title').textContent=recent.title;
+ el('resume-artist').textContent=recent.artist;
+ button.onclick=function(){openSong(recent)};
+}
 function list(){
+ updateResume();
  var box=el('list');
  var query=fold(el('search').value.trim());
  var top=box.scrollTop;
@@ -156,7 +168,10 @@ function openSong(s,button){
  songScroll=0;current=s;loadSongSettings();
  var active=el('list').querySelector('[aria-current="true"]');
  if(active)active.setAttribute('aria-current','false');
- button.setAttribute('aria-current','true');document.body.classList.remove('browse');
+ if(!button)button=Array.from(el('list').children).find(function(row){return row.dataset.file===s.file});
+ if(button)button.setAttribute('aria-current','true');
+ save('last-opened',songKey(s));updateResume();
+ document.body.classList.remove('browse');
  el('toggle').setAttribute('aria-expanded','false');render();window.scrollTo(0,0);rememberLibrary();
 }
 function note(n,lang){
@@ -1085,19 +1100,14 @@ el('update-file').onchange=function(){
 
 indexSongSettings();translatePage();theme();
 el('search').value=libraryView.query;
-current=songs.filter(function(song){return visible(song)&&songKey(song)===resolveSongKey(libraryView.file)})[0] ||
- songs.filter(function(song){return visible(song)&&song.title==='Runaway'})[0] || songs.find(visible) || noSong;
+var initialView=history.state && history.state.songbookView;
+current=songs.find(function(song){return visible(song)&&songKey(song)===resolveSongKey(libraryView.file)}) || noSong;
+var startHome=current===noSong || (initialView!=='song' && initialView!=='play');
 loadSongSettings();
-document.body.classList.toggle('browse',!!libraryView.browse);
-el('toggle').setAttribute('aria-expanded',String(!!libraryView.browse));
-list();render();el('list').scrollTop=libraryView.top||0;
-if(libraryView.browse)window.scrollTo(0,libraryView.page||0);
-if(compactLayout()){
- if('scrollRestoration' in history)history.scrollRestoration='manual';
- prepareHistory();
- var initialView=history.state && history.state.songbookView;
- if(initialView){showLibrary(initialView==='library');if(initialView==='play')playMode(true)}
-}
+list();render();showLibrary(startHome);
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+prepareHistory();
+if(!startHome && initialView==='play')playMode(true);
 if(location.protocol==='https:' && 'serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){
   el('offline-ready').hidden=false;
