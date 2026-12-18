@@ -1,15 +1,34 @@
 {
-  "Alex Clare - Too Close.cho": {
-    "hash": "887933159c7d8f6222582dfae951c6a620578c14097d1dcb827d4ada1505da07",
+  "All Time Low - Remembering Sunday.cho": {
+    "hash": "89b18481beb632788df18b9bc79c154def1da0941290727734413d9c0a53f908",
     "lines": {
-      "20": "gap"
+      "70": "missing"
     }
   },
-  "Billy Boyd - The Last Goodbye.cho": {
-    "hash": "5508ccd71df872fc2e2bf8491d5565f2733efea18e7673e0a0a534ab2d42cc27",
+  "All Time Low - Therapy.cho": {
+    "hash": "0099d7a23d7d309737218c546ac9435a6cc608c571f0839274626c7c914f17d9",
     "lines": {
-      "32": "overlap",
-      "57": "overlap"
+      "17": "plain"
+    }
+  },
+  "Anna K. - Nebe.cho": {
+    "hash": "d39b2a921f75e148db9cc8c39ad70ce4d0707c6733c708fa1d65fc44f41c5422",
+    "lines": {
+      "20": "missing",
+      "37": "missing",
+      "44": "missing"
+    }
+  },
+  "Biffy Clyro - God And Satan.cho": {
+    "hash": "dbb45c9fce4c64b1ec7376837f5051a8ce3f0fab1a4238bf18287cf4098075fc",
+    "lines": {
+      "5": "ocr",
+      "11": "ocr",
+      "13": "plain",
+      "17": "plain",
+      "29": "ocr",
+      "38": "ocr",
+      "61": "ocr"
     }
   },
   "Bob Dylan - Blowin’ in the Wind.cho": {
@@ -18,52 +37,176 @@
       "8": "anchor"
     }
   },
+  "Bob Dylan - Knockin’ on Heaven’s Door.cho": {
+    "hash": "8e410ee8f0dbff3f5424a62e2e29b1a279482904e9e589c79e1cc6b30dcccdd3",
+    "lines": {
+      "15": "notation",
+      "27": "notation"
+    }
+  },
   "Cage the Elephant - Cigarette Daydreams.cho": {
     "hash": "bd3d398a379001202aae3fe0c7d42aec26b89876487dda33c814bdecb9dc2799",
     "lines": {
       "12": "gap"
     }
   },
-  "David Stypka - Čaruj.cho": {
-    "hash": "45377349357fbd430f2e159a11f6b570e17615f28beccd1c62382928b20f0044",
+  "Chinaski - Dobrák od kosti.cho": {
+    "hash": "77f66eb59b5f65bf94a96fd0703b693961aa41d69c8449967a809ea67f49243d",
     "lines": {
+      "29": "missing"
+    }
+  },
+  "Chinaski - Drobná paralela.cho": {
+    "hash": "fd2acc299be67387df36cfa03d607d89c93f1c361fb2ac71185466e2a04880e1",
+    "lines": {
+      "34": "missing",
+      "36": "missing"
+    }
+  },
+  "Chinaski - Tabáček.cho": {
+    "hash": "3261e95bfedade9b1043391717ffa5b88e39350eeaa4e1989ea8ccc6ef1fb6fa",
+    "lines": {
+      "23": "variant"
+    }
+  },
+  "Daniel Landa - Touha.cho": {
+    "hash": "a38a864d0898635f55dbcb48178a1d1e21b94c06a6df8701f5dd7802ae60a71a",
+    "lines": {
+      "4": "ocr",
+      "5": "missing"
+    }
+  },
+  "David Bowie - Space Oddity.cho": {
+    "hash": "9728855b2b99c6b9c4268fecc828111c1bcfde112a0af6771f7d630b7e1f7870",
+    "lines": {
+      "6": "notation"
+    }
+  },
+  "David Stypka - Čaruj.cho": {
+    "hash": "7bac1abfec05642cef16b684b81dfaf03817072a399ac6df1925e75bd0295124",
+    "lines": {
+      "18": "plain",
+      "20": "plain",
       "29": "gap"
     }
   },
-  "Druhá tráva - Dřív než se rozloučíme.cho": {
-    "hash": "435c305efd4fbb773edd44b7445b5d762aae4313755860f8a7287004232a1aa1",
+  "Death Cab for Cutie - Fragments from the Decade.cho": {
+    "hash": "72b1f92aa67eee066e45cb26bea2886b612ef870fce3ee21f8f1ac2e30a2f0a3",
     "lines": {
-      "5": "gap",
-      "20": "gap"
+      "17": "notation"
+    }
+  },
+  "Druhá tráva - Letní romance.cho": {
+    "hash": "7addffa5df519af5f97f7a8a112c133f1b3643c6956f89d559c6eb94345526fe",
+    "lines": {
+      "27": "notation",
+      "42": "missing",
+      "46": "notation"
+    }
+  },
+  "Every Avenue - I Can’t Not Love You.cho": {
+    "hash": "6d0f03fbd1503f013d63d47fb81ec71f72a8c57e7cd5e61878d74faced55c56b",
+    "lines": {
+      "17": "plain"
     }
   },
   "Fleret - Zafúkané.cho": {
-    "hash": "e23a661a4533eb2c67e4b771b0ba149b54fb756b2a3f84d082c6e0926806bc56",
+    "hash": "2022ac8a378819cae83ebe608a9f50062dff4cd1c607516e1d7f07023bb23198",
     "lines": {
-      "17": "overlap"
+      "13": "missing",
+      "27": "missing",
+      "41": "missing"
+    }
+  },
+  "Frank Sinatra - Fly Me To The Moon.cho": {
+    "hash": "b40b8f3f0410e23819c189c0ab0ede3a9115a1ea046443b7c99ca528576261f7",
+    "lines": {
+      "17": "plain"
+    }
+  },
+  "Glass Animals - Heat Waves.cho": {
+    "hash": "5f9cd2c7073e9828d2dc057669d7011da594fc831db4c39084386f977dfeaac2",
+    "lines": {
+      "77": "notation",
+      "79": "notation"
     }
   },
   "Goo Goo Dolls - Iris.cho": {
-    "hash": "1b60582761610701f598f291fe5b489a19673fb58a1017b133986dbc709a2ba3",
+    "hash": "a6a3d0171c3a4b5d583818dc0fe5866928c65bea26734dc9c39dcb2618ff4241",
     "lines": {
       "23": "gap",
       "28": "gap",
-      "52": "gap",
-      "57": "gap",
-      "81": "gap"
+      "45": "gap",
+      "50": "gap",
+      "74": "gap"
     }
   },
-  "Jiří Schelinger - Holubí dům.cho": {
-    "hash": "12da0b0dfd097ce2f4e2ae96ed79ce60d22d98e26706bbc936505494eb6a0e2a",
+  "Greenhorns - John Hardy.cho": {
+    "hash": "fe693435d07a30afda98eb1c119d4b93d59d02870c919a46e5caa9272144cdf1",
     "lines": {
-      "28": "overlap",
-      "38": "overlap"
+      "37": "missing"
     }
   },
-  "Kamelot - Amulet.cho": {
-    "hash": "6d37defd820899998f02b7f09db2b14c27cdfd9db6e4f711644fd170ae338dce",
+  "Hana Zagorová - Můj čas.cho": {
+    "hash": "b317fdb8cdc5cd38bc17191d87a740014d157b3745bf4eba5849e27ffccb4930",
     "lines": {
-      "25": "overlap"
+      "32": "missing"
+    }
+  },
+  "Hop Trop - Říkal mi brácho.cho": {
+    "hash": "511b48ffd03b95a711677e318e0bb44db2fa59b432a0f5dfd21cf4a3d5efd568",
+    "lines": {
+      "43": "variant"
+    }
+  },
+  "J. Kalousek, I. Hlas - Jednou mi fotr povídá.cho": {
+    "hash": "3fd3e9989922251e6385a127d19dea9989685b423adf74af591c7284ec9def9f",
+    "lines": {
+      "5": "ocr",
+      "9": "ocr",
+      "12": "notation",
+      "21": "notation",
+      "24": "ocr"
+    }
+  },
+  "Jaromír Nohavica - Grónská písnička.cho": {
+    "hash": "ad342dbc1192e4bd89719360794938caf676606c25767d87a67c3e8463e9a8f7",
+    "lines": {
+      "15": "notation",
+      "25": "notation",
+      "35": "notation",
+      "45": "notation"
+    }
+  },
+  "Jaromír Nohavica - Kometa (kapo 2).cho": {
+    "hash": "abea2a36fc401c7360b1901ca6a92cf8a8b218d89a76b03a1b3c732c423431f0",
+    "lines": {
+      "70": "missing"
+    }
+  },
+  "Jaromír Nohavica - Mám jizvu na rtu.cho": {
+    "hash": "b00509043d0fa37f1639a7e2cf94febe69fe65fd66ba1e1b7a5c64900407686b",
+    "lines": {
+      "23": "ocr"
+    }
+  },
+  "Jason Mraz - I Won’t Give Up.cho": {
+    "hash": "225596a20f94436c5d7b05ccf4c9c1816cc4024cbaf736cc2990ba1909d1c3f8",
+    "lines": {
+      "14": "plain"
+    }
+  },
+  "Jelen - Magdaléna.cho": {
+    "hash": "8a4f0772e35f77bc67bd8066759605f4020a9ab4e333407b0e20b86803f7ca7e",
+    "lines": {
+      "32": "variant",
+      "35": "missing"
+    }
+  },
+  "Kamelot - Psáno na březové kůře.cho": {
+    "hash": "eed4383c2bddcc906622f99165284b8962450e252b658a2154117a47a558025f",
+    "lines": {
+      "6": "missing"
     }
   },
   "Karel Kryl - Anděl.cho": {
@@ -74,73 +217,204 @@
       "119": "gap"
     }
   },
-  "Karel Plíhal - Kluziště.cho": {
-    "hash": "75e9636abf2dcb7d6aa595bc8128ecd87ea895b7aaf0636193eb3ef68d81c259",
+  "Karel Kryl - Morituri te salutant.cho": {
+    "hash": "e7461f3669dc94adf4d19e487bc18b45504607a0723bf6d048eacfb6b3f619f8",
     "lines": {
-      "20": "overlap"
+      "28": "notation",
+      "38": "notation"
+    }
+  },
+  "Kryštof - Ženy.cho": {
+    "hash": "23d09e9315feaf2b48d281d7a0f707c1643745d69e83be34b6826a536cd99726",
+    "lines": {
+      "18": "variant"
+    }
+  },
+  "Lucie - Medvídek.cho": {
+    "hash": "f0e5e3eb2c651b983545d57c9666bf0245f60db4896eb0cf6d450aedb2761d0b",
+    "lines": {
+      "20": "missing"
+    }
+  },
+  "Lufťáci - Buřtík v srdci.cho": {
+    "hash": "557bc3744d075e58dd64d4bcf99cd4c778659c2d73a31b47d8a2bbf7981e5e04",
+    "lines": {
+      "14": "plain",
+      "16": "plain",
+      "18": "plain",
+      "20": "plain"
+    }
+  },
+  "Lufťáci - Konec.cho": {
+    "hash": "f75e01a5f4eca77e8f5a0ccb935ee6c0113a4cf9489f32237e96a015f79052e0",
+    "lines": {
+      "11": "notation",
+      "14": "notation",
+      "23": "notation",
+      "26": "notation"
+    }
+  },
+  "Lufťáci - Nebeskej dostih.cho": {
+    "hash": "68aa787a53fff0f38f51638bbf8ad90ce8f166584450236efd264db1502aa8f5",
+    "lines": {
+      "19": "missing",
+      "29": "plain",
+      "36": "plain"
+    }
+  },
+  "Lufťáci - Tinderdá.cho": {
+    "hash": "07be747312c5b9c52b04e50274c2817c3cb814fc4c7a39913569d2767d2245c0",
+    "lines": {
+      "28": "section"
+    }
+  },
+  "Maxim Turbulenc (folkové) - Tři citrónky.cho": {
+    "hash": "855a94c41e606009e4ae43454e58a9b8b070f7052dc6ceb645183357f1c0b50d",
+    "lines": {
+      "15": "missing",
+      "19": "missing"
+    }
+  },
+  "Michal Prokop - Bitva o Karlův most.cho": {
+    "hash": "7fed4352a18b34e600f5c73757d28091bd76b5e2d0dc64491dc7a10f655d04c6",
+    "lines": {
+      "35": "missing",
+      "37": "missing"
     }
   },
   "Monty Python - Always look on the bright Side of Life.cho": {
-    "hash": "9c53543fe7b7bbc542f4b99502f03ad90be4cb9af0bce414b29b93346cb9f6ec",
+    "hash": "4b5e0bc6a8d7c0426e70bc15cfd474cd43a39aee9b48701d94b7466acbc1a2a1",
     "lines": {
-      "15": "gap",
-      "16": "gap",
-      "24": "gap",
-      "26": "gap"
+      "23": "notation"
+    }
+  },
+  "Mulholland Drive.cho": {
+    "hash": "356197b87c7f5a317bbc87454391b00e475790bfeef3609955beba49547106d9",
+    "lines": {
+      "11": "ocr"
+    }
+  },
+  "Mňága & Žďorp - Nagasaki Hirošima.cho": {
+    "hash": "b4c8e3fe76f1789d8409b5dd03e442ea2b1181c2de27cc58a3554c12e2453d06",
+    "lines": {
+      "9": "missing",
+      "14": "missing"
+    }
+  },
+  "Nickelback - How You Remind Me (lepší akordy pro K).cho": {
+    "hash": "538edbfc5b7afaf663a8070840f9b6361edfc387128d78842fd1f1a903f8cfaf",
+    "lines": {
+      "6": "section",
+      "9": "ocr",
+      "10": "plain",
+      "13": "plain",
+      "16": "plain",
+      "17": "ocr",
+      "21": "section",
+      "25": "plain",
+      "29": "ocr"
+    }
+  },
+  "Nirvana - Where Did You Sleep Last Night (Acoustic).cho": {
+    "hash": "7a5b787a23ba74646c2385c3afd5a7639cb4e22596013f19bc2d342bef1fc40c",
+    "lines": {
+      "35": "notation"
     }
   },
   "Oasis - Champagne Supernova.cho": {
     "hash": "648d696d3fcc94faa6b375249a043e8773d036736584bcc2f385d7756050c39c",
     "lines": {
-      "23": "overlap",
       "27": "gap"
+    }
+  },
+  "Oasis - Married With Children.cho": {
+    "hash": "4654f4b334b64e16f513ad52c1a2d8a5b22b550043a3b024f842d79826bf2e64",
+    "lines": {
+      "43": "variant"
     }
   },
   "Oasis - Whatever.cho": {
     "hash": "635e1d033ef1bf3ce68c80e6d5d6d605004ecd0b4ad87e88baaf26b9ec230454",
     "lines": {
       "11": "gap",
-      "62": "gap",
-      "78": "overlap"
+      "47": "plain",
+      "49": "plain",
+      "55": "notation",
+      "62": "gap"
     }
   },
   "Oasis - Wonderwall.cho": {
-    "hash": "7ec4d01862eb0bc54b042608d58e23e77af406aa02786f54061f9b58989d19bc",
+    "hash": "aa97bcd31e88a67d4b18cf7307fc70e34e87712880c529fc4ef4e2459e2b5684",
     "lines": {
-      "47": "overlap",
-      "74": "overlap",
-      "77": "overlap",
-      "78": "overlap",
-      "81": "overlap",
-      "84": "overlap",
-      "85": "overlap",
-      "88": "overlap"
+      "34": "plain",
+      "38": "plain",
+      "64": "plain",
+      "66": "plain",
+      "68": "plain"
+    }
+  },
+  "Olympic - Zrcadlo.cho": {
+    "hash": "1b62b8814de071580cf09379d363149f0eae254e49ede9e4dddbd35562b38ad0",
+    "lines": {
+      "13": "missing"
+    }
+  },
+  "Pacifik - Tulácké blues.cho": {
+    "hash": "b247f45cf759fe088057dfa25a6f324d62dba08bdb58b48ebe32ad24f6be0d7f",
+    "lines": {
+      "15": "missing",
+      "21": "missing",
+      "27": "missing",
+      "33": "missing"
+    }
+  },
+  "Passenger - Let Her Go.cho": {
+    "hash": "e0bdb764e5c0f112cdb23990e374367e2c4c9c639920f681bfbee2c401802835",
+    "lines": {
+      "14": "plain"
     }
   },
   "Pink Floyd - Comfortably Numb.cho": {
-    "hash": "25e70a5a1beb1f227ea49fbce2b2aacfac5c2986e46a692e304f893572b287af",
+    "hash": "d56f7f4c59c4259849426aa47ecfa8e601b7963603d3feafed587dee5f76734f",
     "lines": {
       "34": "gap",
-      "48": "overlap",
-      "76": "gap"
+      "44": "ocr",
+      "72": "gap"
+    }
+  },
+  "Poutníci - Wayfaring stranger.cho": {
+    "hash": "cb321b4dd44b09abe615fd28d88f51ecfcf38df85b872786747f60c23e2e8324",
+    "lines": {
+      "31": "missing"
+    }
+  },
+  "Queen - I Want It All.cho": {
+    "hash": "19996af3b88d21a9ccac62d9f4ad205b4d849e8e4b2c05185db654b078c1a492",
+    "lines": {
+      "48": "variant"
+    }
+  },
+  "Rangers (Plavci) - Oh Shenandoah.cho": {
+    "hash": "b23edf55645e74dba69498a2ac14605e9c8d492ae1ec8cc7548c42278572ff14",
+    "lines": {
+      "26": "section"
     }
   },
   "Richard Müller - Nebude to ľahké.cho": {
-    "hash": "2615f79591f50bbc61376678bb1f2bc370487ee6c112468a37efdd060817a862",
+    "hash": "d9b57fb9e4cc39389c208b015845b51b1a8492df307cf912072fa61365dff9de",
     "lines": {
       "7": "gap",
-      "11": "overlap",
       "15": "gap",
-      "18": "overlap",
-      "22": "gap"
+      "17": "variant",
+      "19": "ocr",
+      "22": "gap",
+      "30": "ocr"
     }
   },
-  "Rise Against - Swing Life Away.cho": {
-    "hash": "62a9bf87d485ced2b0ce53637df63116a81337de8a15b6df9f8e1bd63bfc2a0b",
+  "Rybičky 48 - Klasický pomalý song.cho": {
+    "hash": "8eb29b116fec07ff42f66066735c9c36c388f97640e835be858855bb67df0426",
     "lines": {
-      "67": "overlap",
-      "68": "overlap",
-      "69": "overlap"
+      "42": "ocr"
     }
   },
   "Samson - Už to nenapravím.cho": {
@@ -151,18 +425,173 @@
       "36": "gap"
     }
   },
-  "Spirituál kvintet - Válka růží.cho": {
-    "hash": "ad68f7c086318f4b764574f9215e4a24ca31077e1850ef102042503659b60bd2",
+  "Spirituál kvintet - Bim bam.cho": {
+    "hash": "4c658bcdb0d731b665e7e548ba1614c79c3780da3905db47877fdf72f47c8e00",
     "lines": {
-      "34": "overlap"
+      "12": "missing",
+      "27": "missing",
+      "42": "missing"
     }
   },
-  "TALK - Run Away To Mars.cho": {
-    "hash": "29aeeae64fb9957f1f8de053c818de71bd5a8a5b7747743199dfcb14880b18f8",
+  "Spirituál kvintet - Starý příběh.cho": {
+    "hash": "066b7c8ca1b6f9dfbcde0b71acdbb680de0ceb729fc6ecc8f5ef7fe006a8b223",
     "lines": {
-      "15": "overlap",
-      "33": "overlap",
-      "37": "overlap"
+      "38": "section",
+      "49": "section"
+    }
+  },
+  "Spirituál kvintet - Z Betléma se ozývá.cho": {
+    "hash": "d42c17cd78ecd22d9f572e5328a0852668b99e3fb3189de47664f10544fd36b4",
+    "lines": {
+      "8": "missing",
+      "43": "missing"
+    }
+  },
+  "Stereophonics - Maybe Tomorrow.cho": {
+    "hash": "d4f2f8740c3ce9c1db5b21725a5e5ec62bfc4399fe166455933a0bc599a12369",
+    "lines": {
+      "35": "plain"
+    }
+  },
+  "Steve Earle - The Galway Girl.cho": {
+    "hash": "c83a41d2522c747392b9b84b8826b3f209b26d2f00eae8dcf36c73fee153ced0",
+    "lines": {
+      "29": "notation",
+      "30": "notation"
+    }
+  },
+  "Stu Larsen - San Francisco.cho": {
+    "hash": "5c78b1a768998f440fbb8230b54c2f38a57658325d5ab2b7a8d6bf9595e83c02",
+    "lines": {
+      "6": "plain",
+      "31": "plain"
+    }
+  },
+  "The Script - It’s Not Right for You.cho": {
+    "hash": "4079f9a43b47961b7046547b9b5b35c2ff83c29084d596914f3cca09680cbd71",
+    "lines": {
+      "27": "missing"
+    }
+  },
+  "Tomáš Klus - Chybíš mi.cho": {
+    "hash": "e025a9eeb2398b253ce70a55ceeca2a1dc40a604ab978d5655c6532a286c193e",
+    "lines": {
+      "5": "ocr",
+      "9": "ocr",
+      "10": "ocr",
+      "14": "ocr",
+      "18": "ocr",
+      "22": "ocr",
+      "25": "ocr"
+    }
+  },
+  "Tomáš Klus - Nina.cho": {
+    "hash": "46279483eb9c9d4381198597604082697e94989314810f23e3dc0063eb4edb16",
+    "lines": {
+      "5": "ocr",
+      "8": "plain",
+      "10": "ocr",
+      "12": "ocr",
+      "14": "ocr",
+      "17": "plain",
+      "26": "notation"
+    }
+  },
+  "Traband - Když si báječnou ženskou vezme idiot.cho": {
+    "hash": "a828939ced4bae55b675c7547537acbf6ceb4837450c7a1d34456824a53b97b1",
+    "lines": {
+      "25": "missing"
+    }
+  },
+  "Traband - Trosečník.cho": {
+    "hash": "e32016ba3778977c68ff6f66be6c18072d1fb67c7fabbc626014305ff6c3984b",
+    "lines": {
+      "27": "variant"
+    }
+  },
+  "Traband - V oku dravce.cho": {
+    "hash": "cbaa9f7d7c3b711090d9780434a6befe702cc97986991eb8ac2346e4709d8e4c",
+    "lines": {
+      "22": "missing",
+      "24": "missing"
+    }
+  },
+  "Traband - Žižkovská romance.cho": {
+    "hash": "954e8462ef7838dcd508cdaa1f059dbdafaed95be38fa48aaa382343a88deaa5",
+    "lines": {
+      "24": "missing"
+    }
+  },
+  "Vypsaná fixa - Dezolát.cho": {
+    "hash": "8730a086307c1466ffd29769baddecdb243158decf134889acfb527db2338992",
+    "lines": {
+      "14": "missing"
+    }
+  },
+  "Vypsaná fixa - Čtyři slunce.cho": {
+    "hash": "4818a475ee112c3516488286904646cb25f029d6fa850d169c02aa4115bf76e4",
+    "lines": {
+      "18": "missing",
+      "43": "missing"
+    }
+  },
+  "Václav Neckář - Andělé strážní.cho": {
+    "hash": "a3192ed0f8e81ad7f3c6c46d6bf4f12fc7c5ae0249688806dbd92ce4d2c5ad83",
+    "lines": {
+      "23": "notation",
+      "33": "notation"
+    }
+  },
+  "Wabi Ryvola - Poslední weekend.cho": {
+    "hash": "99d4c4406d3f65075954c791c0a222408ff857f73704a2df98fb36fd5012bf07",
+    "lines": {
+      "29": "missing"
+    }
+  },
+  "Wanastowi Vjecy - Slečna Anna je za vodou.cho": {
+    "hash": "1f20ba7c8611ba7e33f1c1c1963c7733af29cd2c7fd7c8fad4920b842f904020",
+    "lines": {
+      "11": "ocr",
+      "12": "ocr",
+      "13": "ocr",
+      "14": "ocr"
+    }
+  },
+  "Weekend - Polední vlak.cho": {
+    "hash": "c96d5c2cf12369ee499c46d89408ffbc235b911ca06e724a16e54a07bda789c9",
+    "lines": {
+      "4": "ocr",
+      "5": "ocr",
+      "10": "missing",
+      "14": "plain",
+      "21": "plain",
+      "25": "missing",
+      "35": "plain",
+      "39": "missing",
+      "49": "plain"
+    }
+  },
+  "Xavier Baumaxa - Lidé Z Malých Vesniček.cho": {
+    "hash": "3e167f520afe667404f279824f28633953c3dff84cba7a93c28b5502f2e7647f",
+    "lines": {
+      "9": "missing",
+      "13": "missing",
+      "16": "missing",
+      "19": "missing",
+      "22": "missing"
+    }
+  },
+  "twenty one pilots - Heathens.cho": {
+    "hash": "63be9023931322994f1c641792d4941400f8e290da33258ef1172ad3c51bbfbf",
+    "lines": {
+      "40": "plain",
+      "41": "plain"
+    }
+  },
+  "Čechomor - Tady jsem doma.cho": {
+    "hash": "3808ab44d932eb75e8c7fcefa7527816b007a29f3be4d15c4f544e85697124b5",
+    "lines": {
+      "46": "variant"
     }
   }
 }

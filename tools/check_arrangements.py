@@ -1,5 +1,7 @@
 """Publish a line-level review queue for suspicious ChordPro conversions."""
 import re
+import unicodedata
+from difflib import SequenceMatcher
 from collections import Counter, defaultdict
 import hashlib
 import json
@@ -47,6 +49,13 @@ SYMBOL = re.compile(
     r"(?:maj|min|mi|m(?!i|aj)|dim|aug|sus|add|no|omit|alt|[0-9+#b♯♭°øΔ(),-])*"
     r"(?:/(?:[A-H](?:is|es|s|[#b♯♭])?|\d+))?\*?)")
 NO_PLAY = re.compile(r'\b(?:a\s*cap+p?ella|spoken|recitativ|bez akordů|no chords)\b|N\.C\.', re.I)
+
+
+def rest_cue(row):
+    # A sung sentence can itself contain the words "bez akordů".
+    return bool(re.search(r'\bN\.C(?![a-z])\.?', row, re.I) or NO_PLAY.match(row.lstrip(' ([')))
+
+
 BROKEN = 'Unmatched or nested chord brackets'
 PACKED = 'Multiple chords in one bracket. The reader may drop them'
 INVALID = 'Non-chord text or damaged chord symbol in brackets'
@@ -74,8 +83,10 @@ def lyric_key(line):
 
 def line_signals(row):
     """Check structure separately from errors requiring musical judgement."""
-    if DEBRIS.search(row):
+    if DEBRIS.search(row) or re.search(r'\(akordy a text\)|\b\d{1,2}\.\s*20\d\d .+ - ', row, re.I):
         yield HEADER
+    if re.search(r'©|[^\W\d_]5[^\W\d_]|\b5[ei]\b|\b(?:p es|k íž\w*|b íšk\w*)\b', TAG.sub('', row)):
+        yield OCR
     rest = MARK.sub('', row)
     if '[' in rest or ']' in rest:
         yield BROKEN
@@ -135,7 +146,7 @@ def extended_issues(rows):
     for n, row in enumerate(rows, 1):
         value = row.strip()
         if value and not value.startswith('#') and not tab:
-            if HEADING.fullmatch(value):
+            if HEADING.fullmatch(value) or SECTION.fullmatch(value):
                 if previous_heading:
                     findings.add((previous_heading, EMPTY))
                 previous_heading = n
@@ -172,13 +183,13 @@ def extended_issues(rows):
         tags = tuple(x for x in MARK.findall(row) if not COUNT.fullmatch(x))
         markers += len(tags)
         key = lyric_key(row)
-        if not key:
+        if not key or (tags and re.fullmatch(r'(?:x|hold|single strum|x very short|th fret)', key)):
             grid = bool(tags)
             block.append((n, '', tags, True))
             continue
         if first_lyric is None and len(key) >= 10 and not (notation_issue(row) or DEBRIS.search(row)):
             first_lyric = n
-        quiet = silent or grid or bool(NO_PLAY.search(row))
+        quiet = silent or grid or rest_cue(row)
         block.append((n, key, tags, quiet))
         grid = False
         if (not quiet and n < len(rows) and len(key) >= 10 and re.search(r'\w\[[^\]]+\]$', value)
@@ -186,7 +197,8 @@ def extended_issues(rows):
             findings.add((n, SPLIT))
         if not quiet and len(key) >= 12:
             occurrences[key].append((n, tags))
-            spacings[key.replace(' ', '')].append((n, key))
+            spacing = lyric_key(re.sub(r"(?<=\w)['’](?=\w)", '', TAG.sub('', row)))
+            spacings[spacing.replace(' ', '')].append((n, spacing))
     if block:
         blocks.append(block)
     if tab:
@@ -230,11 +242,178 @@ def extended_issues(rows):
     return findings
 
 
+VARIANT = 'Different harmony in an otherwise repeated passage'
+STANZA = 'Check missing accompaniment in a stanza'
+OCR = 'Possible transcription error in lyrics'
+SECTION = re.compile(
+    r'\{(?:comment|c):\s*(?:\d+[.)]\s*)?'
+    r'(sloka|verse|refrén|refrain|chorus|pre[- ]?chorus|post[- ]?chorus|bridge)'
+    r'(?:\s*\d+)?\s*\}', re.I)
+
+
+def section_kind(row):
+    match = SECTION.fullmatch(row)
+    if match:
+        name = match[1].casefold()
+        if name in ('refrén', 'chorus', 'refrain'):
+            return 'chorus'
+        return 'verse' if name == 'sloka' else name
+    for name in ('verse', 'chorus', 'bridge'):
+        if row.startswith(('{start_of_' + name, '{so' + name[0] + '}')):
+            return name
+    return ''
+
+
+def folded(row):
+    # Compare sung letters, ignoring punctuation, OCR spaces and diacritics.
+    return ''.join(c for c in unicodedata.normalize('NFD', lyric_key(row)) if c.isalpha())
+
+
+def stanzas(rows):
+    """Keep labelled verses intact across blank lines, even in mixed-format songs."""
+    kind, block = '', []
+    tab = quiet = note = False
+    grid = False
+    for n, raw in enumerate(rows + ['{end}'], 1):
+        row = raw.strip()
+        if row.startswith('#'):
+            continue
+        if tab:
+            if row in ('{end_of_tab}', '{eot}'):
+                tab = False
+            continue
+        if not row or row.startswith('{'):
+            note = False
+        if row.startswith('{') or (not row and not kind):
+            if block:
+                yield kind, block
+            kind, block = section_kind(row), []
+            quiet, grid = bool(NO_PLAY.search(row)), False
+            tab = row in ('{start_of_tab}', '{sot}')
+            continue
+        if not row:
+            continue
+        tags = tuple(x for x in MARK.findall(row) if not COUNT.fullmatch(x))
+        if tags:
+            note = False
+        if re.match(r'^(?:note:|or you can play\b|\(play the same way)', row, re.I):
+            note = True
+        if note:
+            continue
+        key = folded(row)
+        if tags and key in ('hold', 'singlestrum', 'xveryshort', 'thfret'):
+            grid = True
+            continue
+        if re.match(r'^(?:intro = |Rec\.|Solo flute|\(listen to |\(When the higher |\(Same pattern)', row, re.I):
+            continue
+        if len(key) < 3 or re.fullmatch(r'(?:riff|solo|intro|outro|refrén|refren|chorus|mezihra)', key):
+            grid = bool(tags) or grid  # Include diagrams separated by counts.
+            continue
+        block.append((n, key, tags, quiet or grid or rest_cue(row)))
+        grid = False
+        if tags:
+            quiet = tags[-1] in ('N.C.', 'N.C')
+
+
+def structural_issues(rows, existing):
+    """Compare both directions. Never generate chords from a structural match."""
+    groups = list(stanzas(rows))
+    by_key, patterns = defaultdict(list), defaultdict(list)
+    covered = set()
+    for n, m in existing:
+        if m.startswith((RUN, NO_CHORDS, REPEAT, PARTIAL, 'Verse has no chords')):
+            end = re.search(r'–(\d+)\)', m)
+            covered.update(range(n, int(end[1])+1 if end else n+1))
+    results = set()
+
+    def flag(n, message, ref=None):
+        if n not in covered:
+            covered.add(n)
+            results.add((n, message + (f' (compare line {ref})' if ref else '')))
+
+    for kind, group in groups:
+        for n, key, tags, quiet in group:
+            if tags and not quiet:
+                by_key[key].append((n, tags))
+        if (len(group) >= 2 and sum(bool(v[2]) for v in group) >= .75*len(group)
+                and not any(v[3] for v in group)):
+            patterns[kind, len(group)].append(group)
+    if not by_key:
+        return results
+    # Compare two lines to one as well as one to two. Use only material
+    # inside a block, so a change of heading cannot splice two refrains.
+    pairs = defaultdict(list)
+    for _, group in groups:
+        for x, y in zip(group, group[1:]):
+            if not (x[3] or y[3]) and len(x[1]+y[1]) >= 18:
+                pairs[x[1]+y[1]].append((x, y))
+    for key, entries in pairs.items():
+        for x, y in entries:
+            if not x[2] and not y[2] and key in by_key:
+                flag(x[0], REPEAT, by_key[key][0][0])
+            elif x[2] and y[2]:
+                by_key[key].append((x[0], x[2]+y[2]))
+
+    for kind, group in groups:
+        previous = -1
+        for n, key, tags, quiet in group:
+            refs = by_key.get(key)
+            if not tags and not quiet and not refs and len(key) >= 18:
+                for other, examples in by_key.items():
+                    if (abs(len(key)-len(other)) <= 3 and len(examples[0][1]) >= 2
+                            and (key[:6] == other[:6] or key[-6:] == other[-6:])
+                            and SequenceMatcher(None, key, other).ratio() >= .90):
+                        flag(n, REPEAT, examples[0][0])
+                        break
+            if quiet or not refs or len(key) < 9:
+                continue
+            common, count = Counter(t for _, t in refs).most_common(1)[0]
+            ref = next(r for r, t in refs if t == common)
+            if not tags and (len(common) >= 2 or count >= 2 or len(key) >= 17):
+                flag(n, REPEAT, ref)
+            elif (tags and count >= 2 and len(tags) == len(common) and len(tags) >= 2
+                  and sum(a != b for a, b in zip(tags, common)) == 1
+                  and sum(t == tags for _, t in refs) == 1
+                  and not any(NO_PLAY.search(chord) or chord == 'N.C' for chord in tags + common)
+                  and n != previous+1):
+                flag(n, VARIANT, ref)
+                previous = n
+        # Compare different words at equivalent positions in numbered verses.
+        candidates = patterns.get((kind, len(group)), [])
+        if candidates and (kind or len(candidates) >= 2 or not any(v[2] for v in group)):
+            start = None
+            for i, (n, key, tags, quiet) in enumerate(group):
+                matches = [g[i] for g in candidates if g[i][2]]
+                if quiet or tags or not matches or len(key) < (7 if kind else 9):
+                    start = None
+                elif start is None:
+                    start = n
+                    flag(n, STANZA, matches[0][0])
+
+        # Shorter omissions, including unlabeled stanzas and sections with
+        # a different number of printed lines. Respect supplied chord grids.
+        run = []
+        for n, key, tags, quiet in group + [(0, '', (), True)]:
+            if not quiet and not tags and len(key) >= 5:
+                run.append((n, key))
+                continue
+            if run and not any(j in covered for j, _ in run):
+                size = sum(len(k) for _, k in run)
+                whole = len(run) == len(group)
+                if ((len(run) >= 3 and size >= 48)
+                        or (len(run) >= 2 and size >= 46)
+                        or (whole and len(run) >= 2 and size >= 32)
+                        or (whole and kind in ('verse', 'chorus') and size >= 15)):
+                    flag(run[0][0], STANZA)
+            run = []
+    return results
+
+
 def priority(message):
     """The review queue is advisory, never an instruction to rewrite a score."""
     if message.startswith((JOIN, SPLIT, SPACING, CLUSTER, PADDED, EMPTY)) or 'space' in message:
         return 'Spacing and alignment'
-    if message.startswith((REPEAT, PARTIAL, RUN, NO_CHORDS, 'Verse has no chords')):
+    if message.startswith((REPEAT, PARTIAL, RUN, STANZA, VARIANT, NO_CHORDS, 'Verse has no chords')):
         return 'Compare accompaniment with the source'
     return 'Notation and conversion'
 
@@ -270,7 +449,7 @@ def issues(text):
             problems.append((number, 'Possible OCR substitution in chord line'))
         if re.match(r'^\s*(?:p?age)\s+\d+\s*/\s*\d+\s*$', row, re.I):
             problems.append((number, 'Page footer in lyrics'))
-        if re.fullmatch(r'\s*=\s*\d+\.?\s*', row):
+        if re.match(r'^\s*=\s*\d+\b', row):
             problems.append((number, 'Unexpanded verse reference'))
         if re.search(r'\w {2,}\w', row):
             problems.append((number, 'Repeated spaces between lyric characters'))
@@ -294,7 +473,15 @@ def issues(text):
             templates.add(len(lyrics))
         elif len(lyrics) in templates and not with_chords:
             problems.append((group[0][0], 'Verse has no chords; an earlier verse of the same length has chords'))
-    return sorted(set(problems) | extended_issues(rows))
+    signals = set(problems) | extended_issues(rows)
+    # A last empty heading may be a shorthand cue or a lost verse.
+    for n, value in reversed(list(enumerate(rows, 1))):
+        if not value.strip() or value.startswith(('#', '{language:', '{x-arrangement-id:')):
+            continue
+        if SECTION.fullmatch(value) and any(MARK.search(r) for r in rows if not r.startswith('{')):
+            signals.add((n, EMPTY))
+        break
+    return sorted(signals | structural_issues(rows, signals))
 
 
 def review_signature(rows, number, message):
@@ -312,11 +499,15 @@ def reader_checks(text, verified, extra):
             continue
         if message.startswith((PARTIAL, REPEAT)):
             code = 'repeat'
-        elif message.startswith((RUN, NO_CHORDS, 'Verse has no chords')):
+        elif message == OCR:
+            code = 'ocr'
+        elif message.startswith(VARIANT):
+            code = 'variant'
+        elif message.startswith((RUN, STANZA, NO_CHORDS, 'Verse has no chords')):
             code = 'missing'
         elif message in (RAW, PACKED, 'Sequence of unmarked chords in lyrics'):
             code = 'plain'
-        elif message == EMPTY:
+        elif message in (EMPTY, 'Unexpanded verse reference'):
             code = 'section'
         elif message.startswith(JOIN):
             code = 'word'
@@ -329,13 +520,17 @@ def reader_checks(text, verified, extra):
         ref = re.search(r'compare line (\d+)', message)
         if ref:
             code += ':' + ref[1]
+        if code.startswith('repeat:') and 'missing' in checks[n]:
+            checks[n].remove('missing')
+        if code == 'missing' and any(v.startswith('repeat:') for v in checks[n]):
+            continue
         if code not in checks[n]:
             checks[n].append(code)
     # Layout observations and manual questions apply only to this exact score.
     if extra.get('hash') == hashlib.sha256(text.encode()).hexdigest():
         for number, code in extra['lines'].items():
             n = int(number)
-            if code not in checks[n]:
+            if not any(v.split(':')[0] == code for v in checks[n]):
                 checks[n].append(code)
     return {str(n): codes for n, codes in sorted(checks.items())}
 
@@ -345,7 +540,7 @@ def main():
     confirmed = []
     flagged = set()
     reviews = json.loads((ROOT / 'tools/verified-lines.json').read_text(encoding='utf-8'))
-    paths = sorted((ROOT / 'ChordPro').glob('*.cho'))
+    paths = sorted((ROOT / 'ChordPro').glob('*.cho'), key=lambda p: p.name)
     for path in paths:
         text = path.read_text(encoding='utf-8')
         rows = text.splitlines()
@@ -364,6 +559,7 @@ def main():
         '# Arrangement checks', '',
         f'Checked {len(paths)} arrangements. Review {len({f for f, _ in flagged})} of them against the source sheets.',
         f'Candidate lines: {len(flagged)}', '',
+        'This list covers source rules. The reader also shows score-specific questions and rendered spacing issues from `tools/review-hints.json`.', '',
         'A line can trigger more than one check. Repeated passages may deliberately change harmony, '
         'and a chord grid may apply to several verses. Verify the source before changing any song.', '',
         'Run `python3 tools/check_arrangements.py` to refresh this list. Run '

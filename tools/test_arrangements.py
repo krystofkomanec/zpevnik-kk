@@ -92,6 +92,38 @@ class ReviewTests(unittest.TestCase):
         self.assertIn((2, ck.RUN + " (lines 2–7)"), issues("[A]Intro\n" + lines))
         self.assertFalse(issues("[A]Intro\n{comment: Bez akordů}\n" + lines))
 
+    def test_missing_stanza_in_both_directions_with_blank_lines(self):
+        full = '{comment: 2. sloka}\n[G]Slova druhé sloky\n\n[C]A další řádek\n'
+        bare = '{comment: 1. sloka}\nSlova první sloky\n\nNa jinou notu\n'
+        self.assertIn((2, ck.STANZA + ' (compare line 6)'), issues(bare + full))
+        self.assertIn(6, [n for n, _ in issues(full + bare)])
+
+    def test_joined_and_split_refrains(self):
+        joined = '[G]Píseň na cestu [D]až do rána\n\n'
+        split = 'Pisen na cestu\naž do rána'
+        self.assertIn((3, ck.REPEAT + ' (compare line 1)'), issues(joined + split))
+        self.assertIn((4, ck.REPEAT + ' (compare line 1)'),
+                      issues('[G]Píseň na cestu\n[D]až do rána\n\nPisen na cestu až do rána'))
+
+    def test_variation_grid_and_end_cue(self):
+        full = '[C]We sing this [D]song again\n'
+        variant = '[C]We sing this [G]song again'
+        self.assertEqual(ck.reader_checks(full*2 + variant, {}, {}), {'3': ['variant:1']})
+        self.assertFalse(issues(full*2 + '[G] [D]\nWe sing this song again'))
+        self.assertIn((2, ck.EMPTY), issues(full + '{comment: Chorus}\n{language: en}'))
+
+    def test_unlabelled_two_line_gap_and_near_match(self):
+        score = '[G]První slova\n\nDlouhý řádek první sloky\nDalší řádek, úplně bez akordů'
+        self.assertIn((3, ck.STANZA), issues(score))
+        near = '[A]Slunce vyšlo, [D]a my budeme zpívat\nSlunce vyšlo a my budem zpívat'
+        self.assertIn((2, ck.REPEAT + ' (compare line 1)'), issues(near))
+
+    def test_cues_notes_and_explicit_rests(self):
+        for intro in ('[N.C.]Singing alone', 'NOTE: Guitar fingering'):
+            lines = intro + '\nSome words without symbols\nMore words without symbols\n[G]Now play'
+            self.assertFalse(issues(lines))
+        self.assertIn((2, 'Unexpanded verse reference'), issues('[G]Here\n=1. ... again'))
+
     def test_alignment_and_padded_lyrics(self):
         self.assertIn((1, ck.SPACING), issues("sing[C][D]ing"))
         self.assertIn((1, ck.CLUSTER), issues("One more time[A][B][C][D][E][F]"))

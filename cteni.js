@@ -526,7 +526,7 @@ function drawLine(line,lang,seen){
      lastMark.chunk.style.paddingRight=missing+'ch';
     }
    }
-   lastMark={offset:offset,width:(c.length+(m[2]?m[2].length+1:0))*.96+.9,chunk:chunk};
+   lastMark={offset:offset,width:(c.length+(m[2]?m[2].length+1:0))*.99+1.06,chunk:chunk};
    offset+=m[3].length;
    var lane=make('span',undefined,'chord-lane');
    var badge=make('span',c,'ch');
@@ -1202,6 +1202,8 @@ checksToggle.onchange=function(){
 };
 function reviewPrompt(code){
  switch(code){
+  case 'ocr':return ['lyrics',t('Je text správně přepsaný z předlohy?', 'Was this line transcribed correctly?')];
+  case 'variant':return ['wrong-chord',t('Je odlišný akord v tomto opakování záměrný?', 'Is the different chord in this repeat intentional?')];
   case 'repeat':return ['missing-chord',t('Nechybí v opakování akordy?', 'Are any chord changes missing in this repeat?')];
   case 'missing':return ['missing-chord',t('Má tato část pokračovat bez akordů?', 'Should this passage continue without chord symbols?')];
   case 'plain':return ['missing-chord',t('Mají se tyto akordy zobrazit nad textem?', 'Should these chords appear above the lyrics?')];
@@ -1666,7 +1668,7 @@ function requestLibrary(check,automatic){
    var data=JSON.parse(request.responseText);
    if(!check){installLibrary(data);return}
    if(!Number.isSafeInteger(data.version)||data.version<1)throw Error('version');
-   var differentApp=typeof data.appBuild==='string' && data.appBuild!==appBuild;
+   var differentApp=data.version>=libraryVersion && typeof data.appBuild==='string' && data.appBuild!==appBuild;
    var newer=data.version>libraryVersion;
    if(automatic && !newer && !differentApp)return;
    el('update-notice').hidden=!newer && !differentApp;
