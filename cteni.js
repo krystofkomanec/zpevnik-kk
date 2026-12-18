@@ -6,6 +6,62 @@ function clear(e){while(e.firstChild)e.removeChild(e.firstChild)}
 function get(k,f){try{return localStorage.getItem('zpevnik.'+k)||f}catch(e){return f}}
 function save(k,v){try{localStorage.setItem('zpevnik.'+k,v)}catch(e){}}
 function fold(s){s=s.toLowerCase();return s.normalize?s.normalize('NFD').replace(/[\u0300-\u036f]/g,''):s}
+// Approximate geocentric elongation in degrees, using the leading periodic
+// terms for lunar and solar longitude. UTC fixes the phase across time zones.
+function moonAngle(date){
+ var d=(date.getTime()-Date.UTC(2000,0,1,12))/86400000;
+ var D=297.8502+12.19074912*d, M=357.5291+.98560028*d;
+ var L=134.9634+13.06499295*d, F=93.2721+13.22935024*d;
+ function sin(a){return Math.sin(a*Math.PI/180)}
+ var angle=D+6.289*sin(L)+1.274*sin(2*D-L)+.658*sin(2*D)+.214*sin(2*L)
+  -.114*sin(2*F)-2.101*sin(M)-.02*sin(2*M)+.059*sin(2*D-2*L)
+  +.057*sin(2*D-M-L)+.053*sin(2*D+L)+.046*sin(2*D-M)+.041*sin(M-L);
+ return (angle%360+360)%360;
+}
+function litMoon(angle){
+ // At each latitude the terminator is the cosine-scaled limb of the disk.
+ var width=11*Math.cos(angle*Math.PI/180),waxing=angle<180;
+ var side=waxing?1:0,back=(width>0)===waxing?0:1;
+ return 'M0 -11A11 11 0 0 '+side+' 0 11A'+Math.abs(width).toFixed(3)+' 11 0 0 '+back+' 0 -11Z';
+}
+var sky=el('sky'),skySetting=el('show-sky'),skyTimer;
+var czechTime=false;
+try{czechTime=Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Prague'}catch(ignore){}
+function skyTime(date){
+ // Local wall clock, with a seasonal daylight approximation for Czechia.
+ // No network access or location permission.
+ var hour=date.getHours()+date.getMinutes()/60,noon=12,half=6;
+ if(czechTime){
+  var day=(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(date.getFullYear(),0,1))/86400000;
+  var declination=.409*Math.sin(2*Math.PI*(day-80)/365.2422);
+  half=12/Math.PI*Math.acos(-Math.tan(50*Math.PI/180)*Math.tan(declination))+.1;
+  noon=11-date.getTimezoneOffset()/60;
+ }
+ var rise=noon-half,set=noon+half;
+ if(hour<rise || hour>=set)return ['night',((hour-set+24)%24)/(24-2*half)];
+ return [hour<rise+1?'dawn':hour>=set-1?'dusk':'day',(hour-rise)/(2*half)];
+}
+function refreshSky(){
+ clearTimeout(skyTimer);
+ var enabled=skySetting.checked;
+ document.body.classList.toggle('sky-on',enabled);
+ sky.hidden=!enabled;
+ var paused=!enabled || document.hidden || document.body.classList.contains('playing');
+ sky.classList.toggle('still',paused);
+ if(paused)return;
+ var now=new Date(),state=skyTime(now),progress=state[1];
+ document.body.dataset.sky=state[0];
+ var disc=el('sky-disc');
+ disc.style.setProperty('--sky-x',(15+70*progress)+'%');
+ disc.style.setProperty('--sky-y',(61-22*Math.sin(progress*Math.PI))+'%');
+ el('moon-light').setAttribute('d',state[0]==='night'?litMoon(moonAngle(now)):'');
+ skyTimer=setTimeout(refreshSky,300000);
+}
+skySetting.checked=get('sky','1')==='1';
+skySetting.onchange=function(){save('sky',this.checked?'1':'0');refreshSky()};
+document.addEventListener('visibilitychange',refreshSky);
+window.addEventListener('pageshow',refreshSky);
+refreshSky();
 var noSong={file:'',title:'',artist:'',cho:''};
 var size=Math.min(40,Math.max(14,Number(get('text','21'))||21)),dark=get('dark','0')==='1',current,shift=0;
 var order=el('library-order');
@@ -412,6 +468,7 @@ listWindow.addEventListener('keydown',function(event){
 });
 el('library-tools').addEventListener('toggle',function(){
  if(!this.open){hideClearReports();el('clear-result').hidden=true}
+ placeUpdates();
  this.parentNode.classList.toggle('expanded',this.open);
  if(this.open && this.getBoundingClientRect().top<0)this.parentNode.scrollIntoView({block:'start'});
  scheduleLibrary();
@@ -1174,6 +1231,7 @@ function playMode(on){
   el('play-controls').hidden=true;el('play-controls-toggle').setAttribute('aria-expanded','false');
  }
  document.body.classList.toggle('playing',on);
+ refreshSky();
  syncScreenLock();
  el('play').setAttribute('aria-pressed',String(on));
  el('play').textContent=on?t('Zavřít hraní','Exit play mode'):t('Hrát','Play');
@@ -1703,13 +1761,39 @@ try{
  var stored=JSON.parse(localStorage.getItem(cacheKey));
  if(stored && stored.version>libraryVersion){validateLibrary(stored);useLibrary(stored)}
 }catch(ignore){}
+function placeUpdates(){
+ var updates=el('updates');
+ var available=!el('update-notice').hidden;
+ var slot=el(!el('library-tools').open && available?'library-update':'update-slot');
+ if(updates.parentNode!==slot)slot.appendChild(updates);
+}
 function updateMessage(cs,en){
- var status=el('update-status');status.hidden=false;status.textContent=t(cs,en);
+ var status=el('update-status');
+ status.dataset.cs=cs;
+ status.dataset.en=en;
+ status.hidden=false;status.textContent=t(cs,en);
+ placeUpdates();
+}
+function updateSummary(data){
+ var newer=data.version>libraryVersion;
+ // Only a published release can be newer. A different content hash alone
+ // may be an older cached manifest or a local development build.
+ var app=Number.isSafeInteger(data.release) && data.release>appRelease && data.version>=libraryVersion;
+ var webApple=isAppleTouch && hosted;
+ el('update-notice').hidden=!newer && !app;
+ el('update-app').hidden=!app || webApple;
+ el('refresh-app').hidden=!app || !webApple;
+ el('update-library').hidden=!newer || app;
+ el('update-fallback').hidden=true;
+ var cs=app?'Nová verze zpěvníku '+data.release:newer?'Nové skladby v knihovně '+data.version:'Zpěvník je aktuální';
+ var en=app?'Songbook update '+data.release:newer?'Song library update '+data.version:'Songbook is up to date';
+ var time=new Date().toTimeString().slice(0,5);
+ updateMessage(cs+' · ověřeno v '+time,en+' · checked at '+time);
 }
 function installLibrary(data){
  validateLibrary(data);
  if(startupCheck){startupCheck.abort();startupCheck=null}
- el('update-notice').hidden=el('update-app').hidden;
+ el('update-notice').hidden=el('update-app').hidden && el('refresh-app').hidden;
  el('update-library').hidden=true;
  if(data.version<=libraryVersion){
   el('update-fallback').hidden=true;
@@ -1731,14 +1815,15 @@ el('private-update').onclick=function(){
 };
 el('check-library').onclick=function(){requestLibrary(true)};
 el('update-library').onclick=function(){requestLibrary(false)};
-el('update-notice').onclick=function(){
- el('library-tools').open=true;
- el('update-status').scrollIntoView({block:'center'});
-};
+el('refresh-app').onclick=function(){el('ios-refresh').click()};
 var startupCheck=null;
 if(!privateRepository)el('private-access').hidden=true;
 function checkOnce(){
- if(privateRepository || navigator.onLine===false)return;
+ if(privateRepository || navigator.onLine===false){
+  updateMessage('Knihovna '+libraryVersion+' · aktuálnost neověřena','Library '+libraryVersion+' · not checked');
+  return;
+ }
+ updateMessage('Kontroluji aktualizace…','Checking for updates…');
  requestLibrary(true,true);
 }
 function requestLibrary(check,automatic){
@@ -1760,14 +1845,21 @@ function requestLibrary(check,automatic){
  }
  if(!automatic){
   busy(true);
-  if(check)el('update-library').hidden=true;
+  if(check){
+   el('update-notice').hidden=el('update-library').hidden=el('update-app').hidden=el('refresh-app').hidden=true;
+  }
   updateMessage(check?'Kontroluji verzi knihovny…':'Stahuji skladby…',check?'Checking library version…':'Downloading songs…');
  }
  var request=new XMLHttpRequest();
  if(automatic)startupCheck=request;
  function failed(){
-  if(automatic){startupCheck=null;return}
+  if(automatic){
+   startupCheck=null;
+   updateMessage('Knihovna '+libraryVersion+' · aktuálnost nelze ověřit','Library '+libraryVersion+' · could not check for updates');
+   return;
+  }
   busy(false);el('update-fallback').hidden=false;
+  if(!check)el('library-tools').open=true;
   updateMessage('Aktuálnost nelze ověřit. Místní verze: '+libraryVersion+'. Zkontroluj připojení nebo otevři možnosti níže.',
    'Could not verify the latest version. Local version: '+libraryVersion+'. Check your connection or use the options below.');
  }
@@ -1784,22 +1876,12 @@ function requestLibrary(check,automatic){
    var data=JSON.parse(request.responseText);
    if(!check){installLibrary(data);return}
    if(!Number.isSafeInteger(data.version)||data.version<1)throw Error('version');
-   var differentApp=data.version>=libraryVersion && typeof data.appBuild==='string' && data.appBuild!==appBuild;
-   var newer=data.version>libraryVersion;
-   if(automatic && !newer && !differentApp)return;
-   el('update-notice').hidden=!newer && !differentApp;
-   el('update-app').hidden=!differentApp || (isAppleTouch && hosted);
-   el('update-library').hidden=!newer;el('update-fallback').hidden=true;
-   var versions=t('Místní verze ','Local version ')+libraryVersion+t(' · GitHub ',' · GitHub ')+data.version;
-   updateMessage((newer?'Je dostupná aktualizace. ':'Data jsou aktuální. ')+versions,
-    (newer?'Update available. ':'Library is up to date. ')+versions);
-   if(differentApp && isAppleTouch && hosted)el('update-status').textContent+=t(' Klepni na Obnovit.',' Tap Refresh.');
-   else if(differentApp)el('update-status').textContent+=t(' Je k dispozici jiné vydání aplikace.',' A different app build is available.');
+   updateSummary(data);
   }catch(error){failed()}
  };
  request.onerror=request.ontimeout=failed;
  var file=check?'version.json':'library.json';
- var url=sessionToken?'https://api.github.com/repos/krystofkomanec/zpevnik-kk/contents/'+file+'?ref=main&v=':'https://raw.githubusercontent.com/krystofkomanec/zpevnik-kk/main/'+file+'?v=';
+ var url=sessionToken?'https://api.github.com/repos/krystofkomanec/zpevnik-kk/contents/'+file+'?ref=main&v=':'https://krystofkomanec.github.io/zpevnik-kk/'+file+'?v=';
  request.open('GET',url+Date.now(),true);
  if(sessionToken){
   request.setRequestHeader('Accept','application/vnd.github.raw+json');

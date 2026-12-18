@@ -12,10 +12,11 @@ import java.util.*;
 final class LocalContent extends WebViewClient {
     static final String PAGE = "https://appassets.androidplatform.net/index.html";
     private static final String REPO = "https://github.com/krystofkomanec/zpevnik-kk/";
+    private static final String WEB = "https://krystofkomanec.github.io/zpevnik-kk/";
     private static final String RAW = "https://raw.githubusercontent.com/krystofkomanec/zpevnik-kk/main/";
     private static final String API = "https://api.github.com/repos/krystofkomanec/zpevnik-kk/contents/";
     private static final String POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-        + "img-src data: blob:; connect-src " + RAW + " " + API + " blob:; "
+        + "img-src data: blob:; connect-src " + RAW + " " + WEB + " " + API + " blob:; "
         + "worker-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
     private final AssetManager assets;
     private final String adapter;
@@ -65,7 +66,8 @@ final class LocalContent extends WebViewClient {
         }
         String base = u.buildUpon().clearQuery().fragment(null).build().toString();
         if (!request.isForMainFrame() && ("GET".equals(request.getMethod()) || "OPTIONS".equals(request.getMethod())) &&
-            (base.equals(RAW+"version.json") || base.equals(RAW+"library.json") ||
+            (base.equals(WEB+"version.json") || base.equals(WEB+"library.json") ||
+             base.equals(RAW+"version.json") || base.equals(RAW+"library.json") ||
              base.equals(API+"version.json") || base.equals(API+"library.json"))) return null;
         return blocked();
     }

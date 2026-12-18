@@ -317,7 +317,9 @@ def build():
         fingerprint.update((assets / asset).read_bytes())
     fingerprint.update((ROOT / 'cteni.js').read_bytes())
     app_build = fingerprint.hexdigest()[:16]
-    (ROOT/'version.json').write_text(dump(dict(version=version, count=len(songs), appBuild=app_build))+'\n')
+    manifest = ROOT/'version.json'
+    release = int(os.environ.get('SONGBOOK_RELEASE') or load(manifest, {}).get('release', 0))
+    manifest.write_text(dump(dict(version=version, count=len(songs), appBuild=app_build, release=release))+'\n')
     # Escape HTML end tags inside song data before embedding it in a script element.
     data='var songs='+dump(songs)+';\nvar catalog='+dump(catalog)+';'
     library.write_text(data+'\n')
@@ -326,7 +328,7 @@ def build():
     if visibility not in ('true','false'):
         raise ValueError('Invalid repository visibility')
     library_script = (data.replace('<', '\\u003c') + '\nvar libraryVersion=' + str(version)
-                      + ';var appBuild=' + dump(app_build) + ';var privateRepository=' + visibility + ';')
+                      + ';var appBuild=' + dump(app_build) + ';var appRelease=' + str(release) + ';var privateRepository=' + visibility + ';')
     parts = {
         'styles': (assets / 'songbook.css').read_text(),
         'share_png': base64.b64encode((assets / 'share.png').read_bytes()).decode('ascii'),

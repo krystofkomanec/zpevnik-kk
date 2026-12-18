@@ -530,7 +530,7 @@ summary {
 #share-songbook small { display:block; font-size:.92rem; color:var(--muted); line-height:1.45; margin-top:8px }
 #update-fallback { margin-top:12px; line-height:1.65 }
 #update-fallback input { display:block }
-#update-library, #update-app { background:var(--accent); color:var(--paper) }
+
 #list {
   max-height: 69vh;
 }
@@ -1289,14 +1289,23 @@ body.preview-mode > header, body.preview-mode > main { display: none }
 
 .library-title #count { margin-top: 2px }
 .library-title > div { min-width: 0 }
-#random-song, #ios-refresh, #update-notice {
+#random-song, #ios-refresh {
   display: inline-flex; align-items: center; justify-content: center;
   font: 600 .85rem system-ui,sans-serif; min-height: 44px;
   color: var(--accent); border: 1px solid var(--edge); padding: 6px 10px;
 }
-#random-song svg { margin-right: 7px }
+#random-song svg { flex:none }
 #random-song:disabled { opacity: .45; cursor: default }
-#update-notice { width: 100%; background: var(--wash); margin: 4px 0 }
+#library-update:not(:empty) { padding:12px; margin:4px 0 12px; border-radius:12px; background:var(--wash) }
+#update-slot { border-top:1px solid var(--edge) }
+#update-status { font-size:.92rem; color:var(--muted); line-height:1.45; margin:10px 0 0 }
+#library-update #update-status { margin-top:0; color:var(--ink) }
+#update-notice { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px }
+#update-notice > * {
+  flex:1 1 auto; background:var(--accent); color:var(--paper); display:flex; align-items:center;
+  justify-content:center; min-height:48px; border:0; border-radius:9px; text-decoration:none;
+  font:600 .94rem system-ui; padding:8px 10px; text-align:center;
+}
 #ios-access { align-items: center; margin-bottom: 6px }
 #ios-refresh { border: 0; text-decoration: underline; padding: 4px }
 #ios-message { flex-basis: 100%; padding: 4px 0 8px }
@@ -1321,7 +1330,6 @@ body:not(.browse) #random-song { padding-inline: 5px; font-size: .79rem }
 @media (max-width: 380px) {
   .library-title h2 { font-size: 1.28rem }
   #random-song { padding-inline: 5px; font-size: .79rem }
-  #random-song svg { margin-right: 3px }
 }
 
 /* Personal library and song editor */
@@ -1371,13 +1379,9 @@ body.editing > header,body.editing > main { display:none }
 #chord-tools button { min-width:42px }
 #editor-message { margin:5px 0 8px }
 #editor button:disabled { opacity:.45 }
-body:not(.browse) #random-song span { display:none }
-body:not(.browse) #random-song svg { margin:0 }
 body:not(.browse) #add-song { padding-inline:6px }
 body:not(.browse) .library-commands button { min-width:40px }
 @media(max-width:600px){
-  #random-song span { display:none }
-  #random-song svg { margin:0 }
   #random-song { min-width:44px }
 
   .editor-fields,.editor-columns { grid-template-columns:1fr; gap:10px }
@@ -1492,7 +1496,8 @@ header > div:last-child { flex:none }
 .library-title { margin-bottom:8px; flex-wrap:wrap; gap:10px }
 .library-title #count { font:500 .875rem/1.4 system-ui,sans-serif; margin-top:3px }
 .library-commands { gap:10px; flex-wrap:wrap }
-#random-song, #add-song { border-radius:11px; font-size:.94rem; padding:8px 14px; min-height:48px }
+#random-song, #add-song { border-radius:11px; font-size:.94rem; padding:8px; min-height:48px }
+#random-song { width:48px; height:48px; flex:none }
 #add-song { display:inline-flex; align-items:center; justify-content:center; gap:6px }
 #add-song svg { width:18px }
 #resume-song .resume-copy { min-width:0; flex:1 }
@@ -1640,6 +1645,55 @@ body:not(.browse) #library .library-title { align-items:center }
   .browse .library-top { margin-top:-8px }
   #report-form h2 { font-size:1.2rem }
 }
+/* Keep the sky in the unused space between the title and theme control. */
+#sky { flex:1 1 0; min-width:0; align-self:stretch; position:relative; pointer-events:none }
+.sky-on header {
+  --sky-top:#20485a; --sky-edge:#6d9796;
+  position:relative; isolation:isolate;
+}
+.sky-on header::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(90deg,#193e32 9%,transparent 52%,transparent 76%,#193e32),
+    linear-gradient(var(--sky-top),var(--sky-edge));
+}
+.sky-on[data-sky=night] header { --sky-top:#142438; --sky-edge:#32465b }
+.sky-on[data-sky=dawn] header,.sky-on[data-sky=dusk] header { --sky-top:#2d4458; --sky-edge:#bd825f }
+.sky-on { --sky-wash:rgba(95,160,169,.085) }
+.sky-on[data-sky=night] { --sky-wash:rgba(89,118,175,.085) }
+.sky-on[data-sky=dawn],.sky-on[data-sky=dusk] { --sky-wash:rgba(205,137,68,.10) }
+.sky-on:not(.playing) main > article,.sky-on aside {
+  background-image:linear-gradient(var(--sky-wash),transparent 135px);
+}
+#sky .stars,#sky .wisps,#sky .horizon {
+  position:absolute; left:0; bottom:-10px; height:calc(100% + 20px);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);
+}
+#sky .stars { display:none; opacity:.72 }
+#sky .twinkle { animation:sky-glint 13s ease-in-out infinite alternate }
+#sky .wisps { opacity:.15; animation:sky-drift 52s ease-in-out infinite alternate }
+[data-sky=night] #sky .stars { display:block }
+[data-sky=night] #sky .wisps { display:none }
+[data-sky=dusk] #sky .stars,[data-sky=dawn] #sky .stars { display:block; opacity:.33 }
+#sky-orbit { position:absolute; inset:0 16px }
+#sky-disc {
+  position:absolute; left:var(--sky-x); top:var(--sky-y); margin:-12px 0 0 -12px;
+  fill:#f8da92; opacity:.88; border-radius:50%;
+  box-shadow:0 0 18px 5px rgba(255,215,143,.32);
+  transition:left 12s linear,top 12s linear;
+}
+[data-sky=night] #sky-disc { fill:#263849; box-shadow:0 0 14px 3px rgba(203,224,255,.13) }
+#sky.still .wisps,#sky.still .twinkle { animation-play-state:paused }
+@keyframes sky-glint { from { opacity:.4 } to { opacity:.95 } }
+@keyframes sky-drift { from { transform:translateX(-3%) } to { transform:translateX(3%) } }
+@media(prefers-reduced-motion:reduce) {
+  #sky .twinkle,#sky .wisps { animation:none }
+}
+@media print,(forced-colors:active) {
+  #sky,.sky-on header::before { display:none }
+  .sky-on main > article,.sky-on aside { background-image:none }
+}
+
 @media(prefers-reduced-motion:reduce){
   * { transition:none!important; scroll-behavior:auto!important }
 }

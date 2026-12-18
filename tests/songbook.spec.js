@@ -377,7 +377,7 @@ test('migrates legacy storage, imports old backups, exports IDs and reloads pers
 test('checks and installs newer libraries, keeps offline cache, and honors both language modes', async ({page}) => {
   const errors = await openOffline(page);
   const privateBuild = await page.evaluate(() => window.privateRepository);
-  const endpoint = privateBuild ? 'https://api.github.com/repos/**' : 'https://raw.githubusercontent.com/**';
+  const endpoint = privateBuild ? 'https://api.github.com/repos/**' : 'https://krystofkomanec.github.io/zpevnik-kk/**';
   await page.route(endpoint, async route => {
     const checking = route.request().url().includes('version.json');
     await route.fulfill({json: checking ? {version: 10000} : library([englishSong, czechSong])});
@@ -721,12 +721,71 @@ test('report history, damaged notes and keyboard playback controls', async ({pag
   }
 });
 
+test.describe('sky in Prague',()=>{
+  test.use({timezoneId:'Europe/Prague'});
+test('offline sky follows local time, lunar phase, motion preferences and the saved switch',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.route(/^https?:/,route=>route.abort());
+  await page.clock.setFixedTime(new Date('2026-12-24T01:28:00Z'));
+  await page.goto(offlineFile);
+  await expect(page.locator('#sky')).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-sky','night');
+  await expect(page.locator('#sky .twinkle')).toHaveCSS('animation-name','none');
+  const moon=page.locator('#moon-light');
+  const illuminated=()=>moon.evaluate(path=>[-6,6].map(x=>path.isPointInFill(new DOMPoint(x,0))));
+  expect(await illuminated()).toEqual([true,true]);
+  await page.clock.setFixedTime(new Date('2026-12-09T00:52:00Z'));
+  await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+  expect(await illuminated()).toEqual([false,false]);
+  for(const [date,sides] of [['2026-12-17T04:30:00Z',[false,true]],['2026-12-30T18:59:00Z',[true,false]]]){
+    await page.clock.setFixedTime(new Date(date));
+    await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+    expect(await illuminated()).toEqual(sides);
+  }
+  await page.clock.setFixedTime(new Date('2026-12-09T12:00:00Z'));
+  await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+  await expect(page.locator('body')).toHaveAttribute('data-sky','day');
+  await expect(page.locator('#random-song')).toHaveAccessibleName('Náhodná skladba');
+  await expect(page.locator('#random-song')).toHaveText('');
+  await expect(page.locator('#random-song svg circle')).toHaveCount(5);
+  await page.locator('#library-tools > summary').click();
+  await page.locator('#show-sky').uncheck();
+  await page.reload();
+  await expect(page.locator('#sky')).toBeHidden();
+  await page.locator('#library-tools > summary').click();
+  await page.locator('#show-sky').check();
+  await expect(page.locator('#sky')).toBeVisible();
+});
+
+});
+
+test('same release with a different hash never advertises an update and status survives reopening settings',async({page})=>{
+  const manifest=JSON.parse(await fs.readFile(path.join(__dirname,'..','version.json'),'utf8'));
+  let checks=0;
+  await page.route(/^https?:/,route=>{
+    checks++;
+    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{...manifest,appBuild:'stale'}});
+  });
+  await page.goto(offlineFile);
+  if(await page.evaluate(()=>window.privateRepository))return;
+  const gear=page.locator('#library-tools > summary');
+  await gear.click();
+  await expect(page.locator('#update-status')).toContainText('Zpěvník je aktuální');
+  await gear.click();
+  await gear.click();
+  await expect(page.locator('#update-status')).toContainText('ověřeno v');
+  await expect(page.locator('#update-app')).toBeHidden();
+  await expect(page.locator('#update-notice')).toBeHidden();
+  expect(checks).toBe(1);
+});
+
 test('offers the updated app independently of the song library', async ({page}) => {
   await openOffline(page);
   const manifest=JSON.parse(await fs.readFile(path.join(__dirname,'..','version.json'),'utf8'));
   const privateBuild=await page.evaluate(()=>window.privateRepository);
-  await page.route(privateBuild?'https://api.github.com/repos/**':'https://raw.githubusercontent.com/**',
-    route=>route.fulfill({json:{...manifest,appBuild:'different'}}));
+  await page.route(privateBuild?'https://api.github.com/repos/**':'https://krystofkomanec.github.io/zpevnik-kk/**',
+    route=>route.fulfill({json:{...manifest,release:manifest.release+1,appBuild:'different'}}));
   await page.locator('#library-tools > summary').click();
   await page.locator('#check-library').click();
   if(privateBuild){
@@ -989,7 +1048,7 @@ test('one automatic version request on online open, no automatic song downloads'
     return;
   }
   await expect(page.locator('#update-notice')).toBeVisible();
-  await page.locator('#update-notice').click();
+  await expect(page.locator('#library-update #update-library')).toBeVisible();
   await expect(page.locator('#update-library')).toBeVisible();
   await page.locator('#random-song').click();
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));

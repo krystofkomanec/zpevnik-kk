@@ -14,7 +14,7 @@ test('offline page still provides the interfaces used by Android', () => {
   assert.match(page, new RegExp('libraryVersion\\s*=\\s*' + version + '\\b'));
   assert.ok(page.includes("classList.toggle('playing'"));
   assert.ok(page.includes('id="update-app"'));
-  assert.ok(page.includes('https://raw.githubusercontent.com/krystofkomanec/zpevnik-kk/main/'));
+  assert.ok(page.includes('https://krystofkomanec.github.io/zpevnik-kk/'));
   assert.ok(page.includes('songbook-settings.json'));
 });
 
