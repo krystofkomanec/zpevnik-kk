@@ -655,7 +655,7 @@ test.describe('older 16:10 Android tablet', () => {
   });
 });
 
-test('search highlights Czech excerpts and headings but never marks open lyrics', async ({page})=>{
+test('search highlights Czech results only, never the open song or its headings', async ({page})=>{
   const errors=await openOffline(page);
   const song={...czechSong, title:'Příliš žluťoučký kůň',cho:
     "{comment: Sloka}\n[H]Prv[G]ní, druhý\n[Am]třetí\n[G]Příliš [C]příliš\n[A]Don't...   [E]stop\n"};
@@ -671,10 +671,12 @@ test('search highlights Czech excerpts and headings but never marks open lyrics'
   expect(await hits('#list .song-name')).toEqual(['Příliš']);
   expect(await hits('#list .lyric-match')).toEqual(['Příliš','příliš']);
   await page.locator('#list .item').first().click();
-  expect(await hits('#title')).toEqual(['Příliš']);
+  await expect(page.locator('#title')).toHaveText(song.title);
+  expect(await hits('#title')).toEqual([]);
   expect(await hits('#score')).toEqual([]);
   await search.fill('ceska');
   expect(await hits('#list .song-artist')).toEqual(['Česká']);
+  expect(await hits('#artist')).toEqual([]);
   await search.fill('PRVNI druhy treti');
   expect(await hits('#list .lyric-match')).toEqual(['První, druhý třetí']);
   expect(await hits('#score')).toEqual([]);
@@ -713,7 +715,11 @@ test('the title and lyric search stay separate from sorting on small screens',as
   const dylan=page.locator('#list .item').filter({hasText:'Bob Dylan'}).first();
   await expect(dylan.locator('.song-name mark')).toHaveText('Blowin’ in');
   await dylan.click();
-  await expect(page.locator('#title mark')).toHaveText('Blowin’ in');
+  await expect(page.locator('#title')).toContainText('Blowin’ in');
+  await expect(page.locator('#title mark, #artist mark, #score mark')).toHaveCount(0);
+  await page.locator('#play').click();
+  await expect(page.locator('#playing-title')).toContainText('Blowin’ in');
+  await expect(page.locator('#playing-title mark, #score mark')).toHaveCount(0);
   await expect(page.locator('#score .check-mark')).toHaveCount(1);
 });
 
