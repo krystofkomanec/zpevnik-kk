@@ -167,6 +167,16 @@
                 </span>
               </a>
               <button type="button" id="ios-share" hidden data-en="Share web link">Sdílet webový odkaz</button>
+              <details id="build-info">
+                <summary><span data-en="Build info">Sestavení</span> <strong id="build-label"></strong></summary>
+                <dl>
+                  <div id="build-version-row" hidden><dt data-en="Android app version">Verze aplikace</dt><dd id="build-version"></dd></div>
+                  <div id="build-ui-row" hidden><dt data-en="Bundled interface">Přibalené rozhraní</dt><dd id="build-ui"></dd></div>
+                  <div><dt data-en="Interface ID">ID rozhraní</dt><dd id="build-id"></dd></div>
+                  <div><dt data-en="Song library version">Verze knihovny</dt><dd id="build-library"></dd></div>
+                </dl>
+              </details>
+              <p id="build-mismatch" role="alert" hidden data-en="The installed APK and the loaded interface have different build numbers.">Nainstalované APK a načtené rozhraní mají různá čísla sestavení.</p>
             </section>
             <section class="tool-group">
               <h2 data-en="Library">Knihovna</h2>

@@ -1037,6 +1037,38 @@ test('settings switches support touch, keyboard and saved state',async({page})=>
   await expect(page.locator('#library-tools')).toBeHidden();
 });
 
+test('build info distinguishes the installed APK, reader and library across updates',async({page})=>{
+  const html=await fs.readFile(path.join(__dirname,'..','index.html'),'utf8');
+  const manifest=JSON.parse(await fs.readFile(path.join(__dirname,'..','version.json'),'utf8'));
+  const base='https://appassets.androidplatform.net/index.html';
+  await page.setViewportSize({width:360,height:800});
+  await page.route(/^https?:/,route=>route.request().url().startsWith(base)?
+    route.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('id="count"','id="count" data-apk="1234"')}):route.abort());
+  await page.goto(base+'?apk=1234&version=1.0.4.1234');
+  await page.locator('#library-settings').click();
+  await expect(page.locator('#build-label')).toHaveText('APK 1234');
+  await expect(page.locator('#build-mismatch')).toBeHidden();
+  await page.locator('#build-info summary').click();
+  await expect(page.locator('#build-version')).toHaveText('1.0.4.1234');
+  await expect(page.locator('#build-id')).toHaveText(manifest.appBuild);
+  await expect(page.locator('#build-library')).toHaveText(String(manifest.version));
+  await page.locator('#show-sky').uncheck();
+  await install(page,[englishSong]);
+  await expect(page.locator('#build-library')).toHaveText('10000');
+  await page.goto(base+'?apk=1235&version=1.0.4.1235');
+  await page.locator('#library-settings').click();
+  await expect(page.locator('#show-sky')).not.toBeChecked();
+  await expect(page.locator('#count')).toContainText('APK 1235');
+  await expect(page.locator('#build-mismatch')).toBeVisible();
+  await page.locator('#build-info summary').click();
+  await expect(page.locator('#build-label')).toHaveText('APK 1235');
+  await expect(page.locator('#build-ui')).toHaveText('APK 1234');
+  await expect(page.locator('#build-library')).toHaveText('10000');
+  await page.locator('#language').selectOption('en');
+  await expect(page.locator('#build-info summary')).toContainText('Build info');
+  await expect(page.locator('#build-mismatch')).toContainText('different build numbers');
+});
+
 test('cold start never paints the static preview while personal songs load',async({browser})=>{
   const html=await fs.readFile(path.join(__dirname,'..','index.html'),'utf8');
   for(const native of [true,false]){
@@ -1070,6 +1102,9 @@ test('cold start never paints the static preview while personal songs load',asyn
       await expect(page.locator('body')).not.toHaveClass(/android-start|preview-mode/);
       await page.fill('#search','zelva');
       await expect(page.locator('#count')).toHaveText(native?/ · APK 1234$/:/skladb\S*$/);
+      await page.locator('#library-settings').click();
+      await expect(page.locator('#build-label')).toHaveText(native?'APK 1234':'HTML');
+      await expect(page.locator('#build-mismatch')).toBeHidden();
     }finally{await page.close()}
   }
 });

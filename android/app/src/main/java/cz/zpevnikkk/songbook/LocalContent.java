@@ -3,6 +3,7 @@ package cz.zpevnikkk.songbook;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.AssetManager;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.webkit.*;
 import android.widget.Toast;
@@ -10,7 +11,7 @@ import java.io.*;
 import java.util.*;
 
 final class LocalContent extends WebViewClient {
-    static final String PAGE = "https://appassets.androidplatform.net/index.html";
+    final String page;
     private static final String REPO = "https://github.com/krystofkomanec/zpevnik-kk/";
     private static final String WEB = "https://krystofkomanec.github.io/zpevnik-kk/";
     private static final String RAW = "https://raw.githubusercontent.com/krystofkomanec/zpevnik-kk/main/";
@@ -21,8 +22,12 @@ final class LocalContent extends WebViewClient {
     private final AssetManager assets;
     private final String adapter;
 
-    LocalContent(AssetManager assets) {
+    LocalContent(AssetManager assets, PackageInfo installed) {
         this.assets = assets;
+        // A fresh document URL per APK, on the same origin as the user's local data.
+        page = Uri.parse("https://appassets.androidplatform.net/index.html").buildUpon()
+            .appendQueryParameter("apk", Integer.toString(installed.versionCode))
+            .appendQueryParameter("version", installed.versionName).build().toString();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(assets.open("platform.js"), "UTF-8"))) {
             StringBuilder js = new StringBuilder();
             String line;
@@ -35,7 +40,7 @@ final class LocalContent extends WebViewClient {
 
     @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
         String url = request.getUrl().toString();
-        if (PAGE.equals(url)) return false;
+        if (page.equals(url)) return false;
         if (request.isForMainFrame() && request.hasGesture() &&
             (url.equals(REPO + "upload/main/inbox") || url.equals(REPO + "releases") ||
              url.equals("https://krystofkomanec.github.io/zpevnik-kk/download.html") ||
@@ -53,7 +58,7 @@ final class LocalContent extends WebViewClient {
 
     @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest request) {
         Uri u = request.getUrl();
-        if (request.isForMainFrame() && PAGE.equals(u.toString())) {
+        if (request.isForMainFrame() && page.equals(u.toString())) {
             try {
                 Map<String,String> headers = new HashMap<>();
                 headers.put("Content-Security-Policy", POLICY);
@@ -78,6 +83,6 @@ final class LocalContent extends WebViewClient {
     }
 
     @Override public void onPageFinished(WebView view, String url) {
-        if (PAGE.equals(url)) view.evaluateJavascript(adapter, null);
+        if (page.equals(url)) view.evaluateJavascript(adapter, null);
     }
 }

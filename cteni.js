@@ -460,6 +460,7 @@ function measureHeader(){
 if(window.ResizeObserver)new ResizeObserver(measureHeader).observe(headerBar);
 window.addEventListener('resize',measureHeader);
 function list(){
+ showBuildInfo();
  personal.controls();reportCount();updateResume();
  libraryRows=songs.filter(visible).filter(personal.filter).map(function(song){
   var artist=artistLabel(song);
@@ -568,6 +569,21 @@ listWindow.addEventListener('keydown',function(event){
  }
 });
 var settingsButton=el('library-settings'),settingsPanel=el('library-tools');
+var packagedBuild=el('count').dataset.apk;
+var androidPage=location.hostname==='appassets.androidplatform.net';
+var launchInfo=androidPage?new URLSearchParams(location.search):null;
+var installedBuild=launchInfo && launchInfo.get('apk');
+function showBuildInfo(){
+ var version=launchInfo && launchInfo.get('version'),apk=installedBuild||packagedBuild;
+ el('build-label').textContent=apk?'APK '+apk:location.protocol==='file:'?'HTML':'Web';
+ el('build-version-row').hidden=!version;
+ el('build-version').textContent=version||'';
+ el('build-ui-row').hidden=!packagedBuild;
+ el('build-ui').textContent=packagedBuild?'APK '+packagedBuild:'';
+ el('build-id').textContent=appBuild;
+ el('build-library').textContent=libraryVersion;
+ el('build-mismatch').hidden=!(installedBuild && packagedBuild && installedBuild!==packagedBuild);
+}
 function showLibrarySettings(open){
  if(open===!settingsPanel.hidden)return;
  settingsPanel.hidden=!open;
@@ -601,7 +617,7 @@ function filterLibrary(){
  matches=titles.concat(lyrics);
  var count=matches.length;
  var noun=count===1?' skladba':(count>=2&&count<=4?' skladby':' skladeb');
- var counter=el('count'),apk=counter.dataset.apk;
+ var counter=el('count'),apk=installedBuild||packagedBuild;
  counter.textContent=count+t(noun,count===1?' song':' songs')+(apk?' · APK '+apk:'');
  el('random-song').disabled=!count;
  updateDice();
