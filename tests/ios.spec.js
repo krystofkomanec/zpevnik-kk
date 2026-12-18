@@ -126,6 +126,7 @@ test('add, correct, play and reopen a personal song while offline',async({page,c
   await page.goto(url);
   await expect(page.locator('#ios-status')).toHaveClass(/ready/);
   await context.setOffline(true);
+  await page.locator('#library-tools > summary').tap();
   await page.locator('#add-song').tap();
   const body=page.locator('#draft-text');
   await page.locator('#draft-title').fill('Noc u řeky');
@@ -171,6 +172,7 @@ test('add, correct, play and reopen a personal song while offline',async({page,c
 test('file import, duplicate guard, catalog update and backup round trip',async({page,browser})=>{
   await page.goto(url);
   const file={name:'kk.cho',mimeType:'text/plain',buffer:Buffer.from('{title: Pod lípou}\n{artist: Naše kapela}\n{capo: 3}\n[Am]Svítej [F]dál\n')};
+  await page.locator('#library-tools > summary').tap();
   await page.locator('#add-song').tap();
   await page.locator('#source-file').setInputFiles(file);
   await expect(page.locator('#draft-title')).toHaveValue('Pod lípou');
@@ -178,6 +180,7 @@ test('file import, duplicate guard, catalog update and backup round trip',async(
   await page.locator('#save-song').tap();
   await expect(page.locator('#cap')).toContainText('3.');
   await page.locator('#toggle').tap();
+  await page.locator('#library-tools > summary').tap();
   await page.locator('#add-song').tap();
   await page.locator('#source-file').setInputFiles(file);
   await expect(page.locator('#draft-title')).toHaveValue('Pod lípou');
@@ -213,6 +216,7 @@ test('file import, duplicate guard, catalog update and backup round trip',async(
 test('small screens, older Czech TXT encoding and hands-free scroll delay',async({page})=>{
   await page.goto(url);
   await page.setViewportSize({width:320,height:568});
+  await page.locator('#library-tools > summary').tap();
   await page.locator('#add-song').tap();
   const data=Buffer.concat([Buffer.from('C       G\nP'),Buffer.from([0xf8,0xed]),Buffer.from('liv je tu\n'+('[C]Voda se [G]vraci\n').repeat(45))]);
   await page.locator('#source-file').setInputFiles({name:'KK - Priliv.txt',mimeType:'text/plain',buffer:data});

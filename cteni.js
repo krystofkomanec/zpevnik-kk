@@ -144,7 +144,6 @@ var songScroll=0,returnItem=null;
 function showLibrary(open){
  document.body.classList.toggle('browse',open);
  measureHeader();
- el('toggle').setAttribute('aria-expanded',String(open));
  if(open)el('list').scrollTop=libraryView.top||0;
  drawLibrary();
  window.scrollTo(0,open?libraryView.page||0:songScroll);
@@ -203,11 +202,7 @@ el('home-button').onclick=function(){
  if(atHome)search.focus({preventScroll:true});
  else el('library-heading').focus({preventScroll:true});
 };
-el('toggle').onclick=function(){
- prepareHistory();
- if(!document.body.classList.contains('browse')){backView();return}
- rememberLibrary();pushView('song');showLibrary(false);rememberLibrary();
-};
+el('toggle').onclick=backView;
 function formatLibraryDate(song){
  var stamp=songDate(song);
  var hasTime=stamp.indexOf('T')!==-1;
@@ -623,7 +618,7 @@ function openSong(s,button){
  if(button)button.setAttribute('aria-current','true');
  save('last-opened',songKey(s));updateResume();
  document.body.classList.remove('browse');
- el('toggle').setAttribute('aria-expanded','false');render();window.scrollTo(0,0);scheduleLibrary();rememberLibrary();
+ render();window.scrollTo(0,0);scheduleLibrary();rememberLibrary();
  if(!document.body.classList.contains('playing'))el('title').focus({preventScroll:true});
 }
 function note(n,lang){

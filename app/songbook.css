@@ -211,12 +211,6 @@ button:disabled {
   article {
     padding: 20px;
   }
-  #toggle {
-    display: inline-block;
-  }
-  body.browse #toggle {
-    display: none;
-  }
   h1 {
     font-size: 2.1em;
   }
@@ -385,41 +379,6 @@ header button,#theme {
   background: rgba(255,255,255,.07);
   min-height: 36px;
 }
-#toggle {
-  padding: 5px 9px;
-  width: 40px;
-  display: none;
-}
-.bars,.bars:after,.bars:before {
-  display: block;
-  margin: auto;
-  width: 18px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 2px;
-}
-.bars {
-  position: relative;
-}
-.bars:before,.bars:after {
-  position: absolute;
-  content: '';
-  left: 0;
-  top: -6px;
-}
-.bars:after {
-  top: 6px;
-}
-.browse .bars {
-  background: transparent;
-}
-.browse .bars:before,.browse .bars:after {
-  top: 0;
-  transform: rotate(45deg);
-}
-.browse .bars:after {
-  transform: rotate(-45deg);
-}
 main {
   max-width: 1280px;
 }
@@ -559,8 +518,10 @@ button:focus-visible,summary:focus-visible,a:focus-visible {
 article {
   padding: 30px 4.5%;
 }
-.song-dice {
-  display: inline-flex;
+.song-heading { display:flex; align-items:flex-start }
+.song-identity { flex:1 1 auto; min-width:0 }
+#toggle { height:48px; margin-right:12px }
+#toggle,.song-dice {
   align-items: center;
   justify-content: center;
   width: 44px;
@@ -573,6 +534,7 @@ article {
   border-radius: 10px;
   touch-action: manipulation;
 }
+.song-dice { display:inline-flex }
 #song-random { float: right; margin: 0 0 6px 12px }
 #play-random { margin-right: 4px }
 @media (max-width: 380px) {
@@ -584,7 +546,7 @@ article {
   #page-nav #next-page { font-size: 0; width: 52px }
   #page-nav #next-page::after { content: "↓"; font-size: 18px }
 }
-@media print { .song-dice { display:none } }
+@media print { #toggle,.song-dice { display:none } }
 .song-head {
   padding: 0;
 }
@@ -773,9 +735,7 @@ body.chart-open { overflow: hidden }
   header {
     padding: 8px 14px;
   }
-  #toggle,body.browse #toggle {
-    display: inline-block;
-  }
+  #toggle { display:inline-flex }
   aside {
     width: auto;
     min-height: 0;
@@ -1173,15 +1133,8 @@ input:focus-visible,select:focus-visible {
 @keyframes beat-pulse { 0%,100% { transform: translateY(3px) } 18% { transform: translateY(-4px) } }
 @media(max-width:480px){ .playing #play-bar { padding: 4px 8px; gap: 6px } #play-bar button { padding: 5px 8px; font-size: .84rem } }
 
-body:not(.browse) #toggle .bars { height: 2px }
-body:not(.browse) #toggle .bars::before, body:not(.browse) #toggle .bars::after {
-  width: 9px; left: 0; top: 0; transform-origin: 1px center;
-}
-body:not(.browse) #toggle .bars::before { transform: rotate(45deg) }
-body:not(.browse) #toggle .bars::after { transform: rotate(-45deg) }
-
 #home-button { font: 600 1.4rem Georgia,serif; color: white; background: transparent; padding: 3px 0 }
-body.browse #toggle, body.browse article { display: none }
+body.browse article { display: none }
 body.browse main { display: block }
 body.browse aside { margin: auto; width: 100%; max-width: 62rem; border: 0 }
 /* List virtualization and the settings disclosure manage the scroll position. */
@@ -1390,14 +1343,13 @@ body.editing > header,body.editing > main { display:none }
 #chord-tools button { min-width:42px }
 #editor-message { margin:5px 0 8px }
 #editor button:disabled { opacity:.45 }
-body:not(.browse) #add-song { padding-inline:6px }
 body:not(.browse) .library-commands button { min-width:40px }
 @media(max-width:600px){
   #random-song { min-width:44px }
 
   .editor-fields,.editor-columns { grid-template-columns:1fr; gap:10px }
   #editor h1 { font-size:1.15rem }
-  #editor button,#add-song { font-size:.84rem; padding:6px 8px }
+  #editor button { font-size:.84rem; padding:6px 8px }
   #editor textarea { height:25vh }
   .editor-label { min-height:32px }
   .editor-top { margin-bottom:12px }
@@ -1406,7 +1358,7 @@ body:not(.browse) .library-commands button { min-width:40px }
 }
 @media(max-width:360px) {
   #editor { padding:9px }
-  #editor button,#add-song { padding:5px 6px; font-size:.79rem }
+  #editor button { padding:5px 6px; font-size:.79rem }
   #editor h1 { font-size:1rem }
   .editor-label { font-size:.82rem }
   .library-commands { gap:4px }
@@ -1480,7 +1432,7 @@ header :focus-visible, header #theme:focus-visible { outline-color:#ffdd93 }
 #list-window .item:focus-visible, #score .line:focus-visible, #score .check-mark:focus-visible { outline-offset:-3px }
 input::placeholder, textarea::placeholder { color:var(--muted); opacity:1 }
 #editor :is(select,input,textarea),#report-form select,#report-form textarea,#capo-fret,
-#song-settings-button,#edit-song,#random-song,.song-dice,#play-bar button,#page-nav #prev-page,
+#song-settings-button,#edit-song,#random-song,#toggle,.song-dice,#play-bar button,#page-nav #prev-page,
 #play-controls button, .tool-group > button, .tool-group > a { border-color:var(--outline) }
 header button, #theme, #toggle, .library-commands button, #editor button, #report-form button,
 .song-actions button, #guitar, .setting-row button, .setting-row select, #play-bar button, #page-nav button,
@@ -1509,7 +1461,7 @@ header > div:last-child { flex:none }
 .library-commands { gap:10px; flex-wrap:wrap }
 #random-song, #add-song { border-radius:11px; font-size:.94rem; padding:8px; min-height:48px }
 #random-song { width:48px; height:48px; flex:none }
-#add-song { display:inline-flex; align-items:center; justify-content:center; gap:6px }
+#add-song { gap:6px; margin:0 0 12px; font-size:.95rem }
 #add-song svg { width:18px }
 #resume-song .resume-copy { min-width:0; flex:1 }
 #resume-song small, #resume-title, #resume-artist { display:block }
@@ -1538,7 +1490,7 @@ body.browse.searching #resume-song:not([hidden]) { display:none }
 @media(max-width:600px){
   #library-heading { font-size:1.56rem }
   #random-song { min-width:48px }
-  #random-song,#add-song { font-size:.875rem; padding:6px 9px }
+  #random-song { font-size:.875rem; padding:6px 9px }
   .library-commands { gap:8px }
   #random-song svg { width:21px; height:21px }
   #list-window .item { padding-inline:5px }
@@ -1546,17 +1498,12 @@ body.browse.searching #resume-song:not([hidden]) { display:none }
   body:not(.searching) #search { padding-right:9px }
   .search-field > svg { left:11px }
 }
-@media(max-width:375px){
-  #add-song span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
-  #add-song svg { width:23px; height:23px }
-}
 body:not(.browse) #library-heading { font-size:1.4rem }
 body:not(.browse) .library-commands { gap:6px }
 body:not(.browse) #random-song { padding-inline:7px }
 body:not(.browse) #library .library-title { align-items:center }
 @media(min-width:1101px) and (hover:hover) and (pointer:fine) {
   body:not(.browse) aside { width:335px }
-  body:not(.browse) #add-song span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
   body:not(.browse) #search { font-size:1rem }
 }
 
