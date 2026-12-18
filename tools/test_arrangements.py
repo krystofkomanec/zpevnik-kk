@@ -33,6 +33,14 @@ class ConversionTests(unittest.TestCase):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_reader_hints_respect_verification_and_content_changes(self):
+        text = 'sing[C][D]ing'
+        signature = ck.review_signature([text], 1, ck.SPACING)
+        extra = {'hash': ck.hashlib.sha256(text.encode()).hexdigest(), 'lines': {'1': 'overlap'}}
+        self.assertEqual(ck.reader_checks(text, {signature: 'Intentional'}, extra), {'1': ['overlap']})
+        self.assertEqual(ck.reader_checks(text + ' now', {signature: 'Intentional'}, extra), {'1': ['gap']})
+        self.assertEqual(ck.reader_checks('[G]singing', {}, extra), {})
+
     def test_bad_brackets_and_multiple_chords(self):
         for line, message in [("[A][D", ck.BROKEN), ("[[G]]", ck.BROKEN),
                               ("[ G D C ]", ck.PACKED), ("[C(add9]", ck.INVALID),

@@ -788,6 +788,43 @@ body.chart-open { overflow: hidden }
   color: var(--muted);
   font-size: .85rem;
 }
+#score.has-checks:not(.checks-off) { padding-left: 28px }
+.check-line { position: relative }
+.checks-off .check-mark { display: none }
+#score .check-mark {
+  position: absolute;
+  top: 0;
+  left: -28px;
+  width: 28px;
+  min-width: 0;
+  height: 100%;
+  max-height: 44px;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  touch-action: manipulation;
+}
+.check-mark::before {
+  content: "?";
+  display: inline-block;
+  background: #ffe2a5;
+  color: #693b00;
+  border-radius: 50%;
+  font: bold 14px/19px Arial,sans-serif;
+  width: 19px;
+  text-align: center;
+}
+.reported > .check-mark::before {
+  content: "✓";
+  background: var(--accent);
+  color: var(--paper);
+}
+#report-check { font-weight: 600 }
+#check-accept { color: var(--accent); background: var(--wash); font-weight: bold; width: 100%; min-height: 44px }
+.check-mark { -webkit-tap-highlight-color: transparent }
+#report-reference { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted) }
 .reported {
   box-shadow: inset -3px 0 var(--accent);
 }

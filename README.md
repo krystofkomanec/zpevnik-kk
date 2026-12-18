@@ -6,6 +6,8 @@ Search titles, artists and lyrics offline. You can type Czech without accents. M
 
 In **Play mode**, tap the left or right third of the score to turn pages, use auto-scroll or follow the visual metronome. Each song remembers your text size, transposition and capo on this device.
 
+A **?** beside a line marks a possible chord, spacing or import issue. Tap it to compare the passage, confirm **Plays correctly as written** or save a correction. A check mark means you recorded feedback on this device for that revision. Long-press other lines to report them. Under **Backups and reports** you can hide the prompts or export your decisions as JSON. Feedback stays local until you share it.
+
 ## Offline use and updates
 
 - **iPhone or iPad:** [Open the songbook in Safari](https://krystofkomanec.github.io/zpevnik-kk/) and choose **Share → Add to Home Screen**. Enable **Open as Web App** if offered. Launch the new icon once while connected and wait for **Offline ready**. Tap **Refresh** to restore the saved copy while online. Library tools can share the web link. Downloaded HTML also includes a basic reader for file previews that disable scripts.

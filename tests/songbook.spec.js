@@ -49,6 +49,45 @@ async function install(page, songs, version) {
   await expect(page.locator('#update-status')).toContainText(/Aktualizováno|Updated/);
 }
 
+
+test('play-mode checks open feedback without turning a page and follow the revision', async ({browser}) => {
+  const page = await browser.newPage({viewport:{width:390,height:760},hasTouch:true});
+  try {
+    const errors = await openOffline(page);
+    const song = {...englishSong, cho:'{comment: Verse}\n[C]Hello [G]again\nHello again\n' +
+      '[A]More text to turn the page\n'.repeat(40), review:{1:['section'],3:['repeat:2'],4:['<bad>']}};
+    await install(page, [song]);
+    await expect(page.locator('.check-mark')).toHaveCount(2);
+    await page.locator('#play').click();
+    const marker = page.locator('.line .check-mark');
+    await expect(page.locator('#page-count')).toContainText('1');
+    const before = await page.locator('#page-count').textContent();
+    await marker.tap();
+    await expect(page.locator('#report-check')).toBeVisible();
+    await expect(page.locator('#report-reference')).toContainText('[C]Hello [G]again');
+    await expect(page.locator('#report-kind')).toHaveValue('missing-chord');
+    await page.locator('#check-accept').tap();
+    await expect(page.locator('#report-overlay')).toBeHidden();
+    await expect(page.locator('.reported .check-mark')).toHaveCount(1);
+    expect(await page.locator('#page-count').textContent()).toBe(before);
+    await page.locator('#exit-play').click();
+    await expect(page.locator('#play')).toBeVisible();
+    const item = await page.evaluate(() => JSON.parse(localStorage.getItem(
+      Object.keys(localStorage).find(key=>key.startsWith('zpevnik.line-note.')))));
+    expect(item).toMatchObject({line:3, type:'as-written', id:song.id, revision:2, checks:['repeat:2']});
+    await page.locator('#show-checks').evaluate(e=>e.click());
+    await expect(marker).toBeHidden();
+    await install(page,[{...song,revision:3}],10001);
+    await expect(page.locator('.reported')).toHaveCount(0);
+    await expect(marker).toBeHidden();
+    await page.locator('#show-checks').evaluate(e=>e.click());
+    await page.locator('.section .check-mark').click();
+    await expect(page.locator('#report-kind')).toHaveValue('section-break');
+    await expect(page.locator('#report-reference')).toBeHidden();
+    expect(errors).toEqual([]);
+  } finally { await page.close(); }
+});
+
 function chordLabels(page) {
   return page.locator('#score .ch');
 }

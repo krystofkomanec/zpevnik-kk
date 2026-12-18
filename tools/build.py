@@ -12,6 +12,7 @@ import uuid
 from pathlib import Path
 
 from import_pdf import convert
+from check_arrangements import reader_checks
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -206,6 +207,8 @@ def build():
     library = ROOT/'knihovna.js'
     payload = ROOT/'library.json'
     old = load(payload, {})
+    verified = load(ROOT/'tools/verified-lines.json', {})
+    hints = load(ROOT/'tools/review-hints.json', {})
     previous = {s['file']: s for s in old.get('songs', [])}
     previous_by_id = {s['id']: s for s in previous.values() if 'id' in s}
     catalog = load(ROOT/'tools/pending-sources.json', [])
@@ -277,6 +280,12 @@ def build():
             if added:
                 song['addedAt'] = added
         song.update(revision=revision, changes=changes)
+        # Review prompts travel with library updates, without changing musical revisions.
+        checks = reader_checks(cho, verified.get(file, {}), hints.get(file, {}))
+        if checks:
+            song['review'] = checks
+        else:
+            song.pop('review', None)
         if prior:
             by_prior_file[prior['file']] = song
         else:

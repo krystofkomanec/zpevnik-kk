@@ -303,6 +303,43 @@ def review_signature(rows, number, message):
     return hashlib.sha256((message+'\n'+context).encode()).hexdigest()
 
 
+def reader_checks(text, verified, extra):
+    """Emit short codes only. The reader supplies localized, plain-text prompts."""
+    rows = text.splitlines()
+    checks = defaultdict(list)
+    for n, message in issues(text):
+        if review_signature(rows, n, message) in verified:
+            continue
+        if message.startswith((PARTIAL, REPEAT)):
+            code = 'repeat'
+        elif message.startswith((RUN, NO_CHORDS, 'Verse has no chords')):
+            code = 'missing'
+        elif message in (RAW, PACKED, 'Sequence of unmarked chords in lyrics'):
+            code = 'plain'
+        elif message == EMPTY:
+            code = 'section'
+        elif message.startswith(JOIN):
+            code = 'word'
+        elif priority(message) == 'Spacing and alignment':
+            code = 'gap'
+        elif message in (HEADER, 'Possible source link, credit or page header inside the arrangement'):
+            code = 'footer'
+        else:
+            code = 'notation'
+        ref = re.search(r'compare line (\d+)', message)
+        if ref:
+            code += ':' + ref[1]
+        if code not in checks[n]:
+            checks[n].append(code)
+    # Layout observations and manual questions apply only to this exact score.
+    if extra.get('hash') == hashlib.sha256(text.encode()).hexdigest():
+        for number, code in extra['lines'].items():
+            n = int(number)
+            if code not in checks[n]:
+                checks[n].append(code)
+    return {str(n): codes for n, codes in sorted(checks.items())}
+
+
 def main():
     entries = defaultdict(list)
     confirmed = []

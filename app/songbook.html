@@ -162,6 +162,9 @@
               <button id="import-settings" data-en="Import song settings">Importovat nastavení skladeb</button>
               <input id="settings-file" type="file" accept=".json,application/json" hidden>
               <p id="settings-status" role="status" hidden></p>
+              <label><input id="show-checks" type="checkbox" checked>
+                <span data-en="Show ? beside lines to check while playing">Upozornit na nejistá místa otazníkem při hraní</span>
+              </label>
               <button id="export-notes">Export připomínek</button>
             </section>
             <p id="offline-ready" hidden data-en="Ready to open offline">Zpěvník je připravený offline</p>
@@ -235,9 +238,13 @@
       <form id="report-form" role="dialog" aria-modal="true" aria-labelledby="report-title">
         <h2 id="report-title" data-en="Report a line">Připomínka k řádku</h2>
         <p id="report-context"></p>
+        <p id="report-check" hidden></p>
         <p id="report-text"></p>
+        <p id="report-reference" hidden></p>
+        <button id="check-accept" type="button" hidden data-en="✓ Plays correctly as written">✓ Takhle je to správně</button>
         <label><span data-en="Issue">Problém</span>
           <select id="report-kind">
+            <option value="spacing" data-en="Incorrect spacing">Špatné mezery</option>
             <option value="missing-chord" data-en="Missing chord">Chybí akord</option>
             <option value="wrong-chord" data-en="Wrong chord">Chybný akord</option>
             <option value="move-chord" data-en="Move a chord">Posunout akord</option>

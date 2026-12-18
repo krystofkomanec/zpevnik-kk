@@ -658,7 +658,9 @@ function render(){personal.songControls();var s=current,score=el('score'),ch=[];
    var lbl={start_of_chorus:'Refrén',soc:'Refrén',start_of_verse:'Sloka',sov:'Sloka',start_of_bridge:'Mezihra'};
    if(d[1]==='comment'||d[1]==='c'||lbl[d[1]]){
     var heading=d[2]||lbl[d[1]]||'';sectionName=heading;verseLabel=/sloka|verse/i.test(heading);
-    score.appendChild(make('div',songLabel(heading),'section'));
+    var label=make('div',songLabel(heading),'section');
+    if(s.review && s.review[i+1]){label.dataset.sourceLine=i;label.dataset.section=heading;label.tabIndex=-1}
+    score.appendChild(label);
    }
    return;
   }
@@ -677,7 +679,7 @@ function render(){personal.songControls();var s=current,score=el('score'),ch=[];
   }
   score.appendChild(row);
  });
- groupStanzas(score);schedulePages();markReports(score);chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
+ groupStanzas(score);markChecks(score);schedulePages();markReports(score);chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
 }
 var settingKinds=['capo','pitch','zoom','tempo','speed'],songAliases=new Map();
 function songKey(song){return song.id?'id:'+song.id:song.file}
@@ -810,7 +812,7 @@ function scoreBreaks(area){
   var lyric=row.querySelector('.progression-text');
   if(lyric){
    // Keep the opening lyric with the progression. Later wraps can start a page.
-   var range=document.createRange();range.selectNodeContents(lyric);
+   var range=document.createRange();range.selectNodeContents(lyric.firstChild||lyric);
    var leading=(parseFloat(getComputedStyle(lyric).lineHeight)-parseFloat(getComputedStyle(lyric).fontSize))/2;
    Array.from(range.getClientRects()).slice(1).forEach(function(rect){breaks.push(rect.top-origin-leading)});
   }
@@ -990,6 +992,67 @@ function groupStanzas(score){
  });
 }
 var notePrefix='zpevnik.line-note.',selectedLine=null,triggerRow=null;
+// Advisory markers belong to one revision and never change ChordPro text.
+var checksToggle=el('show-checks');
+checksToggle.checked=get('show-checks','1')==='1';
+checksToggle.onchange=function(){
+ save('show-checks',this.checked?'1':'0');
+ el('score').classList.toggle('checks-off',!this.checked);
+ schedulePages();
+};
+function reviewPrompt(code){
+ switch(code){
+  case 'repeat':return ['missing-chord',t('Nechybí v opakování akordy?', 'Are any chord changes missing in this repeat?')];
+  case 'missing':return ['missing-chord',t('Má tato část pokračovat bez akordů?', 'Should this passage continue without chord symbols?')];
+  case 'plain':return ['missing-chord',t('Mají se tyto akordy zobrazit nad textem?', 'Should these chords appear above the lyrics?')];
+  case 'section':return ['section-break',t('Je tento nadpis pokyn k opakování, nebo tu chybí část písně?', 'Is this a repeat cue or is a section missing?')];
+  case 'word':return ['spacing',t('Jsou slova správně oddělená?', 'Are the words separated correctly?')];
+  case 'gap':return ['spacing',t('Odpovídá mezera načasování akordů?', 'Does the spacing match the chord timing?')];
+  case 'overlap':return ['spacing',t('Jsou sousední akordy dobře čitelné?', 'Can you read the adjacent chords clearly?')];
+  case 'footer':return ['lyrics',t('Patří tento text do písně?', 'Does this text belong in the song?')];
+  case 'anchor':return ['move-chord',t('Je poslední D na správném slově? Nechybí další změna?', 'Is the last D on the right word? Is another change missing?')];
+  case 'notation':return ['wrong-chord',t('Jsou značky a závorky správně?', 'Are the symbols and brackets correct?')];
+ }
+}
+function markChecks(score){
+ score.classList.toggle('checks-off',!checksToggle.checked);
+ score.classList.remove('has-checks');
+ var review=current.review;
+ if(!review || typeof review!=='object' || Array.isArray(review))return;
+ score.querySelectorAll('[data-source-line]').forEach(function(row){
+  var line=Number(row.dataset.sourceLine)+1,codes=review[line];
+  if(!Array.isArray(codes))return;
+  codes=codes.slice(0,4).filter(function(value){
+   if(typeof value!=='string' || !/^[a-z]+(?::[1-9]\d{0,4})?$/.test(value))return false;
+   return !!reviewPrompt(value.split(':')[0]);
+  });
+  if(!codes.length)return;
+  row.reviewCodes=codes;
+  score.classList.add('has-checks');
+  row.classList.add('check-line');
+  var button=make('button',undefined,'check-mark');
+  button.type='button';
+  button.title=t('Zkontrolovat řádek ','Check line ')+line;
+  button.setAttribute('aria-label',button.title);
+  button.onclick=function(){openReport(row)};
+  row.appendChild(button);
+ });
+}
+function prepareCheck(row,lines){
+ var codes=row.reviewCodes||[],messages=[],refs=[],kind='missing-chord';
+ codes.forEach(function(value,i){
+  var parts=value.split(':'),prompt=reviewPrompt(parts[0]),ref=Number(parts[1]);
+  if(!i)kind=prompt[0];
+  messages.push(prompt[1]);
+  if(ref && lines[ref-1])refs.push(t('Pro srovnání · řádek ','Compare line ')+ref+'\n'+lines[ref-1]);
+ });
+ var check=el('report-check'),reference=el('report-reference'),select=el('report-kind');
+ check.hidden=!codes.length;check.textContent=messages.join(' ');
+ reference.hidden=!refs.length;reference.textContent=refs.join('\n');
+ el('check-accept').hidden=!codes.length;
+ select.value=kind;
+ if(codes.length)selectedLine.checks=codes;
+}
 function openReport(row,restoring){
  if(!row || selectedLine)return;
  if(!restoring){
@@ -999,7 +1062,7 @@ function openReport(row,restoring){
  var index=Number(row.dataset.sourceLine),lines=current.cho.split(/\r?\n/);
  selectedLine={revision:current.revision||1,line:index+1};
  if(current.id)selectedLine.id=current.id;else selectedLine.file=current.file;
- triggerRow=row;
+ triggerRow=row;prepareCheck(row,lines);
  var section=row.dataset.section||t('Blok ','Block ')+row.closest('.stanza-block').dataset.block;
  el('report-context').textContent=[current.title,section,t('řádek ','line ')+(index+1)].join(' · ');
  el('report-text').textContent=lines[index];el('report-detail').value='';el('report-error').textContent='';
@@ -1011,7 +1074,7 @@ function closeReport(){
 }
 function hideReport(){
  el('report-overlay').hidden=true;selectedLine=null;
- if(triggerRow){triggerRow.focus();triggerRow=null}
+ if(triggerRow){triggerRow.focus({preventScroll:true});triggerRow=null}
 }
 el('report-cancel').onclick=closeReport;
 var reportOverlay=el('report-overlay'),startedOnBackdrop=false;
@@ -1022,9 +1085,13 @@ reportOverlay.addEventListener('click',function(event){
  if(event.target===reportOverlay && (startedOnBackdrop || !window.PointerEvent))closeReport();
  startedOnBackdrop=false;
 });
+el('check-accept').onclick=function(){if(selectedLine && selectedLine.checks)saveReport('as-written')};
 el('report-form').onsubmit=function(event){
- event.preventDefault();if(!selectedLine)return;
- var record=selectedLine;record.type=el('report-kind').value;if(shift)record.displayShift=shift;var detail=el('report-detail').value.trim();if(detail)record.detail=detail;record.created=new Date().toISOString();
+ event.preventDefault();saveReport(el('report-kind').value);
+};
+function saveReport(kind){
+ if(!selectedLine)return;
+ var record=selectedLine;record.type=kind;if(shift)record.displayShift=shift;var detail=el('report-detail').value.trim();if(detail)record.detail=detail;record.created=new Date().toISOString();
  try{localStorage.setItem(notePrefix+Date.now()+'.'+Math.random().toString(36).slice(2),JSON.stringify(record))}
  catch(error){el('report-error').textContent=t('Připomínku se nepodařilo uložit.','Could not save this report.');return}
  triggerRow.classList.add('reported');closeReport();reportCount();
@@ -1070,6 +1137,7 @@ function exportReport(record){
  var item={revision:record.revision,line:record.line,type:record.type};
  if(record.id)item.id=record.id;else item.file=record.file;
  if(record.detail)item.detail=record.detail;
+ if(Array.isArray(record.checks))item.checks=record.checks;
  if(record.displayShift && /^(missing-chord|move-chord|wrong-chord)$/.test(record.type))item.displayShift=record.displayShift;
  return item;
 }
@@ -1144,7 +1212,7 @@ el('settings-file').onchange=function(){
  reader.onerror=failed;reader.readAsText(file);
 };
 function reportRow(target){
- var row=target.closest('.line');if(!row)return null;
+ var row=target.closest('.line,.section.check-line');if(!row)return null;
  if(target.closest('.progression-text'))return target.closest('.progression-text');
  return row;
 }
@@ -1201,7 +1269,7 @@ document.addEventListener('keydown',function(e){
  if(selectedLine){
   if(e.key==='Escape'){closeReport();return}
   if(e.key==='Tab'){
-   var first=el('report-kind'),last=el('report-cancel');
+   var first=el('check-accept').hidden?el('report-kind'):el('check-accept'),last=el('report-cancel');
    if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus()}
    if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus()}
   }

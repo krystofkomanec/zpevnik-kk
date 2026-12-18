@@ -44,6 +44,17 @@ function measure(start) {
     const gaps = [], collisions = [], splits = [], clipped = [], lost = [], vertical = [];
     const lines = [...area.querySelectorAll('.line')];
     if (!pages.length || !lines.length) throw Error('Empty score for ' + song.file);
+    const marks = [...area.querySelectorAll('.check-mark')];
+    assertMarkers();
+    function assertMarkers() {
+      if (marks.length !== Object.keys(song.review || {}).length) throw Error('Missing prompt in ' + song.file);
+      for (const mark of marks) {
+        const r = mark.getBoundingClientRect();
+        if (r.width < 18 || r.left < frame.left - 1 || r.right > mark.parentElement.getBoundingClientRect().left + 1) {
+          throw Error('Check marker outside gutter for ' + song.file);
+        }
+      }
+    }
     let lastY = null;
     for (const line of lines) {
       const n = Number(line.dataset.sourceLine) + 1;
@@ -87,7 +98,7 @@ function measure(start) {
     }
     const blank = pages.slice(0, -1).map(x => area.clientHeight - (x.end - x.start));
     return {
-      file: song.file, id: song.id, lines: lines.length, pages: pages.length, gaps,
+      file: song.file, id: song.id, markers: marks.length, lines: lines.length, pages: pages.length, gaps,
       collisions: [...new Set(collisions)], splits: [...new Set(splits)], clipped: [...new Set(clipped)],
       lost, vertical, maxBlank: Math.round(Math.max(0, ...blank)), overflow: area.scrollWidth - area.clientWidth
     };
