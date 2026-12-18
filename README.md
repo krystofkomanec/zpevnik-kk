@@ -7,6 +7,7 @@ Search by title or artist to see lyrics, chords and guitar fingerings. In **Play
 ## Offline use and updates
 
 - **iPhone or iPad:** Open the songbook in Safari and wait for **Ready to open offline** under **Library tools**. The downloaded file also includes a basic reader for previews that disable scripts. If you add it to your Home Screen, open the shortcut once while online.
+- **Android app:** [Build the fullscreen Android app](android/README.md) for offline use and optional automatic startup on Android 7–9.
 - **Android or computer:** Download the offline file and open it in your browser. The songs are included.
 - For new songs, choose **Library tools → Check for updates**. To update a downloaded copy of the app itself, download the offline file again.
 

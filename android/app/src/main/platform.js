@@ -1,0 +1,37 @@
+// Installed only in the packaged document. Requests are handled by Songbook.Chrome.
+(() => {
+  if (window.__kkNative) return;
+  window.__kkNative = true;
+  let playing;
+  function reportPlayMode() {
+    const next = document.body.classList.contains('playing');
+    if (playing === next) return;
+    playing = next;
+    window.prompt('kk-play', playing ? '1' : '0');
+  }
+  new MutationObserver(reportPlayMode).observe(document.body, {
+    attributes: true, attributeFilter: ['class']
+  });
+  reportPlayMode();
+
+  // A new HTML download cannot replace a signed Android application.
+  const link = document.getElementById('update-app');
+  if (link) {
+    link.href = 'https://github.com/krystofkomanec/zpevnik-kk/releases';
+    link.dataset.cs = 'Zobrazit vydání na GitHubu';
+    link.dataset.en = 'View releases on GitHub';
+    link.textContent = document.documentElement.lang === 'en' ? link.dataset.en : link.dataset.cs;
+  }
+  // Android DownloadManager cannot dereference a blob owned by a WebView.
+  document.addEventListener('click', async event => {
+    const a = event.target.closest('a[download]');
+    if (!a || !a.href.startsWith('blob:') || !a.download.endsWith('.json')) return;
+    event.preventDefault();
+    try {
+      const file = await fetch(a.href);
+      window.prompt('kk-export:' + a.download, await file.text());
+    } catch (error) {
+      window.alert('Export failed');
+    }
+  }, true);
+})();
