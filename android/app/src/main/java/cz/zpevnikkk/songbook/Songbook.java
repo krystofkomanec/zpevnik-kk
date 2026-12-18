@@ -16,6 +16,23 @@ public final class Songbook extends Activity {
     private ValueCallback<Uri[]> pending;
     private String document;
     private boolean held;
+    // Keep the system launch screen until the reader's first complete frame is available.
+    private boolean waitingForReader = true;
+    private final ViewTreeObserver.OnPreDrawListener firstDraw = () -> !waitingForReader;
+    private final Runnable unlockDraw = this::showReader;
+    private void showReader() {
+        if (!waitingForReader) return;
+        waitingForReader = false;
+        book.removeCallbacks(unlockDraw);
+        book.getViewTreeObserver().removeOnPreDrawListener(firstDraw);
+        book.invalidate();
+    }
+    private void readerReady() {
+        if (!waitingForReader || isDestroyed()) return;
+        book.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+            @Override public void onComplete(long requestId) { showReader(); }
+        });
+    }
     private final Runnable restoreBars = () -> {
         if (hasWindowFocus() && !isFinishing() && !isDestroyed()) fullscreen();
     };
@@ -49,6 +66,9 @@ public final class Songbook extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(book,false);
         book.setWebViewClient(new LocalContent(getAssets()));
         book.setWebChromeClient(new Chrome());
+        book.getViewTreeObserver().addOnPreDrawListener(firstDraw);
+        // Fail open if a broken or outdated WebView never returns a frame callback.
+        book.postDelayed(unlockDraw, 2000);
         book.loadUrl(LocalContent.PAGE);
         if (Startup.supported() && !getSharedPreferences("device",0).contains("startup")) preferences();
     }
@@ -89,6 +109,11 @@ public final class Songbook extends Activity {
     private final class Chrome extends WebChromeClient {
         @Override public boolean onJsPrompt(WebView view,String url,String message,String value,JsPromptResult result) {
             if(!LocalContent.PAGE.equals(url)) { result.cancel(); return true; }
+            if("kk-ready".equals(message)) {
+                result.confirm("");
+                book.post(Songbook.this::readerReady);
+                return true;
+            }
             if("kk-play".equals(message)) {
                 book.setKeepScreenOn("1".equals(value));
                 restoreFullscreenSoon();
@@ -143,6 +168,7 @@ public final class Songbook extends Activity {
     @Override protected void onPause(){book.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();book.onResume();fullscreen();}
     @Override protected void onDestroy(){
+        showReader();
         book.removeCallbacks(restoreBars);
         if(pending!=null)pending.onReceiveValue(null);
         ((ViewGroup)book.getParent()).removeView(book);

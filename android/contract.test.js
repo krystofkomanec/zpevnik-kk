@@ -32,13 +32,13 @@ test('Android launch window, WebView and pending reader share one background', (
 
 test('screen stays awake only during play and JSON exports go to the picker', async () => {
   const messages = [];
-  let playing = false, listener, observe, prevented = false;
+  let loading = true, playing = false, listener, observe, prevented = false;
   const link = {dataset:{}};
   const share = {target:'_blank'};
   const context = {
     window: {prompt: (...args) => messages.push(args)},
     document: {
-      body: {classList: {contains: name => name === 'playing' && playing}},
+      body: {classList: {contains: name => name === 'preview-mode' ? loading : name === 'playing' && playing}},
       documentElement: {lang:'en'},
       addEventListener: (type, cb) => {if (type === 'click') listener = cb;},
       getElementById: id => id === 'update-app' ? link : id === 'share-songbook' ? share : null
@@ -53,6 +53,9 @@ test('screen stays awake only during play and JSON exports go to the picker', as
     }
   };
   vm.runInNewContext(adapter, context);
+  assert.deepEqual(messages, []);
+  loading = false;
+  observe();
   assert.equal(share.target, '_self');
   assert.equal(link.href, 'https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.apk');
   playing = true;
@@ -61,14 +64,14 @@ test('screen stays awake only during play and JSON exports go to the picker', as
   playing = false;
   observe();
   await listener({target:{closest: () => null}});
-  assert.equal(messages.length, 3);
+  assert.equal(messages.length, 4);
   await listener({
     target:{closest: () => ({href:'blob:local',download:'songbook-settings.json'})},
     preventDefault: () => {prevented = true;}
   });
   assert.equal(prevented, true);
   assert.deepEqual(messages, [
-    ['kk-play', '0'], ['kk-play', '1'], ['kk-play', '0'],
+    ['kk-ready', ''], ['kk-play', '0'], ['kk-play', '1'], ['kk-play', '0'],
     ['kk-export:songbook-settings.json', '{"songs":[]}']
   ]);
 });

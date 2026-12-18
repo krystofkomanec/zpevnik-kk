@@ -400,7 +400,7 @@ var personal=(function(){
   var next=pendingClose;pendingClose=null;
   if(next)next();
   else if(!document.body.classList.contains('browse'))el('edit-song').focus({preventScroll:true});
-  else if(el('library-tools').open)el('add-song').focus({preventScroll:true});
+  else if(!settingsPanel.hidden)el('add-song').focus({preventScroll:true});
   else (el('resume-draft').hidden?el('library-heading'):el('resume-draft')).focus({preventScroll:true});
  }
  function close(after){
@@ -442,7 +442,7 @@ var personal=(function(){
    saving=false;keepDraft(null);
    close(function(){
     el('search').value='';notice('personal-alert','');
-    el('library-tools').open=false;
+    showLibrarySettings(false);
     list();openSong(record);
     if(play)el('play').click();
    });

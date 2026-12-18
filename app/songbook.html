@@ -133,14 +133,7 @@
               <p id="count" role="status" aria-atomic="true"></p>
             </div>
             <div class="library-commands">
-            <button type="button" id="random-song" aria-label="Náhodná skladba" data-en-aria-label="Random song" title="Náhodná skladba" data-en-title="Random song">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <g transform="rotate(12 12 12)">
-                <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                <circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/>
-              </g>
-            </svg>
-            </button>
+              <button type="button" id="library-settings" aria-controls="library-tools" aria-expanded="false" title="Nastavení knihovny" data-en-title="Library settings"><svg class="ui-icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4l.6 2.4 2 .9 2.2-1.1 2 3.5-1.8 1.7v3.2l1.8 1.7-2 3.5-2.2-1.1-2 .9L14 21h-4l-.6-2.4-2-.9-2.2 1.1-2-3.5L5 13.6v-3.2L3.2 8.7l2-3.5 2.2 1.1 2-.9zM8.8 12a3.2 3.2 0 1 0 6.4 0 3.2 3.2 0 1 0-6.4 0"/></svg><span class="sr-only" data-en="Library settings">Nastavení knihovny</span></button>
             </div>
           </div>
         </div>
@@ -153,100 +146,108 @@
             <input type="search" aria-describedby="search-keys" id="search" aria-controls="list" inputmode="search" enterkeyhint="search" autocorrect="off" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Píseň, interpret, text" data-en-placeholder="Song, artist, lyrics" aria-label="Hledat" data-en-aria-label="Search">
             <button type="button" id="reset-query" aria-label="Vymazat hledání" data-en-aria-label="Clear search" hidden><svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
           </div>
-          <details id="library-tools">
-            <summary title="Nastavení knihovny" data-en-title="Library settings"><svg class="ui-icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4l.6 2.4 2 .9 2.2-1.1 2 3.5-1.8 1.7v3.2l1.8 1.7-2 3.5-2.2-1.1-2 .9L14 21h-4l-.6-2.4-2-.9-2.2 1.1-2-3.5L5 13.6v-3.2L3.2 8.7l2-3.5 2.2 1.1 2-.9zM8.8 12a3.2 3.2 0 1 0 6.4 0 3.2 3.2 0 1 0-6.4 0"/></svg><span class="sr-only" data-en="Library settings">Nastavení knihovny</span></summary>
-            <div class="actions">
-              <section class="tool-group">
-                <h2 data-en="Library">Knihovna</h2>
-                <button type="button" id="add-song" class="affirm" title="Přidat skladbu" data-en-title="Add song"><svg class="ui-icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Add song">Přidat skladbu</span></button>
-                <label class="library-order"><span data-en="Sort by">Řadit podle</span>
-                  <select id="library-order">
-                    <option value="title" data-en="Title (A–Z)">Názvu (A–Z)</option>
-                    <option value="source" data-en="File date ↓">Data souboru ↓</option>
-                    <option value="imported" data-en="Date added ↓">Data přidání ↓</option>
-                  </select>
-                </label>
-                <label class="language-row"><span data-en="Language">Jazyk</span>
-                  <select id="language">
-                    <option lang="cs" value="cs">Čeština</option>
-                    <option lang="en" value="en">English</option>
-                  </select>
-                </label>
-                <label class="checks-setting"><span data-en="Sky by time of day">Obloha podle času</span>
-                  <input id="show-sky" type="checkbox" checked>
-                </label>
-                <div id="update-slot">
-                  <div id="updates">
-                    <p id="update-status" role="status" hidden></p>
-                    <div id="update-notice" hidden>
-                      <button id="update-library" hidden data-en="Update songs">Aktualizovat skladby</button>
-                      <a id="update-app" hidden href="https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.html" data-en="Download new HTML version">Stáhnout nové vydání HTML</a>
-                      <button id="refresh-app" hidden data-en="Refresh songbook">Obnovit zpěvník</button>
-                    </div>
+          <button type="button" id="random-song" aria-label="Náhodná skladba" data-en-aria-label="Random song" title="Náhodná skladba" data-en-title="Random song">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <g transform="rotate(12 12 12)">
+              <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/>
+            </g>
+          </svg>
+          </button>
+        </div>
+        <section id="library-tools" aria-labelledby="library-settings" hidden>
+          <div class="actions">
+            <section class="tool-group downloads">
+              <h2 data-en="Share the songbook">Sdílet zpěvník</h2>
+              <a id="share-songbook" href="https://krystofkomanec.github.io/zpevnik-kk/download.html" target="_blank" rel="noopener">
+                <img alt="" width="147" height="147" src="data:image/png;base64,{{share_png}}">
+                <span>
+                  <strong data-en="QR code ↗">QR kód ↗</strong>
+                  <small data-en="Scan on another device to open the right version.">Načti kód na jiném zařízení. Verze se vybere automaticky.</small>
+                </span>
+              </a>
+              <button type="button" id="ios-share" hidden data-en="Share web link">Sdílet webový odkaz</button>
+            </section>
+            <section class="tool-group">
+              <h2 data-en="Library">Knihovna</h2>
+              <button type="button" id="add-song" class="affirm" title="Přidat skladbu" data-en-title="Add song"><svg class="ui-icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span data-en="Add song">Přidat skladbu</span></button>
+              <label class="library-order"><span data-en="Sort by">Řadit podle</span>
+                <select id="library-order">
+                  <option value="title" data-en="Title (A–Z)">Názvu (A–Z)</option>
+                  <option value="source" data-en="File date ↓">Data souboru ↓</option>
+                  <option value="imported" data-en="Date added ↓">Data přidání ↓</option>
+                </select>
+              </label>
+              <label class="language-row"><span data-en="Language">Jazyk</span>
+                <select id="language">
+                  <option lang="cs" value="cs">Čeština</option>
+                  <option lang="en" value="en">English</option>
+                </select>
+              </label>
+              <label class="checks-setting"><span data-en="Sky by time of day">Obloha podle času</span>
+                <span class="switch"><input id="show-sky" type="checkbox" role="switch" checked><span class="switch-track" aria-hidden="true"></span></span>
+              </label>
+              <div id="update-slot">
+                <div id="updates">
+                  <p id="update-status" role="status" hidden></p>
+                  <div id="update-notice" hidden>
+                    <button id="update-library" hidden data-en="Update songs">Aktualizovat skladby</button>
+                    <a id="update-app" hidden href="https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.html" data-en="Download new HTML version">Stáhnout nové vydání HTML</a>
+                    <button id="refresh-app" hidden data-en="Refresh songbook">Obnovit zpěvník</button>
                   </div>
                 </div>
-                <button id="check-library" data-en="Check for updates">Zkontrolovat aktualizace</button>
-                <a href="https://github.com/krystofkomanec/zpevnik-kk/upload/main/inbox" target="_blank" rel="noopener" data-en="Submit a PDF on GitHub ↗">Nahrát PDF na GitHub ↗</a>
-                <p id="offline-ready" hidden data-en="Ready to open offline">Zpěvník je připravený offline</p>
-                <div id="update-fallback" hidden>
-                  <details id="private-access">
-                    <summary data-en="Private repository access">Přístup k soukromému repozitáři</summary>
-                    <label><span data-en="Read-only GitHub token (this session only)">GitHub token pro čtení (jen pro toto otevření)</span> <input id="library-token" type="password" autocomplete="off" spellcheck="false">
-                    </label> <button id="private-update" data-en="Load songs">Načíst skladby</button>
-                  </details>
-                  <a href="https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/library.json" target="_blank" rel="noopener" data-en="Download library.json">Stáhnout library.json</a> · <label><span data-en="Load downloaded file">Načíst stažený soubor</span> <input id="update-file" type="file" accept=".json,application/json">
-                </label></div>
-              </section>
-              <section class="tool-group">
-                <h2 data-en="Line feedback">Připomínky k řádkům</h2>
-                <label class="checks-setting"><span data-en="Show ? on lines to check">Zobrazovat ? u nejistých řádků</span>
-                  <input id="show-checks" type="checkbox" checked>
-                </label>
-                <p data-en="Repeated lines with identical chords and checks share one question mark. Confirm once for all occurrences.">Stejné řádky se shodnými akordy a stejnou kontrolou mají jeden otazník. Stačí je potvrdit jednou.</p>
-                <button id="export-notes">Export připomínek</button>
-                <button id="clear-notes" type="button" disabled data-en="Delete local reports">Smazat místní připomínky</button>
-                <div id="clear-confirm" role="group" aria-labelledby="clear-question" aria-describedby="clear-warning" hidden>
-                  <strong id="clear-question"></strong>
-                  <p id="clear-warning" data-en="This permanently removes your reports and confirmations from this device. Export first to keep a copy. Songs and song notes will stay.">Z tohoto zařízení trvale zmizí tvoje hlášení i potvrzení správných řádků. Pokud chceš kopii, nejdřív je exportuj. Skladby a poznámky ke skladbám zůstanou.</p>
-                  <button type="button" id="clear-cancel" data-en="Cancel">Zrušit</button>
-                  <button type="button" id="clear-accept" data-en="Delete reports">Smazat připomínky</button>
-                </div>
-                <p id="clear-result" role="status" tabindex="-1" hidden></p>
-              </section>
-              <section class="tool-group backups">
-                <h2 data-en="My data">Moje data</h2>
-                <div class="backup-row" role="group" aria-labelledby="personal-label">
-                  <strong id="personal-label" data-en="My songs">Moje skladby</strong>
-                  <button id="export-personal" aria-label="Zálohovat moje skladby" data-en-aria-label="Back up my songs" data-en="Back up">Zálohovat</button>
-                  <button id="import-personal" aria-label="Obnovit moje skladby" data-en-aria-label="Restore my songs" data-en="Restore">Obnovit</button>
-                </div>
-                <input id="personal-file" type="file" accept=".json,application/json" hidden>
-                <p id="personal-result" role="status" hidden></p>
-                <div id="trash-list"></div>
-                <div class="backup-row" role="group" aria-labelledby="preferences-label">
-                  <strong id="preferences-label" data-en="Playing preferences for each song">Nastavení hraní pro jednotlivé skladby</strong>
-                  <p id="preferences-export" data-en="The JSON file saves the capo position, transposition, text size, tempo, scroll speed and harmonica visibility for each song. Songs and reports are backed up separately.">Do souboru JSON se uloží poloha kapodastru, transpozice, velikost textu, tempo, rychlost posouvání a zobrazení harmoniky. Skladby a připomínky se zálohují zvlášť.</p>
-                  <p id="preferences-import" data-en="Restoring a backup overwrites only the settings listed in the file.">Při obnovení se přepíšou jen hodnoty uvedené v souboru.</p>
-                  <button id="export-settings" aria-describedby="preferences-export" aria-label="Zálohovat nastavení skladeb" data-en-aria-label="Back up song settings" data-en="Back up">Zálohovat</button>
-                  <button id="import-settings" aria-describedby="preferences-import" aria-label="Obnovit nastavení skladeb" data-en-aria-label="Restore song settings" data-en="Restore">Obnovit</button>
-                </div>
-                <input id="settings-file" type="file" accept=".json,application/json" hidden>
-                <p id="settings-status" role="status" hidden></p>
-              </section>
-              <section class="tool-group downloads">
-                <h2 data-en="Share the songbook">Sdílet zpěvník</h2>
-                <a id="share-songbook" href="https://krystofkomanec.github.io/zpevnik-kk/download.html" target="_blank" rel="noopener">
-                  <img alt="" width="147" height="147" src="data:image/png;base64,{{share_png}}">
-                  <span>
-                    <strong data-en="QR code ↗">QR kód ↗</strong>
-                    <small data-en="Scan on another device to open the right version.">Načti kód na jiném zařízení. Verze se vybere automaticky.</small>
-                  </span>
-                </a>
-                <button type="button" id="ios-share" hidden data-en="Share web link">Sdílet webový odkaz</button>
-              </section>
-            </div>
-          </details>
-        </div>
+              </div>
+              <button id="check-library" data-en="Check for updates">Zkontrolovat aktualizace</button>
+              <a href="https://github.com/krystofkomanec/zpevnik-kk/upload/main/inbox" target="_blank" rel="noopener" data-en="Submit a PDF on GitHub ↗">Nahrát PDF na GitHub ↗</a>
+              <p id="offline-ready" hidden data-en="Ready to open offline">Zpěvník je připravený offline</p>
+              <div id="update-fallback" hidden>
+                <details id="private-access">
+                  <summary data-en="Private repository access">Přístup k soukromému repozitáři</summary>
+                  <label><span data-en="Read-only GitHub token (this session only)">GitHub token pro čtení (jen pro toto otevření)</span> <input id="library-token" type="password" autocomplete="off" spellcheck="false">
+                  </label> <button id="private-update" data-en="Load songs">Načíst skladby</button>
+                </details>
+                <a href="https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/library.json" target="_blank" rel="noopener" data-en="Download library.json">Stáhnout library.json</a> · <label><span data-en="Load downloaded file">Načíst stažený soubor</span> <input id="update-file" type="file" accept=".json,application/json">
+              </label></div>
+            </section>
+            <section class="tool-group">
+              <h2 data-en="Line feedback">Připomínky k řádkům</h2>
+              <label class="checks-setting">
+                <span class="check-label"><span class="check-example" aria-hidden="true"></span><span data-en="Show question marks beside lines to check">Označit nejisté řádky otazníkem</span></span>
+                <span class="switch"><input id="show-checks" type="checkbox" role="switch" checked><span class="switch-track" aria-hidden="true"></span></span>
+              </label>
+              <p data-en="Repeated lines with identical chords and checks share one question mark. Confirm once for all occurrences.">Stejné řádky se shodnými akordy a stejnou kontrolou mají jeden otazník. Stačí je potvrdit jednou.</p>
+              <button id="export-notes">Export připomínek</button>
+              <button id="clear-notes" type="button" disabled data-en="Delete local reports">Smazat místní připomínky</button>
+              <div id="clear-confirm" role="group" aria-labelledby="clear-question" aria-describedby="clear-warning" hidden>
+                <strong id="clear-question"></strong>
+                <p id="clear-warning" data-en="This permanently removes your reports and confirmations from this device. Export first to keep a copy. Songs and song notes will stay.">Z tohoto zařízení trvale zmizí tvoje hlášení i potvrzení správných řádků. Pokud chceš kopii, nejdřív je exportuj. Skladby a poznámky ke skladbám zůstanou.</p>
+                <button type="button" id="clear-cancel" data-en="Cancel">Zrušit</button>
+                <button type="button" id="clear-accept" data-en="Delete reports">Smazat připomínky</button>
+              </div>
+              <p id="clear-result" role="status" tabindex="-1" hidden></p>
+            </section>
+            <section class="tool-group backups">
+              <h2 data-en="My data">Moje data</h2>
+              <div class="backup-row" role="group" aria-labelledby="personal-label">
+                <strong id="personal-label" data-en="My songs">Moje skladby</strong>
+                <button id="export-personal" aria-label="Zálohovat moje skladby" data-en-aria-label="Back up my songs" data-en="Back up">Zálohovat</button>
+                <button id="import-personal" aria-label="Obnovit moje skladby" data-en-aria-label="Restore my songs" data-en="Restore">Obnovit</button>
+              </div>
+              <input id="personal-file" type="file" accept=".json,application/json" hidden>
+              <p id="personal-result" role="status" hidden></p>
+              <div id="trash-list"></div>
+              <div class="backup-row" role="group" aria-labelledby="preferences-label">
+                <strong id="preferences-label" data-en="Playing preferences for each song">Nastavení hraní pro jednotlivé skladby</strong>
+                <p id="preferences-export" data-en="The JSON file saves the capo position, transposition, text size, tempo, scroll speed and harmonica visibility for each song. Songs and reports are backed up separately.">Do souboru JSON se uloží poloha kapodastru, transpozice, velikost textu, tempo, rychlost posouvání a zobrazení harmoniky. Skladby a připomínky se zálohují zvlášť.</p>
+                <p id="preferences-import" data-en="Restoring a backup overwrites only the settings listed in the file.">Při obnovení se přepíšou jen hodnoty uvedené v souboru.</p>
+                <button id="export-settings" aria-describedby="preferences-export" aria-label="Zálohovat nastavení skladeb" data-en-aria-label="Back up song settings" data-en="Back up">Zálohovat</button>
+                <button id="import-settings" aria-describedby="preferences-import" aria-label="Obnovit nastavení skladeb" data-en-aria-label="Restore song settings" data-en="Restore">Obnovit</button>
+              </div>
+              <input id="settings-file" type="file" accept=".json,application/json" hidden>
+              <p id="settings-status" role="status" hidden></p>
+            </section>
+          </div>
+        </section>
         <div id="mine-controls" hidden>
           <button id="mine-filter" aria-pressed="false"></button>
           <button id="undo-trash" hidden data-en="Restore last removed">Vrátit odebranou skladbu</button>
@@ -287,7 +288,7 @@
             <label><span data-en="Speed">Rychlost</span> <input type="range" id="scroll-speed" min="5" max="100" value="25"><output for="scroll-speed"></output></label></div>
           <div><button id="metronome" aria-pressed="false" data-en="Metronome">Metronom</button>
             <label><span data-en="Tempo">Tempo</span> <input type="range" id="beat-tempo" min="30" max="240" value="90"><output for="beat-tempo"></output></label></div>
-          <label id="delay-label"><input type="checkbox" id="scroll-delay"><span data-en="Start scrolling after 3 seconds">Spustit posun za 3 sekundy</span></label>
+          <label id="delay-label"><span class="switch"><input type="checkbox" role="switch" id="scroll-delay"><span class="switch-track" aria-hidden="true"></span></span><span data-en="Start scrolling after 3 seconds">Spustit posun za 3 sekundy</span></label>
         </div>
         <div class="song-head">
           <div class="song-heading">
@@ -333,11 +334,11 @@
           </label>
             <label id="harp-setting" class="setting-row" hidden>
               <span data-en="Show harmonica">Zobrazit harmoniku</span>
-              <input id="show-harp" type="checkbox" aria-controls="harp" checked>
+              <span class="switch"><input id="show-harp" type="checkbox" role="switch" aria-controls="harp" checked><span class="switch-track" aria-hidden="true"></span></span>
             </label>
             <label id="note-setting" class="setting-row" hidden>
               <span data-en="Show song note">Zobrazit poznámku ke skladbě</span>
-              <input id="show-note" type="checkbox" aria-controls="song-note" checked>
+              <span class="switch"><input id="show-note" type="checkbox" role="switch" aria-controls="song-note" checked><span class="switch-track" aria-hidden="true"></span></span>
             </label>
             <button id="trash-song" class="remove" hidden data-en="Move to Trash">Přesunout do koše</button>
           </div>

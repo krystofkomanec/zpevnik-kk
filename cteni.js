@@ -96,10 +96,9 @@ function sortLibrary(){
 }
 sortLibrary();
 order.onchange=function(){
- toolsScroll=null;
  save('order',order.value);sortLibrary();
- el('library-tools').open=false;
- el('library-tools').querySelector('summary').focus();
+ showLibrarySettings(false);
+ settingsButton.focus();
  list();rememberLibrary();
 };
 var english = get('language','cs') === 'en';
@@ -190,11 +189,10 @@ window.addEventListener('popstate',function(event){
 });
 el('home-button').onclick=function(){
  if(!document.body.classList.contains('browse')){backView();return}
- var tools=el('library-tools'),search=el('search');
+ var search=el('search');
  var mine=el('mine-filter').getAttribute('aria-pressed')==='true';
- var atHome=!tools.open && !search.value && !mine && !window.pageYOffset;
- toolsScroll=null;
- tools.open=false;
+ var atHome=settingsPanel.hidden && !search.value && !mine && !window.pageYOffset;
+ showLibrarySettings(false);
  if(mine)el('mine-filter').click();
  else if(search.value){search.value='';filterLibrary()}
  window.scrollTo(0,0);
@@ -569,30 +567,23 @@ listWindow.addEventListener('keydown',function(event){
   event.preventDefault();focusMatch(moves[event.key]);
  }
 });
-var toolsScroll=null;
-el('library-tools').addEventListener('toggle',function(){
- var filters=this.parentNode;
- var browsing=document.body.classList.contains('browse');
- var pinnedTop=filters.getBoundingClientRect().top;
- if(!this.open){hideClearReports();el('clear-result').hidden=true}
+var settingsButton=el('library-settings'),settingsPanel=el('library-tools');
+function showLibrarySettings(open){
+ if(open===!settingsPanel.hidden)return;
+ settingsPanel.hidden=!open;
+ document.querySelector('.library-filters').classList.toggle('expanded',open);
+ settingsButton.setAttribute('aria-expanded',String(open));
+ if(!open){hideClearReports();el('clear-result').hidden=true}
  placeUpdates();
- filters.classList.toggle('expanded',this.open);
- // Unpin long settings for normal page scrolling, keeping the gear in place.
- if(this.open && browsing){
-  var delta=filters.getBoundingClientRect().top-pinnedTop;
-  if(delta<0){
-   toolsScroll=window.pageYOffset;
-   window.scrollBy(0,delta);
-  }
- }else{
-  if(browsing && toolsScroll!==null)window.scrollTo(0,toolsScroll);
-  toolsScroll=null;
- }
  scheduleLibrary();
-});
-el('library-tools').addEventListener('keydown',function(e){
+}
+settingsButton.onclick=function(event){
+ showLibrarySettings(settingsPanel.hidden);
+ if(event.detail===0 && !settingsPanel.hidden)el('share-songbook').focus();
+};
+settingsPanel.addEventListener('keydown',function(e){
  if(e.key==='Escape' && pendingReports){el('clear-cancel').click();return}
- if(e.key==='Escape' && this.open){this.open=false;this.querySelector('summary').focus()}
+ if(e.key==='Escape'){showLibrarySettings(false);settingsButton.focus()}
 });
 if(window.ResizeObserver)new ResizeObserver(scheduleLibrary).observe(el('library'));
 function filterLibrary(){
@@ -1948,9 +1939,8 @@ document.addEventListener('keydown',function(e){
 });
 
 el('search').oninput=function(){
- toolsScroll=null;
  var filters=this.parentNode.parentNode;
- if(el('library-tools').open)el('library-tools').open=false;
+ showLibrarySettings(false);
  if(document.body.classList.contains('browse') && window.pageYOffset>0){
   var start=window.pageYOffset+filters.parentNode.querySelector('.library-top').getBoundingClientRect().bottom-headerHeight;
   if(window.pageYOffset>start)window.scrollTo(0,Math.max(0,start));
@@ -2025,7 +2015,7 @@ try{
 function placeUpdates(){
  var updates=el('updates');
  var available=!el('update-notice').hidden;
- var slot=el(!el('library-tools').open && available?'library-update':'update-slot');
+ var slot=el(settingsPanel.hidden && available?'library-update':'update-slot');
  if(updates.parentNode!==slot)slot.appendChild(updates);
 }
 function updateMessage(cs,en){
@@ -2120,7 +2110,7 @@ function requestLibrary(check,automatic){
    return;
   }
   busy(false);el('update-fallback').hidden=false;
-  if(!check)el('library-tools').open=true;
+  if(!check)showLibrarySettings(true);
   updateMessage('Aktuálnost nelze ověřit. Místní verze: '+libraryVersion+'. Zkontroluj připojení nebo otevři možnosti níže.',
    'Could not verify the latest version. Local version: '+libraryVersion+'. Check your connection or use the options below.');
  }

@@ -32,8 +32,13 @@ try {
     $stream=$entry.Open()
     try { $embedded=(Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
     finally { $stream.Dispose() }
-    if ($embedded -ne (Get-FileHash "$PSScriptRoot/../index.html" -Algorithm SHA256).Hash) {
-        throw 'Packaged songbook differs from the release HTML'
+    . "$PSScriptRoot/reader.ps1"
+    $html=Get-AndroidReaderHtml "$PSScriptRoot/../index.html"
+    $expected=[IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($html))
+    try { $hash=(Get-FileHash -InputStream $expected -Algorithm SHA256).Hash }
+    finally { $expected.Dispose() }
+    if ($embedded -ne $hash -or $html.Contains('id="file-preview"')) {
+        throw 'Packaged songbook differs from the Android reader for this release'
     }
 } finally { $zip.Dispose() }
 Copy-Item -LiteralPath $apk -Destination "$PSScriptRoot/../zpevnik-kk.apk" -Force
