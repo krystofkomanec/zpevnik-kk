@@ -2,6 +2,10 @@
 
 The installed app opens the repository's standalone `index.html` in a fullscreen Android WebView. The APK includes the songs and opens without a connection. Changes to search, layout, chords and library updates belong in the existing web project. Regenerate the root HTML before building Android.
 
+## Install the published app
+
+Download [zpevnik-kk.apk](https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.apk) from the songbook release on your Android device and open the file. If prompted, allow installation from the browser or file manager only for the installation. Open Zpěvník KK once to choose your startup preference. Install newer APKs over the existing application to retain local data.
+
 ## Build a local APK
 
 Use Windows, PowerShell 7, JDK 21, Android SDK Build Tools 36.0.0 and Android platform 37. Set `JAVA_HOME` and `ANDROID_HOME`. The build calls SDK tools directly and needs no package downloads once these tools are installed.
@@ -31,13 +35,19 @@ The only requested permissions are internet access and boot completion. There is
 
 ## Signing and distribution
 
-The default build creates a local test key and password under `android/.local/`. Keep both private and out of version control. Reuse the key for subsequent installs on that device. For distribution, use a securely backed-up release key from the first release, increment the manifest version code and run
+The default build creates a local test key and password under `android/.local/`. Keep both private and out of version control. Reuse the key for subsequent installs on that device. For an independent distribution, use a securely backed-up release key from the first release, choose a higher version code and run
 
 ```powershell
-./android/build.ps1 -KeyStore D:\private\release.p12 -Alias songbook
+./android/build.ps1 -KeyStore D:\private\release.p12 -Alias songbook -VersionCode 5000
 ```
 
 Switching signing keys normally requires uninstalling the previous build. This command produces a sideloadable APK. It does not publish to GitHub or Google Play.
+
+## Automated songbook releases
+
+The Publish songbook workflow runs the Android contract tests and packages the same generated index.html as the web release. The APK includes all songs. Android builds use JDK 17 or newer, API 36 and Build Tools 36.0.0 on the Ubuntu runner. The workflow derives increasing version codes from the run number and attempt.
+
+The repository needs the encrypted Actions secrets ANDROID_KEYSTORE_BASE64 (the base64 PKCS12 keystore with alias songbook) and ANDROID_KEYSTORE_PASSWORD. Preserve the original signing key in a private backup. The release script checks the certificate fingerprint against release 39 and compares the embedded HTML with the release file before publication. A missing secret or a mismatched key stops publication. Never commit signing material.
 
 ## Device checks before release
 

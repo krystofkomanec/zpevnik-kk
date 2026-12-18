@@ -2,7 +2,7 @@ name: Publish songbook
 on:
   push:
     branches: [main]
-    paths: ['inbox/**', 'ChordPro/**', 'tools/**', 'app/**', 'cteni.js', 'index.html', '.github/workflows/import.yml']
+    paths: ['android/**', 'inbox/**', 'ChordPro/**', 'tools/**', 'app/**', 'cteni.js', 'index.html', '.github/workflows/import.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -38,6 +39,16 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npm test
+      - name: Check Android integration and install build tools
+        run: |
+          node --test android/contract.test.js
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+      - name: Sign the APK with the same offline HTML
+        shell: pwsh
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: ./android/release.ps1
       - name: Save converted songs
         run: |
           git config user.name 'github-actions[bot]'
@@ -53,7 +64,7 @@ jobs:
         run: |
           # Older offline copies and printed QR codes use the index.html asset.
           cp index.html zpevnik-kk.html
-          gh release create "library-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" zpevnik-kk.html index.html library.json --target "$(git rev-parse HEAD)" --title "Offline Songbook · build ${GITHUB_RUN_NUMBER}" --notes "Download zpevnik-kk.html for the complete offline songbook, or library.json to update an existing copy." --latest
+          gh release create "library-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" zpevnik-kk.html index.html library.json zpevnik-kk.apk --target "$(git rev-parse HEAD)" --title "Offline Songbook · build ${GITHUB_RUN_NUMBER}" --notes "Download zpevnik-kk.apk for Android, zpevnik-kk.html for the complete offline songbook, or library.json to update an existing copy." --latest
 
       - name: Prepare Safari and offline web app
         run: |
