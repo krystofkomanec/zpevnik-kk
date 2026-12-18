@@ -2,7 +2,7 @@
 
 [Open the songbook](https://krystofkomanec.github.io/zpevnik-kk/) · [Download for offline use](https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.html)
 
-Search titles, artists and lyrics offline. You can type Czech without accents. Matches in titles and artists come first, followed by lyric snippets. **Random song** picks from the filtered list. Tap the die next to the song title or at the bottom of Play mode to switch songs. If your search has fewer than two results, the die picks from the current language and My songs filters.
+Search titles, artists and lyrics offline. The gear beside search opens sorting and library tools. Press Down in search to reach results, use arrows to navigate, and press Escape to return. In a song, tab to the first line and use Up and Down to select a line, then Enter to open feedback. You can type Czech without accents. Matches in titles and artists come first, followed by lyric snippets. **Random song** picks from the filtered list. Tap the die next to the song title or at the bottom of Play mode to switch songs. If your search has fewer than two results, the die picks from the current language and My songs filters.
 
 In **Play mode**, tap the left or right third of the score to turn pages, use auto-scroll or follow the visual metronome. Each song remembers your text size, transposition and capo on this device.
 

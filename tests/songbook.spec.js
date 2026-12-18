@@ -697,11 +697,17 @@ test('the title and lyric search stay separate from sorting on small screens',as
   for(const width of [320,390,680,800,1024]){
     await page.setViewportSize({width,height:844});
     const search=await page.locator('#search').boundingBox();
+    const tools=page.locator('#library-tools > summary');
+    const toggle=await tools.boundingBox();
+    expect(toggle.x-search.x-search.width).toBeGreaterThanOrEqual(12);
+    expect(toggle.x+toggle.width).toBeLessThanOrEqual(width);
+    expect(search.height).toBeGreaterThanOrEqual(48);
+    await expect(page.locator('#library-order')).toBeHidden();
+    await tools.click();
     const order=await page.locator('.library-order').boundingBox();
-    if(width<680)expect(order.y-search.y-search.height).toBeGreaterThanOrEqual(14);
-    else expect(order.x-search.x-search.width).toBeGreaterThanOrEqual(20);
+    expect(order.y-search.y-search.height).toBeGreaterThanOrEqual(14);
     expect(order.x+order.width).toBeLessThanOrEqual(width);
-    expect(search.height).toBeGreaterThanOrEqual(44);
+    await tools.click();
   }
   await page.locator('#search').fill('blowin in');
   const dylan=page.locator('#list .item').filter({hasText:'Bob Dylan'}).first();
@@ -709,6 +715,69 @@ test('the title and lyric search stay separate from sorting on small screens',as
   await dylan.click();
   await expect(page.locator('#title mark')).toHaveText('Blowin’ in');
   await expect(page.locator('#score .check-mark')).toHaveCount(1);
+});
+
+test('search stays reachable with the keyboard and returns to the selected song',async ({page})=>{
+  await page.setViewportSize({width:390,height:520});
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  const search=page.getByRole('searchbox');
+  await search.press('ArrowDown');
+  await expect(page.locator('#list .item').first()).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(page.locator('#list .item').last()).toBeFocused();
+  await expect(search).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(search).toBeFocused();
+  await search.fill('blowin in');
+  await expect(page.locator('#resume-song')).toBeHidden();
+  const result=page.locator('#list .item').filter({hasText:'Bob Dylan'}).first();
+  await expect(result).toBeInViewport();
+  await result.press('Enter');
+  await expect(page.locator('#title')).toBeFocused();
+  const first=page.locator('#score .line').first();
+  await first.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#score .line').nth(1)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Připomínka k řádku');
+  await expect(page.locator('#report-title')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#report-cancel')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#score .line').nth(1)).toBeFocused();
+  await page.locator('#home-button').click();
+  await expect(result).toBeFocused();
+  await page.locator('#reset-query').click();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#resume-song')).toBeVisible();
+});
+
+test('narrow layouts reflow and playback leaves room for music in landscape',async ({page})=>{
+  await page.setViewportSize({width:320,height:600});
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+  await expect(page.locator('#search')).toBeVisible();
+  expect(await fits()).toBe(true);
+  await page.locator('#library-tools > summary').click();
+  await expect(page.locator('#library-order')).toBeVisible();
+  expect(await fits()).toBe(true);
+  await page.locator('#search').fill('blowin');
+  await page.locator('#list .item').filter({hasText:'Bob Dylan'}).first().click();
+  await page.locator('#song-settings-button').click();
+  expect(await fits()).toBe(true);
+  await page.locator('#play').click();
+  await expect(page.locator('#exit-play')).toHaveAccessibleName('Zpět na skladbu');
+  await expect(page.locator('#play-controls-toggle')).toHaveAccessibleName('Přehrávání');
+  expect(await page.locator('article').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await page.evaluate(()=>document.documentElement.style.fontSize='');
+  await page.setViewportSize({width:568,height:320});
+  await page.locator('#play-controls-toggle').click();
+  expect(await page.locator('#play-controls').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  expect((await page.locator('#score').boundingBox()).height).toBeGreaterThan(140);
+  await expect(page.locator('#scroll-delay')).toBeInViewport();
 });
 
 test('Czech lyrics, artist and title searches ignore accents and exclude directives and tabs',async ({page})=>{
@@ -798,6 +867,7 @@ test.describe('touch play and long libraries',()=>{
 test('invalid update metadata never replaces the working offline library',async({page})=>{
   const errors=await openOffline(page);
   await install(page,[englishSong]);
+  await page.locator('#library-tools > summary').click();
   await page.locator('#library-order').selectOption('source');
   await upload(page,'#update-file',library([{...czechSong,sourceTimestamp:123}],10001));
   await expect(page.locator('#update-status')).toContainText('nepodařilo načíst');

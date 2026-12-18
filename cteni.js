@@ -39,7 +39,12 @@ function sortLibrary(){
  });
 }
 sortLibrary();
-order.onchange=function(){save('order',order.value);sortLibrary();el('list').scrollTop=0;list();rememberLibrary()};
+order.onchange=function(){
+ save('order',order.value);sortLibrary();
+ el('library-tools').open=false;
+ el('library-tools').querySelector('summary').focus();
+ list();rememberLibrary();
+};
 var english = get('language','cs') === 'en';
 function t(cs,en){return english ? en : cs}
 function visible(song){return song.personal || !english || song.lyricsLanguage === 'en'}
@@ -64,7 +69,7 @@ el('language').onclick=function(){
  if(current===noSong || !visible(current)){current=songs.find(visible)||noSong;loadSongSettings()}
  list();render();
 };
-function theme(){document.body.classList.toggle('dark',dark);el('theme').textContent=dark?'☾':'☀';el('theme').setAttribute('aria-pressed',String(dark));save('dark',dark?'1':'0')}
+function theme(){document.body.classList.toggle('dark',dark);el('theme').textContent=dark?'☀':'☾';el('theme').setAttribute('aria-pressed',String(dark));save('dark',dark?'1':'0')}
 el('theme').onclick=function(){dark=!dark;theme()};
 var libraryView={query:'',file:'',top:0,page:0,browse:false};
 try{var previousView=JSON.parse(sessionStorage.getItem('zpevnik.library-view'));
@@ -79,7 +84,7 @@ function rememberLibrary(){
  try{sessionStorage.setItem('zpevnik.library-view',JSON.stringify(libraryView))}catch(ignore){}
 }
 window.addEventListener('pagehide',rememberLibrary);
-var songScroll=0;
+var songScroll=0,returnItem=null;
 function showLibrary(open){
  document.body.classList.toggle('browse',open);
  el('toggle').setAttribute('aria-expanded',String(open));
@@ -120,6 +125,11 @@ window.addEventListener('popstate',function(event){
  if(document.body.classList.contains('browse'))rememberLibrary();
  if(document.body.classList.contains('playing') && view!=='play')playMode(false);
  showLibrary(view==='library');
+ if(view==='library'){
+  drawLibrary();
+  var previous=returnItem && returnItem.isConnected && returnItem.offsetWidth?returnItem:el('library-heading');
+  previous.focus({preventScroll:true});
+ }else if(view==='song')el('play').focus({preventScroll:true});
  if(view==='play'&&!document.body.classList.contains('playing'))playMode(true);
  rememberLibrary();
 });
@@ -336,7 +346,7 @@ function drawLibrary(){
  if(!listBox.offsetWidth)return;
  var style=getComputedStyle(listWindow);
  var columns=Number(style.getPropertyValue('--columns'))||1;
- var height=Math.ceil(parseFloat(style.fontSize)*(4.75+(order.value==='title'?0:1.25)+(hasLyrics?1.25:0)));
+ var height=Math.ceil(parseFloat(style.fontSize)*(5.15+(order.value==='title'?0:1.4)+(hasLyrics?1.5:0)));
  var top=browsing?-listBox.getBoundingClientRect().top:listBox.scrollTop;
  var viewport=browsing?innerHeight:listBox.clientHeight;
  var total=Math.ceil(matches.length/columns);
@@ -363,12 +373,50 @@ function scheduleLibrary(){
 window.addEventListener('scroll',scheduleLibrary,{passive:true});
 window.addEventListener('resize',scheduleLibrary);
 listBox.addEventListener('scroll',scheduleLibrary,{passive:true});
-el('library-tools').addEventListener('toggle',scheduleLibrary);
+function focusMatch(index){
+ if(index<0 || index>=matches.length)return;
+ var columns=Number(getComputedStyle(listWindow).getPropertyValue('--columns'))||1;
+ if(index<firstShown || index>=lastShown){
+  var y=Math.floor(index/columns)*parseFloat(listWindow.style.getPropertyValue('--row-height'));
+  if(document.body.classList.contains('browse')){
+   window.scrollTo(0,window.pageYOffset+listBox.getBoundingClientRect().top+y-82);
+  }else listBox.scrollTop=y;
+  drawLibrary();
+ }
+ var item=listWindow.children[index-firstShown];
+ if(item){
+  item.focus({preventScroll:true});
+  item.scrollIntoView({block:'nearest'});
+  drawLibrary();
+ }
+}
+listWindow.addEventListener('keydown',function(event){
+ var item=event.target.closest('.item');
+ if(!item || event.altKey || event.metaKey || event.ctrlKey)return;
+ var index=firstShown+Array.prototype.indexOf.call(listWindow.children,item);
+ var step=Number(getComputedStyle(listWindow).getPropertyValue('--columns'))||1;
+ var moves={ArrowDown:Math.min(matches.length-1,index+step),ArrowUp:Math.max(0,index-step),
+  ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:matches.length-1};
+ if(event.key==='Escape'){event.preventDefault();el('search').focus();return}
+ if(typeof moves[event.key]==='number'){
+  event.preventDefault();focusMatch(moves[event.key]);
+ }
+});
+el('library-tools').addEventListener('toggle',function(){
+ this.parentNode.classList.toggle('expanded',this.open);
+ if(this.open && this.getBoundingClientRect().top<0)this.parentNode.scrollIntoView({block:'start'});
+ scheduleLibrary();
+});
+el('library-tools').addEventListener('keydown',function(e){
+ if(e.key==='Escape' && this.open){this.open=false;this.querySelector('summary').focus()}
+});
 if(window.ResizeObserver)new ResizeObserver(scheduleLibrary).observe(el('library'));
 function filterLibrary(){
  var query=fold(el('search').value.trim()),phrase=searchable(query);
  var titles=[],lyrics=[];
  searchQuery=query;searchPhrase=phrase;hasLyrics=false;
+ el('reset-query').hidden=!el('search').value;
+ document.body.classList.toggle('searching',!!query);
  libraryRows.forEach(function(row){
   row.snippet=!!phrase && songLyrics(row.song).key.indexOf(phrase)>=0;
   if(row.snippet)hasLyrics=true;
@@ -413,15 +461,18 @@ function updateDice(){
  el('song-random').disabled=el('play-random').disabled=disabled;
  el('song-random').hidden=!current || !current.cho;
 }
-el('clear-search').onclick=function(){
+el('reset-query').onclick=el('clear-search').onclick=function(){
  el('search').value='';
- filterLibrary();
+ el('search').oninput();
  el('search').focus();
 };
 el('search').addEventListener('keydown',function(event){
- if(event.key==='Enter' && !event.isComposing){event.preventDefault();this.blur()}
+ if(event.isComposing)return;
+ if(event.key==='ArrowDown' && matches.length){event.preventDefault();focusMatch(0)}
+ if(event.key==='Enter'){event.preventDefault();this.blur()}
 });
 function openSong(s,button){
+ if(document.body.classList.contains('browse'))returnItem=button||document.activeElement;
  el('search').blur();
  rememberLibrary();
  if(document.body.classList.contains('browse')){prepareHistory();pushView('song')}
@@ -433,6 +484,7 @@ function openSong(s,button){
  save('last-opened',songKey(s));updateResume();
  document.body.classList.remove('browse');
  el('toggle').setAttribute('aria-expanded','false');render();window.scrollTo(0,0);scheduleLibrary();rememberLibrary();
+ if(!document.body.classList.contains('playing'))el('title').focus({preventScroll:true});
 }
 function note(n,lang){
  var m=/^([A-H])(is|es|s(?!us)|#|b|♭|♯)?$/.exec(n);if(!m)return null;
@@ -760,6 +812,7 @@ function render(){updateDice();personal.songControls();var s=current,score=el('s
  var harp=typeof s.minor==='number'?harmonicas[(s.minor+shift+capo-sourceCapo+27)%12]:'';
  el('harp').textContent=harp?t('Foukací harmonika · ','Harmonica · ')+harp+t(' dur (4. poloha)',' major (4th position)'):'';
  el('harp').hidden=!harp;
+ score.lang=/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(s.lyricsLanguage||'')?s.lyricsLanguage:document.documentElement.lang;
  if(s.cho){if(capo>0)el('cap').textContent=t('Kapodastr · '+capo+'. pražec','Capo · fret '+capo);
  var rows=s.cho.split(/\r?\n/), verseLabel=false,sectionName='',tab=null;
  rows.forEach(function(line,i){
@@ -791,10 +844,10 @@ function render(){updateDice();personal.songControls();var s=current,score=el('s
    return;
   }
   var row=drawLine(line,s.lang||'en',ch),next=rows[i+1]||'';
-  row.dataset.sourceLine=i;row.dataset.section=sectionName;row.tabIndex=0;
+  row.dataset.sourceLine=i;row.dataset.section=sectionName;row.tabIndex=-1;
   if(verseLabel && /^\s*(?:\[[^\]]+\]\s*)+$/.test(line) && next.trim() && !/[{}\[\]]/.test(next) && !/^\s*#/.test(next)){
    row.className+=' progression';
-   var lyric=make('div',next.trim(),'progression-text');lyric.dataset.sourceLine=i+1;lyric.dataset.section=sectionName;lyric.tabIndex=0;row.appendChild(lyric);
+   var lyric=make('div',next.trim(),'progression-text');lyric.dataset.sourceLine=i+1;lyric.dataset.section=sectionName;lyric.tabIndex=-1;row.appendChild(lyric);
   }else if(i && score.lastChild && score.lastChild.classList.contains('progression') && /^\s*(?:\[[^\]]+\]\s*)+$/.test(rows[i-1]))return;
   // Respect stanza breaks between sung lines without detaching a chord-only line.
   if(i && !rows[i-1].trim() && score.lastChild && score.lastChild.classList.contains('line')){
@@ -805,7 +858,10 @@ function render(){updateDice();personal.songControls();var s=current,score=el('s
   }
   score.appendChild(row);
  });
- groupStanzas(score);highlightSong();markChecks(score);schedulePages();markReports(score);chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
+ groupStanzas(score);
+ var firstLine=score.querySelector('.line');
+ if(firstLine){firstLine.tabIndex=0;firstLine.setAttribute('aria-describedby','score-keys')}
+ highlightSong();markChecks(score);schedulePages();markReports(score);chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
 }
 var settingKinds=['capo','pitch','zoom','tempo','speed'],songAliases=new Map();
 function songKey(song){return song.id?'id:'+song.id:song.file}
@@ -890,7 +946,7 @@ function loadSongSettings(){
  shift=storedPitch()||0;
  size=Math.min(40,Math.max(14,Number(get('zoom.'+songKey(current),get('text','21')))||21));
 }
-var pages=[],pageTail,layoutFrame=0;
+var pages=[],pageTail,layoutFrame=0,measuredWidth=0;
 function pageIndexAt(position){
  return pages.findIndex(function(page,i){
   return !pages[i+1] || Math.floor(pages[i+1].start)>position+.49;
@@ -912,14 +968,17 @@ function pageState(){
  if(frame.style.getPropertyValue('--page-top-gap')!==topGap+'px')frame.style.setProperty('--page-top-gap',topGap+'px');
  var prev=el('prev-page'),next=el('next-page');
  var first=position<=0,last=!pages.length || position>=Math.floor(pages[pages.length-1].start)-.5;
+ if(first && !last && document.activeElement===prev)next.focus({preventScroll:true});
+ if(last && !first && document.activeElement===next)prev.focus({preventScroll:true});
  if(prev.disabled!==first)prev.disabled=first;
  if(next.disabled!==last)next.disabled=last;
 }
-function scoreBreaks(area){
+function scoreBreaks(area,positions){
  var origin=area.getBoundingClientRect().top-area.scrollTop;
  var breaks=[0],keepHeading=false;
  Array.prototype.forEach.call(area.querySelectorAll('.stanza-block > *'),function(row,index){
   var top=row.getBoundingClientRect().top-origin;
+  positions.push({row:row,top:top});
   if(index && !keepHeading)breaks.push(top);
   keepHeading=row.classList.contains('section');
   if(!row.classList.contains('line'))return;
@@ -951,9 +1010,12 @@ function measurePages(){
  if(!document.body.classList.contains('playing'))return;
  var area=el('score'),position=area.scrollTop,height=area.clientHeight;
  if(!height)return;
- var wasPaged=pages.some(function(page){return Math.abs(Math.floor(page.start)-position)<.5});
+ var oldPage=pages[pageIndexAt(position)];
+ var wasPaged=oldPage && Math.abs(Math.floor(oldPage.start)-position)<.5;
+ var anchor=wasPaged && position>0 && measuredWidth!==area.clientWidth && oldPage.anchor;
+ measuredWidth=area.clientWidth;
  if(pageTail)pageTail.remove();
- var breaks=scoreBreaks(area),end=area.scrollHeight,index=0,start=0;
+ var positions=[],breaks=scoreBreaks(area,positions),end=area.scrollHeight,index=0,start=0;
  pages=[];
  // Fit as many visual rows as possible. An oversized item such as a tab image
  // gets consecutive viewports with overlap so its entire content is reachable.
@@ -967,6 +1029,17 @@ function measurePages(){
   start=fits?boundary:boundary-overlap;
  }
  pages.push({start:start,end:end});
+ // On rotation the same pixel offset can be several verses away. Keep the
+ // source row that was visible at the start of the active page in view.
+ var at=0;
+ pages.forEach(function(page){
+  while(at+1<positions.length && positions[at+1].top<=page.start+.5)at++;
+  page.anchor=positions[at] && positions[at].row;
+ });
+ if(anchor){
+  var entry=positions.find(function(item){return item.row===anchor});
+  if(entry)position=entry.top;
+ }
  pageTail=make('div');
  pageTail.setAttribute('aria-hidden','true');
  pageTail.style.height=Math.max(0,Math.ceil(start)+height-end)+'px';
@@ -1083,7 +1156,7 @@ function playMode(on){
  document.body.classList.toggle('playing',on);
  syncScreenLock();
  el('play').setAttribute('aria-pressed',String(on));
- el('play').textContent=on?t('Zavřít hraní','Exit play mode'):t('Režim hraní','Play mode');
+ el('play').textContent=on?t('Zavřít hraní','Exit play mode'):t('Hrát','Play');
  el('score').scrollTop=0;
  pages=[];
  if(on){schedulePages();el('exit-play').focus()}
@@ -1158,7 +1231,8 @@ function markChecks(score){
   score.classList.add('has-checks');
   row.classList.add('check-line');
   var button=make('button',undefined,'check-mark');
-  button.type='button';
+  button.type='button';button.lang=document.documentElement.lang;
+  button.setAttribute('aria-haspopup','dialog');
   button.title=t('Zkontrolovat řádek ','Check line ')+line;
   button.setAttribute('aria-label',button.title);
   button.onclick=function(){openReport(row)};
@@ -1187,13 +1261,19 @@ function openReport(row,restoring){
   try{history.pushState(Object.assign({},state,{reportLine:Number(row.dataset.sourceLine)}),'')}catch(ignore){}
  }
  var index=Number(row.dataset.sourceLine),lines=current.cho.split(/\r?\n/);
+ var focused=document.activeElement;
+ row.returnControl=focused && focused.classList.contains('check-mark') && row.contains(focused)?focused:null;
  selectedLine={revision:current.revision||1,line:index+1};
  if(current.id)selectedLine.id=current.id;else selectedLine.file=current.file;
  triggerRow=row;prepareCheck(row,lines);
  var section=row.dataset.section||t('Blok ','Block ')+row.closest('.stanza-block').dataset.block;
  el('report-context').textContent=[current.title,section,t('řádek ','line ')+(index+1)].join(' · ');
  el('report-text').textContent=lines[index];el('report-detail').value='';el('report-error').textContent='';
- el('report-overlay').hidden=false;el('report-kind').focus();
+ el('report-overlay').hidden=false;
+ el('report-form').scrollTop=0;
+ el('report-title').focus({preventScroll:true});
+ document.querySelector('main').setAttribute('inert','');
+ document.querySelector('header').setAttribute('inert','');
 }
 function closeReport(){
  if(history.state && Number.isInteger(history.state.reportLine)){history.back();return}
@@ -1201,7 +1281,9 @@ function closeReport(){
 }
 function hideReport(){
  el('report-overlay').hidden=true;selectedLine=null;
- if(triggerRow){triggerRow.focus({preventScroll:true});triggerRow=null}
+ document.querySelector('main').removeAttribute('inert');
+ document.querySelector('header').removeAttribute('inert');
+ if(triggerRow){(triggerRow.returnControl||triggerRow).focus({preventScroll:true});triggerRow=null}
 }
 el('report-cancel').onclick=closeReport;
 var reportOverlay=el('report-overlay'),startedOnBackdrop=false;
@@ -1221,7 +1303,7 @@ function saveReport(kind){
  var record=selectedLine;record.type=kind;if(shift)record.displayShift=shift;var detail=el('report-detail').value.trim();if(detail)record.detail=detail;record.created=new Date().toISOString();
  try{localStorage.setItem(notePrefix+Date.now()+'.'+Math.random().toString(36).slice(2),JSON.stringify(record))}
  catch(error){el('report-error').textContent=t('Připomínku se nepodařilo uložit.','Could not save this report.');return}
- triggerRow.classList.add('reported');closeReport();reportCount();
+ flagReported(triggerRow);closeReport();reportCount();
 };
 function reports(){
  var items=[];
@@ -1241,12 +1323,20 @@ function reports(){
  }
  return items.sort(function(a,b){return String(a.created||'').localeCompare(String(b.created||''))});
 }
+function flagReported(row){
+ row.classList.add('reported');
+ var mark=row.querySelector('.check-mark');
+ if(mark && mark.parentNode===row){
+  mark.title=t('Připomínka uložena, řádek ','Feedback saved, line ')+(Number(row.dataset.sourceLine)+1);
+  mark.setAttribute('aria-label',mark.title);
+ }
+}
 function markReports(score){
  try{
   reports().forEach(function(r){
    if((r.id?'id:'+r.id:resolveSongKey(r.file))!==songKey(current) || r.revision!==(current.revision||1) || !Number.isInteger(r.line))return;
    var row=score.querySelector('[data-source-line="'+(r.line-1)+'"]');
-   if(row)row.classList.add('reported');
+   if(row)flagReported(row);
   });
  }catch(ignore){}
 }
@@ -1390,14 +1480,27 @@ scoreBox.addEventListener('touchstart',startHold);
 scoreBox.addEventListener('touchmove',function(e){var p=e.touches[0];if(Math.abs(p.clientX-holdX)+Math.abs(p.clientY-holdY)>12)cancelHold()});
 ['touchend','touchcancel'].forEach(function(type){scoreBox.addEventListener(type,cancelHold)});
 scoreBox.oncontextmenu=function(e){var r=reportRow(e.target);if(r){e.preventDefault();cancelHold();if(!selectedLine)openReport(r)}};
-scoreBox.onkeydown=function(e){if(e.key==='Enter'){var r=reportRow(e.target);if(r){e.preventDefault();openReport(r)}}};
+scoreBox.onkeydown=function(e){
+ if(e.target.closest('button'))return;
+ var row=reportRow(e.target);
+ if(!row)return;
+ if(e.key==='Enter'){e.preventDefault();openReport(row);return}
+ if(!['ArrowDown','ArrowUp'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey)return;
+ var lines=scoreBox.querySelectorAll('.line,.progression-text');
+ var index=Array.prototype.indexOf.call(lines,row);
+ var next=lines[index+(e.key==='ArrowDown'?1:-1)];
+ if(index<0 || !next)return;
+ e.preventDefault();e.stopPropagation();
+ row.tabIndex=-1;next.tabIndex=0;next.focus();
+ next.scrollIntoView({block:'nearest'});
+};
 document.addEventListener('keydown',function(e){
  if(!el('editor').hidden){if(e.key==='Escape'){e.preventDefault();personal.escape()}return}
  if(selectedLine){
   if(e.key==='Escape'){closeReport();return}
   if(e.key==='Tab'){
    var first=el('check-accept').hidden?el('report-kind'):el('check-accept'),last=el('report-cancel');
-   if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus()}
+   if(e.shiftKey && (document.activeElement===first || document.activeElement===el('report-title'))){e.preventDefault();last.focus()}
    if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus()}
   }
   return;
@@ -1408,7 +1511,15 @@ document.addEventListener('keydown',function(e){
  if(['PageDown','PageUp','ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].indexOf(e.key)>=0){e.preventDefault();turnPage(['PageDown','ArrowRight','ArrowDown'].indexOf(e.key)>=0?1:-1)}
 });
 
-el('search').oninput=filterLibrary;
+el('search').oninput=function(){
+ var filters=this.parentNode.parentNode;
+ if(el('library-tools').open)el('library-tools').open=false;
+ if(document.body.classList.contains('browse') && window.pageYOffset>0){
+  var start=window.pageYOffset+filters.parentNode.querySelector('.library-top').getBoundingClientRect().bottom;
+  if(window.pageYOffset>start)window.scrollTo(0,Math.max(0,start));
+ }
+ filterLibrary();
+};
 function saveZoom(){
  save('text',size);save('zoom.'+songKey(current),size);
 }

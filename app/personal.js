@@ -92,7 +92,8 @@ var personal=(function(){
   });
  }
  function songControls(){
-  el('edit-song').textContent=current.personal?t('Upravit','Edit'):t('Upravit kopii','Edit a copy');
+  var editLabel=current.personal?t('Upravit','Edit'):t('Upravit kopii','Edit a copy');
+  el('edit-label').textContent=editLabel;el('edit-song').title=editLabel;
   el('trash-song').hidden=!current.personal;
  }
  el('mine-filter').onclick=function(){
@@ -398,6 +399,7 @@ var personal=(function(){
   window.scrollTo(0,returnScroll);scheduleLibrary();
   var next=pendingClose;pendingClose=null;
   if(next)next();
+  else el(document.body.classList.contains('browse')?'add-song':'edit-song').focus({preventScroll:true});
  }
  function close(after){
   pendingClose=after;

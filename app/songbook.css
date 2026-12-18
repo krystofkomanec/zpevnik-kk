@@ -379,11 +379,6 @@ header b {
   align-items: center;
   gap: 10px;
 }
-.brand:before {
-  content: '♫';
-  color: #ebca8e;
-  font-size: 24px;
-}
 header button,#theme {
   border: 0;
   border-radius: 9px;
@@ -445,10 +440,6 @@ aside {
   justify-content: space-between;
   margin-bottom: 16px;
 }
-.library-title h2 {
-  margin: 0;
-  font: 600 26px/1.2 Georgia,serif;
-}
 .library-title #count {
   font: 600 12px system-ui;
   color: var(--muted);
@@ -463,18 +454,8 @@ input[type=search],#library-token {
   max-width: 100%;
   margin: 0;
 }
-#library-tools {
-  margin: 10px 0 14px;
-  color: var(--muted);
-  font-size: 14px;
-}
 summary {
   cursor: pointer;
-}
-#library-tools>summary {
-  padding: 12px 2px;
-  border-block: 1px solid var(--edge);
-  font-weight: 600;
 }
 .actions {
   background: var(--surface);
@@ -744,9 +725,6 @@ body.chart-open { overflow: hidden }
   header {
     padding: 8px 14px;
   }
-  .brand:before {
-    display: none;
-  }
   #toggle,body.browse #toggle {
     display: inline-block;
   }
@@ -814,18 +792,18 @@ body.chart-open { overflow: hidden }
   color: var(--muted);
   font-size: .85rem;
 }
-#score.has-checks:not(.checks-off) { padding-left: 28px }
+
 .check-line { position: relative }
 .checks-off .check-mark { display: none }
 #score .check-mark {
   position: absolute;
   top: 0;
-  left: -28px;
-  width: 28px;
+  left: -44px;
+  width: 44px;
   min-width: 0;
   height: 100%;
-  max-height: 44px;
-  min-height: 20px;
+  max-height: 48px;
+  min-height: 24px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -974,41 +952,6 @@ body.chart-open { overflow: hidden }
   padding: 5px;
   min-height: 32px;
 }
-.library-filters { margin: 0 0 14px }
-.search-field { position: relative; min-width: 0 }
-.search-field svg {
-  position: absolute; top: 50%; left: 13px; margin-top: -10px;
-  color: var(--accent); pointer-events: none;
-}
-#search {
-  display: block; padding-left: 42px; min-height: 44px;
-  border-color: var(--muted); background: var(--paper);
-}
-#search:focus, #library-order:focus {
-  outline: 2px solid var(--accent); outline-offset: 2px;
-}
-.library-order {
-  display: flex; align-items: center; min-width: 0;
-  color: var(--muted); font-size: .86rem; margin-top: 14px;
-}
-.library-order span { flex: none; margin-right: 10px }
-@media (min-width: 680px) {
-  body.browse .library-filters { display: flex; align-items: stretch }
-  body.browse .search-field { flex: 1 }
-  body.browse .library-order { flex: 0 0 40%; margin: 0 0 0 20px }
-  body.browse #search, body.browse #library-order { height: 48px }
-}
-.library-order select {
-  min-height: 44px; min-width: 0;
-  max-width: 100%;
-  flex: 1;
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  padding: 6px 9px;
-}
 #share-songbook {
   text-align: center;
   padding: 8px;
@@ -1101,7 +1044,7 @@ body.chart-open { overflow: hidden }
 .tool-group + .tool-group {
   margin-top: 8px;
 }
-.tool-group h3 {
+.tool-group h2 {
   font: 600 .9rem Georgia,serif;
   color: var(--muted);
   margin: 0 0 6px;
@@ -1162,12 +1105,6 @@ body.browse main { display: block }
 body.browse aside { margin: auto; width: 100%; max-width: 62rem; border: 0 }
 body.browse #list { max-height: none; overflow: visible }
 #resume-song { display: none }
-body.browse #resume-song:not([hidden]) {
-  display: block; width: 100%; text-align: left; margin-bottom: 14px; padding: 12px 16px;
-  color: var(--ink); background: var(--wash); border: 0; border-left: 3px solid var(--rule)
-}
-#resume-song small, #resume-song span { display: block; color: var(--muted) }
-#resume-song strong { display: block; margin: 3px 0; font: 600 1.25rem Georgia,serif }
 @media(min-width: 850px) {
   body.browse #list-window { --columns: 3; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 16px }
 }
@@ -1181,7 +1118,7 @@ body.browse #resume-song:not([hidden]) {
   #page-nav button, .setting-row button, #capo-fret, #toggle, #theme, #language {
     min-height: 48px; min-width: 48px;
   }
-  #library-order, .library-order { font-size: 15px }
+
   #play-controls input { height: 44px }
   .playing #play-bar { height: 58px }
   #next-page { padding: 8px 26px }
@@ -1265,7 +1202,7 @@ body.preview-mode > header, body.preview-mode > main { display: none }
   #play-controls button, .setting-row button { min-height:44px }
   #theme, #toggle { min-width:44px }
   .brand, header > div { gap: 5px }
-  #library-order { margin-left: 0 }
+
   #play-controls label { min-width: 0 }
   #play-controls input { height: 36px }
   .playing #score { min-width:0; padding-inline:12px }
@@ -1279,7 +1216,6 @@ body.preview-mode > header, body.preview-mode > main { display: none }
   #play-controls output { min-width: 0 }
 }
 
-.library-title { gap: 6px }
 .library-title #count { margin-top: 2px }
 .library-title > div { min-width: 0 }
 #random-song, #ios-refresh, #update-notice {
@@ -1309,7 +1245,7 @@ mark.search-hit {
   box-shadow: inset 0 -2px #c3891c;
 }
 .dark mark.search-hit { background: #76510e; color: #fff6cf; box-shadow: inset 0 -2px #ffc55b }
-body:not(.browse) .library-title h2 { font-size: 1.25rem }
+
 body:not(.browse) #random-song { padding-inline: 5px; font-size: .79rem }
 @media (max-width: 380px) {
   .library-title h2 { font-size: 1.28rem }
@@ -1372,7 +1308,7 @@ body:not(.browse) .library-commands button { min-width:40px }
   #random-song span { display:none }
   #random-song svg { margin:0 }
   #random-song { min-width:44px }
-  .library-title h2 { font-size:1.28rem }
+
   .editor-fields,.editor-columns { grid-template-columns:1fr; gap:10px }
   #editor h1 { font-size:1.15rem }
   #editor button,#add-song { font-size:.84rem; padding:6px 8px }
@@ -1390,15 +1326,265 @@ body:not(.browse) .library-commands button { min-width:40px }
   .library-commands { gap:4px }
 }
 
-#play-controls #delay-label { min-height:34px; width:fit-content; cursor:pointer }
+#play-controls #delay-label { min-height:48px; width:fit-content; cursor:pointer }
 #play-controls #scroll-delay { flex:none; width:19px; height:19px; margin:4px 3px }
 #scroll-countdown { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:4; background:var(--accent); color:var(--paper); border-radius:50%; width:88px; height:88px; text-align:center; font:600 52px/88px Georgia,serif }
 #editor-message { overflow-wrap:anywhere; max-height:18vh; overflow:auto }
 #editor .save-strip { align-items:stretch }
 #editor #draft-preview .ch:focus-visible { outline:2px solid var(--rule) }
 #resume-draft { overflow-wrap:anywhere }
-body:not(.browse) #library .library-title { flex-wrap:wrap }
+
 @media(max-height:460px) {
   #editor .editor-bottom { position:static }
   #draft-preview { max-height:70vh }
+}
+
+/* Keep search reachable. Opening the native disclosure restores normal
+   document scrolling, including on short screens and older WebViews. */
+.library-filters { position: relative; padding: 8px 0; margin-bottom: 8px; background: var(--surface) }
+@media (min-height: 370px) {
+  body.browse .library-filters:not(.expanded) {
+    position: sticky; top: 0; z-index: 4;
+    padding-top: calc(8px + env(safe-area-inset-top,0px));
+    box-shadow: 0 6px 6px -6px var(--edge);
+  }
+  .browse .item,.browse #resume-song { scroll-margin-top: calc(76px + env(safe-area-inset-top,0px)) }
+}
+.search-field { position: relative; min-width: 0; margin-right: 60px }
+.search-field > svg {
+  position: absolute; top: 50%; left: 15px; margin-top: -10px;
+  color: var(--accent); pointer-events: none;
+}
+#search {
+  display:block; padding: 10px 44px 10px 44px; min-height:48px;
+  font-size: max(1rem,16px);
+  border:1px solid var(--outline); background: var(--paper); border-radius:12px;
+}
+#search::-webkit-search-cancel-button { -webkit-appearance:none }
+#reset-query {
+  display:flex; align-items:center; justify-content:center;
+  position:absolute; right:2px; top:50%; margin-top:-22px;
+  width:44px; height:44px; border:0; color:var(--accent); padding:0;
+}
+#library-tools { margin:0 }
+#library-tools > summary {
+  display:flex; align-items:center; justify-content:center;
+  list-style:none; position:absolute; right:0; top:8px;
+  width:48px; height:48px; padding:0; border-radius:12px;
+  color:var(--accent); border:1px solid var(--outline); background:var(--surface);
+}
+@media(min-height:370px) {
+  body.browse .library-filters:not(.expanded) #library-tools > summary { top:calc(8px + env(safe-area-inset-top,0px)) }
+}
+#library-tools > summary::-webkit-details-marker { display:none }
+#library-tools[open] > summary { background:var(--accent); color:var(--paper); border-color:var(--accent) }
+#library-tools .actions { margin-top:14px; padding:0 0 8px; border:0 }
+.library-order {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; color:var(--ink);
+  font-size:.94rem; font-weight:600; padding:12px; margin-bottom:12px;
+  background:var(--wash); border-radius:10px;
+}
+.library-order select {
+  min-height:48px; flex:1 1 11rem; min-width:0; max-width:100%;
+  color:var(--ink); background:var(--surface); border:1px solid var(--outline);
+  border-radius:8px; padding:6px 9px; font-size:16px;
+}
+@media(min-width:740px) {
+  body.browse .actions .tool-group { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px }
+  body.browse .tool-group > :is(h2,p,div,label) { grid-column:1/-1 }
+}
+.checks-setting { display:flex; align-items:center; min-height:48px; gap:10px; cursor:pointer }
+.checks-setting input { width:20px; height:20px; flex:none; accent-color:var(--accent) }
+/* Shared input and reading styles */
+body { --outline:#79867b; --focus:#04613e }
+body.dark { --outline:#849b8c; --focus:#f8cc79 }
+.sr-only {
+  position:absolute; width:1px; height:1px; clip:rect(0,0,0,0);
+  overflow:hidden; white-space:nowrap; padding:0; border:0; margin:-1px;
+}
+.ui-icon { flex:none; vertical-align:middle }
+:focus-visible, #score .line:focus-visible, #editor #draft-preview .ch:focus-visible {
+  outline:3px solid var(--focus); outline-offset:2px;
+}
+header :focus-visible, header #theme:focus-visible { outline-color:#ffdd93 }
+#list-window .item:focus-visible, #score .line:focus-visible, #score .check-mark:focus-visible { outline-offset:-3px }
+input::placeholder, textarea::placeholder { color:var(--muted); opacity:1 }
+#editor :is(select,input,textarea),#report-form select,#report-form textarea,#capo-fret,
+#song-settings-button,#edit-song,#random-song,.song-dice,#play-bar button,#page-nav #prev-page,
+#play-controls button, .tool-group > button, .tool-group > a { border-color:var(--outline) }
+header button, #theme, #toggle, .library-commands button, #editor button, #report-form button,
+.song-actions button, #guitar, .setting-row button, .setting-row select, #play-bar button, #page-nav button,
+.tool-group > button,.tool-group > a,#play-controls button, #play-controls #delay-label { min-height:48px }
+#theme, #toggle, #page-nav button, .setting-row button, .song-dice, .library-commands button { min-width:48px }
+header button,#theme,#home-button,#toggle { border-radius:10px }
+header #home-button { display:inline-flex; align-items:center; gap:10px; line-height:1.15; min-width:0 }
+#home-button .ui-icon { color:#f1ce8e; height:27px; width:27px }
+#language { font-size:.9rem; font-weight:500 }
+#theme { font-size:23px }
+#home-button span, #title, #artist, #editor-heading, #report-context, #report-title,
+#resume-song,#report-check,.setting-row span { overflow-wrap:anywhere; word-break:break-word }
+.brand { min-width:0 }
+#search:focus, #library-order:focus { outline:2px solid var(--focus); outline-offset:2px }
+header > div:last-child { flex:none }
+@media(max-width:520px) {
+  #home-button .ui-icon { display:none }
+  header #home-button { font-size:1.22rem }
+  header .brand { gap:4px }
+  #language { padding:5px 8px; font-size:14px }
+}
+@media(max-width:360px) {
+  header #home-button { font-size:1.05rem }
+  #language { padding-inline:5px }
+}
+#library-heading { font:600 1.85rem/1.1 Georgia,serif; letter-spacing:-.025em; margin:0 }
+.library-title { margin-bottom:8px; flex-wrap:wrap; gap:10px }
+.library-title #count { font:500 .875rem/1.4 system-ui,sans-serif; margin-top:3px }
+.library-commands { gap:10px; flex-wrap:wrap }
+#random-song, #add-song { border-radius:11px; font-size:.94rem; padding:8px 14px; min-height:48px }
+#add-song { display:inline-flex; align-items:center; justify-content:center; gap:6px }
+#add-song svg { width:18px }
+#resume-song .resume-copy { min-width:0; flex:1 }
+#resume-song small, #resume-title, #resume-artist { display:block }
+#resume-song .ui-icon { color:var(--accent); margin-left:8px }
+body.browse #resume-song:not([hidden]) {
+  display:flex; align-items:center; width:100%; text-align:left; color:var(--ink);
+  padding:13px 18px; background:var(--wash); border:0; border-radius:0 12px 12px 0;
+  margin:2px 0 12px; border-left:4px solid var(--rule);
+}
+body.browse.searching #resume-song:not([hidden]) { display:none }
+#resume-song small { font-size:.8rem; color:var(--accent); font-weight:600; letter-spacing:.015em }
+#resume-song strong { font:600 1.33rem/1.2 Georgia,serif; margin:4px 0 2px }
+#resume-song #resume-artist { font-size:.93rem }
+#list-window .item { font-size:1.125rem; padding:6px 10px }
+#list-window .item small { font-size:.91rem; line-height:1.3 }
+#list-window .item .lyric-match { color:var(--accent); margin-top:4px }
+.item[aria-current=true] { border-radius:0 9px 9px 0 }
+@media(min-width:680px){
+  body.browse aside { padding:26px 26px 48px }
+  body.browse .library-title { margin-bottom:12px }
+  body.browse .library-filters { margin-bottom:12px }
+  body.browse #library-heading { font-size:2.1rem }
+  body.browse #list-window .item { padding-inline:14px }
+  body.browse #resume-song:not([hidden]) { padding:16px 22px }
+}
+@media(max-width:600px){
+  #library-heading { font-size:1.56rem }
+  #random-song { min-width:48px }
+  #random-song,#add-song { font-size:.875rem; padding:6px 9px }
+  .library-commands { gap:8px }
+  #random-song svg { width:21px; height:21px }
+  #list-window .item { padding-inline:5px }
+  #search { padding-left:38px; padding-right:40px }
+  body:not(.searching) #search { padding-right:9px }
+  .search-field > svg { left:11px }
+}
+@media(max-width:375px){
+  #add-song span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
+  #add-song svg { width:23px; height:23px }
+}
+body:not(.browse) #library-heading { font-size:1.4rem }
+body:not(.browse) .library-commands { gap:6px }
+body:not(.browse) #random-song { padding-inline:7px }
+body:not(.browse) #library .library-title { align-items:center }
+@media(min-width:1101px) and (hover:hover) and (pointer:fine) {
+  body:not(.browse) aside { width:335px }
+  body:not(.browse) #add-song span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
+  body:not(.browse) #search { font-size:1rem }
+}
+
+/* Reading and performance */
+#song-random { min-height:48px; margin-left:14px }
+#artist { font-size:.94rem; font-weight:600 }
+#title { margin-top:5px }
+.song-actions { gap:10px }
+#tools { margin:0 0 12px; padding:6px 0 14px }
+.song-actions #play, .song-actions #song-settings-button, #edit-song { border-radius:10px }
+.song-actions #play { padding-inline:22px; font-size:1rem }
+#song-settings { max-width:32rem }
+.setting-row { min-height:60px; flex-wrap:wrap; padding:6px 0; font-size:1rem }
+#capo-fret { min-width:48px; min-height:48px; border:1px solid var(--outline); max-width:100% }
+.setting-row .group { display:flex; flex-wrap:wrap; gap:4px; max-width:100% }
+.setting-row button { padding:7px; border:1px solid var(--outline); border-radius:9px }
+#edit-song .ui-icon { width:19px }
+#score.has-checks:not(.checks-off) { padding-left:44px }
+#score .check-mark { width:44px; left:-44px; min-height:24px; max-height:48px }
+.check-mark::before { width:24px; line-height:24px; font-size:16px }
+#play-bar button { display:flex; gap:8px; align-items:center; justify-content:center; min-width:48px; padding:6px 12px }
+#play-controls-toggle[aria-expanded=true] { color:var(--paper); background:var(--accent) }
+.playing #play-bar { height:auto; min-height:58px; padding:5px 12px }
+#play-controls { padding:6px 14px; max-height:42vh; overflow-y:auto; overscroll-behavior:contain }
+#play-controls > div { min-width:0 }
+#play-controls label { min-width:0; flex-wrap:wrap; font-size:.92rem }
+#play-controls input[type=range] { height:44px; min-width:50px; margin:0 }
+#play-controls button { min-width:102px }
+#page-nav #play-random { border-color:var(--outline) }
+#page-count { font-size:.92rem; overflow-wrap:anywhere; min-width:0 }
+#report-form { padding:20px; max-height:100%; overscroll-behavior:contain }
+#report-form h2 { font:600 1.5rem/1.2 Georgia,serif; margin:0 0 10px }
+#report-form button[type=submit] { background:var(--accent); color:var(--paper); border-color:var(--accent) }
+#report-form button { max-width:100%; overflow-wrap:anywhere; margin:3px 0 }
+#report-form select,#report-form textarea { min-height:48px }
+#report-overlay { padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)) }
+#report-text, #report-reference { line-height:1.45 }
+#report-text { border-radius:8px }
+#editor input,#editor textarea { width:100%; max-width:100%; min-height:48px }
+#editor textarea { min-height:180px }
+#editor #draft-chord { width:82px }
+#editor #draft-preview { scroll-margin-block:25px 100px }
+#editor :is(input,textarea,select,button) { scroll-margin-block:16px 110px }
+#editor .editor-bottom:focus-within { scroll-margin-bottom:0 }
+#editor .editor-fields > *,#editor .editor-columns > * { min-width:0 }
+@media(max-width:700px){
+  .song-actions { gap:8px; width:100% }
+  .song-actions #play { padding:8px 12px; flex:1 1 auto }
+  .song-actions #song-settings-button { padding:8px; flex:1 1 auto }
+  #edit-song { width:48px; padding:6px }
+  #edit-label,#exit-play span,#play-controls-toggle span {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);
+  }
+  #play-bar button { width:48px; padding:0 }
+  .playing #play-bar { padding-inline:10px; gap:8px }
+  #score.has-checks:not(.checks-off) { padding-left:40px }
+  #score .check-mark { width:40px; left:-40px }
+  #playing-title { font-size:1.16rem }
+  #play-controls { padding:4px 10px }
+  #play-controls button { padding-inline:7px; font-size:.9rem; min-width:94px }
+  #play-controls label { font-size:.86rem }
+  #play-controls label span { order:0 }
+  #play-controls label output { margin-left:auto; min-width:0 }
+  #play-controls input[type=range] { order:1; flex-basis:100%; height:40px }
+  #play-controls #scroll-delay { flex-basis:auto }
+  #play-controls #delay-label { flex-wrap:nowrap }
+  #page-nav #next-page { font-size:0; width:66px }
+  #page-nav #next-page::after { content:"↓"; font-size:21px }
+  #page-nav #prev-page { font-size:21px; width:56px }
+  #report-form { padding:16px }
+}
+@media(min-width:540px) and (max-height:520px) {
+  #play-controls:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:center; gap:0 14px }
+  #play-controls>div { flex:1 1 36%; margin:0 }
+  #play-controls button { min-width:0; font-size:14px; padding:6px }
+  #play-controls>div label { flex-wrap:wrap; gap:0 6px }
+  #play-controls>div label input { flex-basis:100%; order:1; max-width:none; height:36px }
+  #play-controls>div label output { margin-left:auto; min-width:0 }
+  #play-controls #delay-label { margin:0; min-height:48px; align-self:center; flex:0 0 auto; flex-wrap:nowrap }
+  #play-controls #delay-label span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
+  #play-controls #delay-label::after { content:"+3 s"; font-size:14px; white-space:nowrap }
+  #play-controls>div label span,#play-controls>div label output { font-size:13px; max-width:100% }
+  #play-controls>div label output { min-width:0 }
+}
+@media(max-height:460px){
+  #play-controls { max-height:32vh; padding:0 8px }
+  .playing #play-bar,.playing #page-nav { min-height:48px; padding-top:2px; padding-bottom:2px }
+  .playing #page-nav { padding-bottom:max(2px,env(safe-area-inset-bottom)) }
+  #editor .editor-bottom { position:static }
+  .browse .library-top { margin-top:-8px }
+  #report-form h2 { font-size:1.2rem }
+}
+@media(prefers-reduced-motion:reduce){
+  * { transition:none!important; scroll-behavior:auto!important }
+}
+@media(forced-colors:active) {
+  .item[aria-current=true],mark.search-hit { outline:2px solid Highlight; outline-offset:-2px }
+  button:focus-visible,summary:focus-visible { outline:3px solid Highlight }
 }
