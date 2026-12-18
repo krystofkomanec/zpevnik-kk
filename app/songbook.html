@@ -190,6 +190,14 @@
           <label id="delay-label"><input type="checkbox" id="scroll-delay"><span data-en="Start scrolling after 3 seconds">Spustit posun za 3 sekundy</span></label>
         </div>
         <div class="song-head">
+          <button type="button" class="song-dice" id="song-random" aria-label="Náhodná skladba" data-en-aria-label="Random song" title="Náhodná skladba" data-en-title="Random song">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <g transform="rotate(12 12 12)">
+                <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/>
+              </g>
+            </svg>
+          </button>
           <div class="meta" id="artist"></div>
           <h1 id="title"></h1>
           <div class="facts">
@@ -220,6 +228,14 @@
         </div>
         <div id="score-frame"><span id="scroll-countdown" hidden role="status"></span><div id="score"></div></div>
         <div id="page-nav">
+          <button type="button" class="song-dice" id="play-random" aria-label="Náhodná skladba" data-en-aria-label="Random song" title="Náhodná skladba" data-en-title="Random song">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <g transform="rotate(12 12 12)">
+                <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/>
+              </g>
+            </svg>
+          </button>
           <span id="page-count"></span>
           <button id="prev-page" aria-label="Předchozí stránka" data-en-aria-label="Previous page">↑</button>
           <button id="next-page" data-en="Next page ↓">Další stránka ↓</button></div>

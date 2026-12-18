@@ -88,6 +88,41 @@ test('play-mode checks open feedback without turning a page and follow the revis
   } finally { await page.close(); }
 });
 
+test('song dice respect filters and reset the next score without leaving play mode', async ({page}) => {
+  await page.setViewportSize({width:390,height:720});
+  const errors = await openOffline(page);
+  const a = {...englishSong, title:'Dice Alpha', cho:'[D]First line\n'.repeat(60)};
+  const b = {...czechSong, title:'Dice Beta', cho:'[G]Second line\n'.repeat(60)};
+  const c = {...englishSong, id:'01234567-89ab-cdef-0123-456789abcde3', file:'Third.cho', title:'Third'};
+  await install(page,[a,b,c]);
+  await page.locator('#home-button').click();
+  await page.locator('#search').fill('Dice');
+  await page.locator('#random-song').click();
+  const first = await page.locator('#title').textContent();
+  expect([a.title,b.title]).toContain(first);
+  await page.locator('#song-random').click();
+  await expect(page.locator('#title')).toHaveText(first===a.title ? b.title : a.title);
+  await page.locator('#play').click();
+  await page.locator('#next-page').click();
+  await expect.poll(()=>page.locator('#score').evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
+  await page.locator('#play-controls-toggle').click();
+  await page.locator('#auto-scroll').click();
+  await page.locator('#play-random').click();
+  await expect(page.locator('#playing-title')).toHaveText(first);
+  await expect(page.locator('#auto-scroll')).toHaveAttribute('aria-pressed','false');
+  await expect.poll(()=>page.locator('#score').evaluate(e=>e.scrollTop)).toBe(0);
+  await page.locator('#exit-play').click();
+  await expect(page.locator('#title')).toHaveText(first);
+  await page.locator('#home-button').click();
+  await page.locator('#search').fill(first);
+  await page.locator('#random-song').click();
+  await page.locator('#song-random').click();
+  await expect(page.locator('#title')).not.toHaveText(first);
+  await install(page,[a],10001);
+  await expect(page.locator('#song-random')).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
 function chordLabels(page) {
   return page.locator('#score .ch');
 }

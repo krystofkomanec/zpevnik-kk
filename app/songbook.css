@@ -530,6 +530,32 @@ button:focus-visible,summary:focus-visible,a:focus-visible {
 article {
   padding: 30px 4.5%;
 }
+.song-dice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  color: var(--accent);
+  background: var(--wash);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  touch-action: manipulation;
+}
+#song-random { float: right; margin: 0 0 6px 12px }
+#play-random { margin-right: 4px }
+@media (max-width: 380px) {
+  .playing #page-nav { gap: 5px; padding-inline: 6px }
+  #page-nav #next-page { padding-inline: 8px }
+  #page-nav #page-count { font-size: .77rem }
+}
+@media (max-width: 349px) {
+  #page-nav #next-page { font-size: 0; width: 52px }
+  #page-nav #next-page::after { content: "↓"; font-size: 18px }
+}
+@media print { .song-dice { display:none } }
 .song-head {
   padding: 0;
 }

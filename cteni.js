@@ -274,6 +274,7 @@ function filterLibrary(){
  var noun=count===1?' skladba':(count>=2&&count<=4?' skladby':' skladeb');
  el('count').textContent=count+t(noun,count===1?' song':' songs');
  el('random-song').disabled=!count;
+ updateDice();
  el('empty-search').hidden=count!==0;
  el('clear-search').hidden=!query;
  listBox.scrollTop=0;
@@ -282,11 +283,26 @@ function filterLibrary(){
  drawLibrary();
  scheduleLibrary();
 }
-el('random-song').onclick=function(){
- if(!matches.length)return;
- var choices=matches.length===1?matches:matches.filter(function(row){return row.song!==current});
+function randomSong(inSong){
+ // A title search often leaves just the open song. Keep language and Mine filters.
+ var pool=inSong && matches.length<2?libraryRows:matches;
+ var choices=!inSong && pool.length===1?pool:pool.filter(function(row){return row.song!==current});
+ if(!choices.length)return;
+ var playing=document.body.classList.contains('playing');
+ if(playing){
+  setAutoScroll(false);setMetronome(false);
+  pages=[];el('score').scrollTop=0;
+ }
  openSong(choices[Math.floor(Math.random()*choices.length)].song);
-};
+ if(playing)el('playing-title').textContent=current.title;
+}
+el('random-song').onclick=function(){randomSong(false)};
+el('song-random').onclick=el('play-random').onclick=function(){randomSong(true)};
+function updateDice(){
+ var disabled=!libraryRows.some(function(row){return row.song!==current});
+ el('song-random').disabled=el('play-random').disabled=disabled;
+ el('song-random').hidden=!current || !current.cho;
+}
 el('clear-search').onclick=function(){
  el('search').value='';
  filterLibrary();
@@ -622,7 +638,7 @@ function songLabel(value){
  var labels={'Text s akordy':'Lyrics and chords','Text bez akordů':'Lyrics only','Akordový doprovod':'Chord accompaniment','Refrén':'Chorus','Sloka':'Verse','Mezihra':'Interlude','PDF uvádí 3. pražec, původní název souboru uvádí 2.':'The PDF specifies fret 3; the original filename specifies fret 2.','Umístění doplněných akordů ve slokách je odvozené podle předchozí sloky.':'Added verse chord positions follow the preceding verse.'};
  return labels[value] || value.replace(/^(\d+)\. sloka$/i,'Verse $1');
 }
-function render(){personal.songControls();var s=current,score=el('score'),ch=[];clear(score);el('title').textContent=s.title;el('artist').textContent=s.cho?artistLabel(s):s.artist;el('status').textContent=songLabel(s.note)||'';el('chords').textContent='';el('cap').textContent='';el('tools').style.display=s.cho?'flex':'none';score.style.fontSize=size+'px';el('play').hidden=!s.cho;
+function render(){updateDice();personal.songControls();var s=current,score=el('score'),ch=[];clear(score);el('title').textContent=s.title;el('artist').textContent=s.cho?artistLabel(s):s.artist;el('status').textContent=songLabel(s.note)||'';el('chords').textContent='';el('cap').textContent='';el('tools').style.display=s.cho?'flex':'none';score.style.fontSize=size+'px';el('play').hidden=!s.cho;
  if(!s.cho){el('guitar').hidden=true;if(document.body.classList.contains('playing'))playMode(false)}
  var harmonicas=['C','','D','','E','F','','G','','A','','H'];
  var tuning=meta(s.cho||'','tuning');
