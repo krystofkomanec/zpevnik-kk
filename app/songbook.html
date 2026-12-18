@@ -2,7 +2,15 @@
 <html lang="cs">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1"><title>Zpěvník KK</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#193e32">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Zpěvník KK">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <title>Zpěvník KK</title>
     <style>
       {{styles}}
     </style>
@@ -32,7 +40,7 @@
           <small data-en="Continue playing">Pokračovat v hraní</small>
           <strong id="resume-title"></strong><span id="resume-artist"></span>
         </button>
-        <input type="search" id="search" placeholder="Skladba nebo interpret" data-en-placeholder="Song or artist" aria-label="Hledat" data-en-aria-label="Search">
+        <input type="search" id="search" inputmode="search" enterkeyhint="search" autocorrect="off" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Skladba nebo interpret" data-en-placeholder="Song or artist" aria-label="Hledat" data-en-aria-label="Search">
         <label class="library-order"><span data-en="Sort by">Řadit podle</span>
           <select id="library-order">
             <option value="title" data-en="Title (A–Z)">Názvu (A–Z)</option>
@@ -40,6 +48,14 @@
             <option value="imported" data-en="Songbook import (newest first)">Importu do aplikace (nejnovější)</option>
           </select>
         </label>
+        <div id="ios-access" hidden>
+          <details id="ios-install">
+            <summary data-en="Add to Home Screen">Přidat na plochu</summary>
+            <p data-en="In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then tap Add.">V Safari klepni na Sdílet a potom na Přidat na plochu. Pokud se zobrazí možnost Otevřít jako webovou aplikaci, zapni ji a klepni na Přidat.</p>
+            <p data-en="Open the new icon once while online. Wait for Offline ready before disconnecting.">Poprvé otevři zpěvník z plochy s připojením k internetu. Před odpojením počkej na zprávu Připraveno offline.</p>
+          </details>
+          <span id="ios-status" role="status" data-en="Saving offline…">Ukládám offline…</span>
+        </div>
         <details id="library-tools">
           <summary data-en="Library tools">Nástroje knihovny</summary>
           <div class="actions">
@@ -68,6 +84,7 @@
               <button id="export-notes">Export připomínek</button>
             </section>
             <p id="offline-ready" hidden data-en="Ready to open offline">Zpěvník je připravený offline</p>
+            <button type="button" id="ios-share" hidden data-en="Share songbook link">Sdílet odkaz na zpěvník</button>
             <a id="share-songbook" href="https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.html" target="_blank" rel="noopener"><img alt="" width="540" height="540" src="data:image/png;base64,{{share_png}}"><span data-en="Download the latest songbook">Stáhnout nejnovější zpěvník</span>
           </a></div>
         </details>

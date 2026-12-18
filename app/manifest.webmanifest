@@ -1,0 +1,17 @@
+{
+  "name": "Zpěvník KK",
+  "short_name": "Zpěvník KK",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#193e32",
+  "background_color": "#f9f6ed",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "180x180"
+    }
+  ]
+}

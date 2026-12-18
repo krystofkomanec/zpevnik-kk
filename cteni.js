@@ -201,7 +201,11 @@ el('clear-search').onclick=function(){
  filterLibrary();
  el('search').focus();
 };
+el('search').addEventListener('keydown',function(event){
+ if(event.key==='Enter' && !event.isComposing){event.preventDefault();this.blur()}
+});
 function openSong(s,button){
+ el('search').blur();
  rememberLibrary();
  if(document.body.classList.contains('browse')){prepareHistory();pushView('song')}
  songScroll=0;current=s;loadSongSettings();
@@ -812,6 +816,23 @@ el('play-controls-toggle').onclick=function(){
  this.setAttribute('aria-expanded',String(!controls.hidden));
  schedulePages();
 };
+// Keep the score visible during play. iOS may revoke a lock when Safari is hidden.
+var screenLock=null,lockPending=false;
+function syncScreenLock(){
+ if(!navigator.wakeLock || !isAppleTouch)return;
+ if(document.hidden || !document.body.classList.contains('playing')){
+  if(screenLock){screenLock.release().catch(function(){});screenLock=null}
+  return;
+ }
+ if(screenLock || lockPending)return;
+ lockPending=true;
+ navigator.wakeLock.request('screen').then(function(lock){
+  lockPending=false;screenLock=lock;
+  lock.addEventListener('release',function(){if(screenLock===lock)screenLock=null});
+  if(document.hidden || !document.body.classList.contains('playing'))syncScreenLock();
+ }).catch(function(){lockPending=false});
+}
+document.addEventListener('visibilitychange',syncScreenLock);
 function playMode(on){
  if(on)songScroll=window.pageYOffset;
  if(!on){
@@ -819,6 +840,7 @@ function playMode(on){
   el('play-controls').hidden=true;el('play-controls-toggle').setAttribute('aria-expanded','false');
  }
  document.body.classList.toggle('playing',on);
+ syncScreenLock();
  el('play').setAttribute('aria-pressed',String(on));
  el('play').textContent=on?t('Zavřít hraní','Exit play mode'):t('Režim hraní','Play mode');
  el('score').scrollTop=0;
@@ -1194,6 +1216,28 @@ el('update-file').onchange=function(){
  reader.onerror=failed;reader.readAsText(file);input.value='';
 };
 
+var isAppleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+ (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+var hosted=location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1';
+function iosStatus(ok){
+ var badge=el('ios-status');
+ badge.dataset.cs=ok?'Připraveno offline':'Offline nedostupné';
+ badge.dataset.en=ok?'Offline ready':'Offline unavailable';
+ badge.textContent=t(badge.dataset.cs,badge.dataset.en);
+ badge.classList.toggle('ready',ok);
+}
+if(isAppleTouch && hosted){
+ el('ios-access').hidden=false;
+ el('ios-install').hidden=!!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+ var shareLink=el('ios-share');
+ shareLink.hidden=typeof navigator.share!=='function';
+ shareLink.onclick=function(){
+  navigator.share({title:document.title,url:new URL('./',location.href).href}).catch(function(error){
+   if(error.name!=='AbortError')window.prompt(t('Odkaz na zpěvník','Songbook link'),new URL('./',location.href).href);
+  });
+ };
+ if(!('serviceWorker' in navigator))iosStatus(false);
+}
 indexSongSettings();translatePage();theme();
 el('search').value=libraryView.query;
 var initialView=history.state && history.state.songbookView;
@@ -1210,9 +1254,22 @@ if(!startHome && initialView==='play')playMode(true);
 if(!startHome && history.state && Number.isInteger(history.state.reportLine)){
  openReport(el('score').querySelector('[data-source-line="'+history.state.reportLine+'"]'),true);
 }
-if(location.protocol==='https:' && 'serviceWorker' in navigator){
- navigator.serviceWorker.register('./sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){
-  el('offline-ready').hidden=false;
- }).catch(function(){});
+if(hosted && 'serviceWorker' in navigator && location.hostname!=='appassets.androidplatform.net'){
+ // Check the cache itself so a failed first install never claims offline readiness.
+ function checkOffline(){
+  return caches.match(new URL('./index.html',location.href).href,{cacheName:'kk-songbook-offline-v1'}).then(function(saved){
+   var ready=!!(saved && saved.ok);
+   el('offline-ready').hidden=isAppleTouch || !ready;
+   if(isAppleTouch)iosStatus(ready);
+  });
+ }
+ navigator.serviceWorker.register('./sw.js').then(function(registration){
+  if(registration.installing)registration.installing.addEventListener('statechange',function(){
+   if(this.state==='redundant' && isAppleTouch)iosStatus(false);
+  });
+  return navigator.serviceWorker.ready;
+ }).then(checkOffline).catch(function(){
+  checkOffline().catch(function(){if(isAppleTouch)iosStatus(false)});
+ });
 }
 })();

@@ -1124,3 +1124,77 @@ body.preview-mode > header, body.preview-mode > main { display: none }
 #file-preview details { border-bottom: 1px solid var(--edge) }
 #file-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 1rem/1.5 monospace }
 #file-preview img { max-width: 100%; height: auto }
+
+/* Home Screen and Safari share the same reading and playback surfaces. */
+#ios-access {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 8px;
+  color: var(--muted);
+  font-size: .82rem;
+}
+#ios-install summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+#ios-install summary::-webkit-details-marker { display:none }
+#ios-install summary::before {
+  content: '+';
+  margin-right: 6px;
+  font-size: 1.18rem;
+  font-weight: 500;
+}
+#ios-install[open] summary::before { content: '−' }
+#ios-install p { margin: 0 0 10px; line-height: 1.5 }
+#ios-status { display: inline-flex; gap: 5px; align-items: center; padding: 6px 0 }
+#ios-status.ready::before { content: '✓'; color: var(--accent); font-weight: 700 }
+#ios-share { width: 100%; min-height: 46px; margin-bottom: 12px; color: var(--accent); font-weight: 600 }
+@supports (-webkit-touch-callout: none) {
+  html { -webkit-text-size-adjust: 100% }
+  #search, #library-order, #library-token, #capo-fret, #report-form select, #report-form textarea { font-size: 16px }
+}
+@media (pointer:coarse) {
+  header {
+    padding-top: calc(7px + env(safe-area-inset-top));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  body:not(.playing) main, #file-preview {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .playing article {
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .playing #page-nav { padding-bottom: calc(5px + env(safe-area-inset-bottom)) }
+  #search, #library-order { font-size: 16px }
+}
+@media (pointer:coarse) and (max-width:679px) {
+  #toggle, #theme, #language, #play-bar button, #page-nav button, #library-order,
+  #search, .tool-group > button, .tool-group > a, .song-actions button,
+  #play-controls button, .setting-row button { min-height:44px }
+  #theme, #toggle { min-width:44px }
+  .brand, header > div { gap: 5px }
+  .library-order { gap: 6px }
+  #library-order { margin-left: 0 }
+  #play-controls label { min-width: 0 }
+  #play-controls input { height: 36px }
+  .playing #score { min-width:0; padding-inline:12px }
+}
+@media (pointer:coarse) and (max-width:365px) {
+  #home-button { font-size: 1.1rem }
+  #language { padding-inline: 8px }
+  #play-bar button { padding-inline: 5px; font-size: .79rem }
+  #play-controls { padding-inline: 6px }
+  #play-controls label { gap: 3px }
+  #play-controls output { min-width: 0 }
+}
