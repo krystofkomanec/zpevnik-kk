@@ -143,6 +143,7 @@ window.addEventListener('pagehide',rememberLibrary);
 var songScroll=0,returnItem=null;
 function showLibrary(open){
  document.body.classList.toggle('browse',open);
+ measureHeader();
  el('toggle').setAttribute('aria-expanded',String(open));
  if(open)el('list').scrollTop=libraryView.top||0;
  drawLibrary();
@@ -231,6 +232,33 @@ function artistLabel(song){
 function noteText(song){
  return typeof song.note==='string'?song.note.trim():'';
 }
+// Match the original note, independent of language and unrelated song revisions.
+function noteDismissed(song,text){
+ return !!text && get('dismissed-note.'+songKey(song),'')===text;
+}
+function refreshNoteIcons(){
+ updateResume();
+ buttonCache.forEach(function(button,row){
+  if(row.song===current)showNoteIcon(button,current);
+ });
+}
+function setNoteVisible(visible){
+ var key='zpevnik.dismissed-note.'+songKey(current);
+ try{
+  if(visible)localStorage.removeItem(key);
+  else localStorage.setItem(key,noteText(current));
+ }catch(error){
+  el('show-note').checked=!visible;
+  var warning=el('song-note').querySelector('[role=alert]') || el('status');
+  warning.textContent=t('Nastavení poznámky se nepodařilo uložit.','Could not save your note preference.');
+  return false;
+ }
+ renderSongNote(current);
+ refreshNoteIcons();
+ schedulePages();
+ return true;
+}
+el('show-note').onchange=function(){setNoteVisible(this.checked)};
 function noteIcon(label,issue){
  var source=issue?el('issue-symbol').content:el('play-note');
  var icon=source.querySelector('svg').cloneNode(true);
@@ -244,7 +272,8 @@ function noteIcon(label,issue){
 function showNoteIcon(node,song){
  var icon=node.querySelector('.note-icon'),issue=notedSongs.has(reportKey(song));
  if(icon)icon.remove();
- if(!issue && !noteText(song))return;
+ var text=noteText(song);
+ if(!issue && (!text || noteDismissed(song,text)))return;
  var label=issue?t('Uložená připomínka','Saved feedback'):t('Poznámka ke skladbě','Song note');
  node.insertBefore(noteIcon(label,issue),node.id==='resume-title'?null:node.firstChild);
 }
@@ -262,14 +291,27 @@ el('head-note').onclick=el('play-note').onclick=function(){
 };
 function renderSongNote(song){
  var text=noteText(song),panel=el('song-note');
- panel.hidden=el('head-note').hidden=el('play-note').hidden=!text;
+ var dismissed=noteDismissed(song,text);
+ el('note-setting').hidden=!text;
+ el('show-note').checked=!dismissed;
+ panel.hidden=el('head-note').hidden=el('play-note').hidden=!text || dismissed;
  expandPlayNote(false);
  clear(panel);
- if(!text)return;
+ if(panel.hidden)return;
  panel.appendChild(noteIcon());
  var copy=make('div');
  copy.appendChild(make('strong',t('Poznámka ke skladbě','Song note')));
  copy.appendChild(make('span',songLabel(text)));
+ var dismiss=make('button',t('✓ V pořádku, už nezobrazovat','✓ Looks good, don’t show again'));
+ dismiss.type='button';dismiss.id='dismiss-note';
+ dismiss.onclick=function(){
+  if(!setNoteVisible(false))return;
+  el(document.body.classList.contains('playing')?'exit-play':'score').focus({preventScroll:true});
+ };
+ copy.appendChild(dismiss);
+ var warning=make('span');
+ warning.setAttribute('role','alert');
+ copy.appendChild(warning);
  panel.appendChild(copy);
 }
 function updateResume(){
@@ -369,6 +411,16 @@ function paintExcerpt(node,text){
 }
 var libraryRows=[],matches=[],listBox=el('list'),listWindow=el('list-window');
 var listFrame=0,firstShown=-1,lastShown=-1,hasLyrics=false;
+var headerBar=document.querySelector('body > header'),headerHeight=0;
+function measureHeader(){
+ // Includes the safe area, text scaling and any wrapped content.
+ var height=headerBar.offsetHeight;
+ if(height===headerHeight)return;
+ headerHeight=height;
+ document.documentElement.style.setProperty('--header-height',height+'px');
+}
+if(window.ResizeObserver)new ResizeObserver(measureHeader).observe(headerBar);
+window.addEventListener('resize',measureHeader);
 function list(){
  personal.controls();reportCount();updateResume();
  libraryRows=songs.filter(visible).filter(personal.filter).map(function(song){
@@ -419,9 +471,6 @@ function drawLibrary(){
  listFrame=0;
  var browsing=document.body.classList.contains('browse');
  if(!listBox.offsetWidth)return;
- var filters=el('library-tools').parentNode;
- var inset=browsing && window.pageYOffset ? parseFloat(getComputedStyle(filters).getPropertyValue('--library-inset')) : 0;
- filters.classList.toggle('pinned',inset>0 && filters.getBoundingClientRect().top<=inset+.5);
  var style=getComputedStyle(listWindow);
  var columns=Number(style.getPropertyValue('--columns'))||1;
  var height=Math.ceil(parseFloat(style.fontSize)*(5.15+(order.value==='title'?0:1.4)+(hasLyrics?1.5:0)));
@@ -457,7 +506,7 @@ function focusMatch(index){
  if(index<firstShown || index>=lastShown){
   var y=Math.floor(index/columns)*parseFloat(listWindow.style.getPropertyValue('--row-height'));
   if(document.body.classList.contains('browse')){
-   window.scrollTo(0,window.pageYOffset+listBox.getBoundingClientRect().top+y-82);
+   window.scrollTo(0,window.pageYOffset+listBox.getBoundingClientRect().top+y-headerHeight-82);
   }else listBox.scrollTop=y;
   drawLibrary();
  }
@@ -488,7 +537,6 @@ el('library-tools').addEventListener('toggle',function(){
  if(!this.open){hideClearReports();el('clear-result').hidden=true}
  placeUpdates();
  filters.classList.toggle('expanded',this.open);
- filters.classList.remove('pinned');
  // Unpin long settings for normal page scrolling, keeping the gear in place.
  if(this.open && browsing){
   var delta=filters.getBoundingClientRect().top-pinnedTop;
@@ -1422,10 +1470,7 @@ function saveReport(kind){
  catch(error){el('report-error').textContent=t('Připomínku se nepodařilo uložit.','Could not save this report.');return}
  flagReported(triggerRow,record);closeReport();reportCount();
  if(reportLabel(record)){
-  updateResume();
-  buttonCache.forEach(function(button,row){
-   if(row.song===current)showNoteIcon(button,current);
-  });
+  refreshNoteIcons();
   schedulePages();
  }
 };
@@ -1721,7 +1766,7 @@ el('search').oninput=function(){
  var filters=this.parentNode.parentNode;
  if(el('library-tools').open)el('library-tools').open=false;
  if(document.body.classList.contains('browse') && window.pageYOffset>0){
-  var start=window.pageYOffset+filters.parentNode.querySelector('.library-top').getBoundingClientRect().bottom;
+  var start=window.pageYOffset+filters.parentNode.querySelector('.library-top').getBoundingClientRect().bottom-headerHeight;
   if(window.pageYOffset>start)window.scrollTo(0,Math.max(0,start));
  }
  filterLibrary();

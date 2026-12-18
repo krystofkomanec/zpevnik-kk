@@ -92,6 +92,62 @@ test('Blues na cestu poslední shows its note in results, the song and play mode
   await expect(toggle).toBeHidden();
 });
 
+test('dismiss a song note permanently without hiding identical notes on other songs',async({page})=>{
+  await page.setViewportSize({width:360,height:740});
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  const search=page.locator('#search');
+  const item=page.locator('#list .item').filter({hasText:'Dlouho nejel žádnej vlak'}).first();
+  await search.fill('dlouho nejel');
+  await item.click();
+  const panel=page.locator('#song-note');
+  await expect(panel).toContainText('podle předchozí sloky');
+  await page.locator('#dismiss-note').click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#head-note')).toBeHidden();
+  await page.locator('#home-button').click();
+  await expect(item.locator('.note-icon')).toHaveCount(0);
+  await search.clear();
+  await expect(page.locator('#resume-title .note-icon')).toHaveCount(0);
+  await page.reload();
+  await search.fill('blues na cestu');
+  await expect(page.locator('#list .item').first().locator('.note-icon')).toBeVisible();
+  await search.fill('dlouho nejel');
+  await item.click();
+  await expect(panel).toBeHidden();
+  await page.locator('#play').click();
+  await expect(page.locator('#play-note')).toBeHidden();
+  await page.locator('#exit-play').click();
+  await page.locator('#song-settings-button').click();
+  await expect(page.locator('#show-note')).not.toBeChecked();
+  await page.locator('#show-note').check();
+  await expect(panel).toBeVisible();
+  await expect(page.locator('#head-note')).toBeVisible();
+  await expect(item.locator('.note-icon')).toHaveCount(1);
+});
+
+test('accepting a song note in Play preserves saved feedback and only hides the original wording',async({page})=>{
+  const errors=await openOffline(page);
+  const song={...englishSong,note:'Check placement'};
+  await install(page,[song]);
+  await page.locator('#score .line').first().press('Enter');
+  await page.locator('#report-form [type=submit]').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await page.locator('#play').click();
+  await page.locator('#play-note').click();
+  await page.locator('#dismiss-note').click();
+  await expect(page.locator('#play-note')).toBeHidden();
+  await expect(page.locator('#score .saved-note')).toBeVisible();
+  await page.locator('#exit-play').click();
+  await expect(page.locator('#list .item .issue-icon')).toHaveCount(1);
+  await expect(page.locator('#export-notes')).toContainText('(1)');
+  await install(page,[{...song,revision:3}],10001);
+  await expect(page.locator('#song-note')).toBeHidden();
+  await install(page,[{...song,revision:4,note:'New arrangement'}],10002);
+  await expect(page.locator('#song-note')).toContainText('New arrangement');
+  expect(errors).toEqual([]);
+});
+
 test('harmonica suggestion is optional per song and survives settings backup',async ({page})=>{
   const errors=await openOffline(page);
   await install(page,[{...englishSong,minor:9},{...czechSong,minor:9}]);

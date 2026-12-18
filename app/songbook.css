@@ -902,7 +902,16 @@ body.chart-open { overflow: hidden }
 #head-note { height:48px; float:right; margin:0 0 6px 8px }
 #song-note { border-left:3px solid var(--accent) }
 #song-note strong { display:block; font-size:.86rem; color:var(--accent); margin-bottom:2px }
-#song-note > div { min-width:0 }
+#song-note > div { min-width:0; flex:1 }
+#dismiss-note {
+  display:block; min-height:44px; margin:6px 0 0; max-width:100%;
+  border:1px solid var(--outline); border-radius:9px; background:var(--surface);
+  color:var(--accent); padding:7px 10px; font-size:.9rem; font-weight:600;
+  white-space:normal; overflow-wrap:anywhere; line-height:1.35;
+}
+#dismiss-note:hover { background:var(--paper) }
+#song-note [role=alert] { display:block; margin-top:5px }
+@media print { #dismiss-note { display:none } }
 #clear-notes,#clear-accept { color:#9b301d }
 .dark #clear-notes,.dark #clear-accept { color:#ffb69e }
 #clear-confirm { background:var(--wash); padding:12px; border-radius:10px; margin-top:6px }
@@ -1416,22 +1425,19 @@ body:not(.browse) .library-commands button { min-width:40px }
   #draft-preview { max-height:70vh }
 }
 
+@media screen {
+  html { scroll-padding-top:var(--header-height,0px) }
+  body > header { position:sticky; top:0; z-index:5 }
+}
 /* Keep search reachable. Opening the native disclosure restores normal
    document scrolling, including on short screens and older WebViews. */
 .library-filters { position: relative; padding: 8px 0; margin-bottom: 8px; background: var(--surface) }
 @media (min-height: 370px) {
-  body.browse .library-filters { --library-inset:env(safe-area-inset-top,0px) }
   body.browse .library-filters:not(.expanded) {
-    /* The header already reserves the system inset in normal flow.
-       Only the pinned search bar needs to clear the status bar. */
-    position:sticky; top:var(--library-inset,0px); z-index:4;
+    position:sticky; top:var(--header-height,0px); z-index:4;
     box-shadow: 0 6px 6px -6px var(--edge);
   }
-  .browse .library-filters.pinned::before {
-    content:""; position:absolute; bottom:100%; left:0; right:0;
-    height:var(--library-inset,0px); background:var(--surface); pointer-events:none;
-  }
-  .browse .item,.browse #resume-song { scroll-margin-top: calc(76px + env(safe-area-inset-top,0px)) }
+  .browse .item,.browse #resume-song { scroll-margin-top:76px }
 }
 .search-field { position: relative; min-width: 0; margin-right: 60px }
 .search-field > svg {
@@ -1565,8 +1571,8 @@ body:not(.browse) #library .library-title { align-items:center }
 #song-settings { max-width:32rem; padding:5px 14px; border:1px solid var(--edge) }
 #text-size { display:flex; align-items:center; justify-content:center; width:48px; font-variant-numeric:tabular-nums }
 #song-settings .setting-row .group { margin-left:auto; margin-right:0 }
-#show-harp { width:22px; height:22px; margin:0 12px 0 auto; accent-color:var(--accent); flex:none }
-#harp-setting { cursor:pointer; flex-wrap:nowrap }
+#show-harp,#show-note { width:22px; height:22px; margin:0 12px 0 auto; accent-color:var(--accent); flex:none }
+#harp-setting,#note-setting { cursor:pointer; flex-wrap:nowrap }
 #song-settings #capo-fret { width:152px; margin-left:auto }
 #song-settings .group button { min-width:48px; background:var(--surface) }
 #song-settings .group button:hover { background:var(--paper) }
@@ -1654,7 +1660,7 @@ body:not(.browse) #library .library-title { align-items:center }
 #sky { flex:1 1 0; min-width:0; align-self:stretch; position:relative; pointer-events:none }
 .sky-on header {
   --sky-top:#20485a; --sky-edge:#6d9796;
-  position:relative; isolation:isolate;
+  isolation:isolate;
 }
 .sky-on header::before {
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
