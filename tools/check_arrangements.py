@@ -46,7 +46,7 @@ SYMBOL = re.compile(
     r"(?:N\.?C\.?|[A-H](?:is|es|s(?!us)|[#b♯♭])?"
     r"(?:maj|min|mi|m(?!i|aj)|dim|aug|sus|add|no|omit|alt|[0-9+#b♯♭°øΔ(),-])*"
     r"(?:/(?:[A-H](?:is|es|s|[#b♯♭])?|\d+))?\*?)")
-NO_PLAY = re.compile(r'\b(?:a\s*cap+p?ella|spoken|recitativ|bez akordů|no chords|rem)\b|N\.C\.', re.I)
+NO_PLAY = re.compile(r'\b(?:a\s*cap+p?ella|spoken|recitativ|bez akordů|no chords)\b|N\.C\.', re.I)
 BROKEN = 'Unmatched or nested chord brackets'
 PACKED = 'Multiple chords in one bracket. The reader may drop them'
 INVALID = 'Non-chord text or damaged chord symbol in brackets'

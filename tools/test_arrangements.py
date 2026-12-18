@@ -74,6 +74,14 @@ class ReviewTests(unittest.TestCase):
         self.assertIn((3, ck.PARTIAL + " (compare line 1)"), issues(partial))
         self.assertFalse(issues(full * 2 + "[F]Here we [G]go again"))
 
+    def test_rem_does_not_hide_a_chordless_refrain(self):
+        # The old Baroko conversion used "Rem" as an ambiguous heading.
+        text = ("{comment: Rem}\nWe are going home\n"
+                "{comment: Refrén}\n[F]We are [C]going [Dmi]home[B]\n")
+        self.assertIn((2, ck.REPEAT + " (compare line 4)"), issues(text))
+        self.assertEqual(ck.reader_checks(text, {}, {}), {"2": ["repeat:4"]})
+        self.assertFalse(issues(text.replace("Rem", "Bez akordů")))
+
     def test_intentional_silence_and_short_repeats(self):
         self.assertFalse(issues("[G]Hey [D]you\nHey you\n[G] [D]\nHere we go again"))
         self.assertFalse(issues("[A]Here [C]we [D]go again\n" * 2 + "{comment: Spoken}\nHere we go again"))
