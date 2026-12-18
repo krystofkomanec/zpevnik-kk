@@ -45,7 +45,7 @@ Switching signing keys normally requires uninstalling the previous build. This c
 
 ## Automated songbook releases
 
-The Publish songbook workflow runs the Android contract tests and packages the generated index.html without the static noscript song list. The APK includes all songs in the interactive reader. The release step checks the SHA-256 hash of that reader against the packaged asset. Android builds use JDK 17 or newer, API 36 and Build Tools 36.0.0 on the Ubuntu runner. The workflow derives increasing version codes from the run number and attempt.
+The Publish songbook workflow runs the Android contract tests and packages the generated index.html without the static noscript song list. The APK includes all songs in the interactive reader. When building with `-VersionCode`, the library shows that APK number beside the song count. The release step checks the SHA-256 hash of that reader against the packaged asset. Android builds use JDK 17 or newer, API 36 and Build Tools 36.0.0 on the Ubuntu runner. The workflow derives increasing version codes from the run number and attempt.
 
 The repository needs the encrypted Actions secrets ANDROID_KEYSTORE_BASE64 (the base64 PKCS12 keystore with alias songbook) and ANDROID_KEYSTORE_PASSWORD. Preserve the original signing key in a private backup. The release script checks the certificate fingerprint against release 39 and compares the embedded HTML with the release file before publication. A missing secret or a mismatched key stops publication. Never commit signing material.
 

@@ -28,7 +28,7 @@ if (!(Test-Path -LiteralPath $Html -PathType Leaf)) { throw "Missing standalone 
 $assets = Join-Path $build "assets"
 New-Item -ItemType Directory -Path $assets | Out-Null
 . "$PSScriptRoot/reader.ps1"
-[IO.File]::WriteAllText("$assets/index.html",(Get-AndroidReaderHtml $Html),[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText("$assets/index.html",(Get-AndroidReaderHtml $Html -VersionCode $VersionCode),[Text.UTF8Encoding]::new($false))
 Copy-Item -LiteralPath "$src/platform.js" -Destination $assets
 
 $manifest=Join-Path $src 'AndroidManifest.xml'

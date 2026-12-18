@@ -1043,8 +1043,9 @@ test('cold start never paints the static preview while personal songs load',asyn
     const page=await browser.newPage({viewport:{width:383,height:854},isMobile:true,hasTouch:true});
     try{
       const url=native?'https://appassets.androidplatform.net/index.html':offlineFile;
+      const packaged=html.replace('id="count"','id="count" data-apk="1234"');
       await page.route(/^https?:/,route=>route.request().url()===url?
-        route.fulfill({contentType:'text/html; charset=utf-8',body:html}):route.abort());
+        route.fulfill({contentType:'text/html; charset=utf-8',body:packaged}):route.abort());
       await page.addInitScript(()=>{
         localStorage.setItem('zpevnik.dark','1');
         // Pause only the reader's database callback so the first frame is observable.
@@ -1067,6 +1068,8 @@ test('cold start never paints the static preview while personal songs load',asyn
       await expect(page.locator('#list .item').first()).toBeVisible();
       await expect(page.locator('body')).toHaveCSS('background-color','rgb(23, 34, 29)');
       await expect(page.locator('body')).not.toHaveClass(/android-start|preview-mode/);
+      await page.fill('#search','zelva');
+      await expect(page.locator('#count')).toHaveText(native?/ · APK 1234$/:/skladb\S*$/);
     }finally{await page.close()}
   }
 });

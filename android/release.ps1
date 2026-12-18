@@ -33,7 +33,7 @@ try {
     try { $embedded=(Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
     finally { $stream.Dispose() }
     . "$PSScriptRoot/reader.ps1"
-    $html=Get-AndroidReaderHtml "$PSScriptRoot/../index.html"
+    $html=Get-AndroidReaderHtml "$PSScriptRoot/../index.html" -VersionCode $code
     $expected=[IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($html))
     try { $hash=(Get-FileHash -InputStream $expected -Algorithm SHA256).Hash }
     finally { $expected.Dispose() }

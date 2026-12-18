@@ -601,7 +601,8 @@ function filterLibrary(){
  matches=titles.concat(lyrics);
  var count=matches.length;
  var noun=count===1?' skladba':(count>=2&&count<=4?' skladby':' skladeb');
- el('count').textContent=count+t(noun,count===1?' song':' songs');
+ var counter=el('count'),apk=counter.dataset.apk;
+ counter.textContent=count+t(noun,count===1?' song':' songs')+(apk?' · APK '+apk:'');
  el('random-song').disabled=!count;
  updateDice();
  el('empty-search').hidden=count!==0;
