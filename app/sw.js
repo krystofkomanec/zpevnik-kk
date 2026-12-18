@@ -8,17 +8,13 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.mode !== 'navigate' || ![self.registration.scope, songbook].includes(url.origin+url.pathname)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(cacheName);
-    try {
-      const response = await fetch(new Request(songbook, {cache:'no-cache'}));
-      if (!response.ok) throw Error('Unavailable');
-      await cache.put(songbook, response.clone());
-      return response;
-    } catch (error) {
-      const saved = await cache.match(songbook);
-      if (saved) return saved;
-      throw error;
-    }
-  })());
+  // Keep the worker parseable before async functions and usable if storage fills up.
+  event.respondWith(fetch(new Request(songbook, {cache:'no-cache'})).then(response => {
+    if (!response.ok) throw Error('Unavailable');
+    return caches.open(cacheName).then(cache => cache.put(songbook, response.clone()))
+      .catch(() => {}).then(() => response);
+  }).catch(error => caches.match(songbook, {cacheName:cacheName}).then(saved => {
+    if (saved) return saved;
+    throw error;
+  })));
 });

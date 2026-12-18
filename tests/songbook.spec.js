@@ -532,3 +532,47 @@ test.describe('offline file preview', () => {
     await expect(song.locator('pre')).toContainText('[G]');
   });
 });
+
+test.describe('older 16:10 Android tablet', () => {
+  test.use({viewport:{width:800,height:1280}, deviceScaleFactor:1.5, isMobile:true, hasTouch:true});
+
+  test('reuses search rows and repaginates on rotation without ResizeObserver', async ({page}) => {
+    const errors=[];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => {
+      delete window.ResizeObserver;
+      delete NodeList.prototype.forEach;
+    });
+    await page.context().setOffline(true);
+    await page.goto(offlineFile);
+    const items=page.locator('#list .item');
+    const columns=() => items.evaluateAll(rows => {
+      const top=rows[0].offsetTop;
+      return rows.filter(row => row.offsetTop===top).length;
+    });
+    await expect(items.first()).toBeVisible();
+    expect(await columns()).toBe(2);
+    const row=await items.first().elementHandle();
+    const search=page.locator('#search');
+    await search.fill('zzzzzzzz');
+    await page.locator('#clear-search').tap();
+    expect(await row.evaluate(node => node===document.querySelector('#list .item'))).toBe(true);
+    await page.setViewportSize({width:1280,height:800});
+    await expect.poll(columns).toBe(3);
+    await search.fill('Runaway');
+    await items.filter({hasText:/aurora/i}).first().tap();
+    await expect(page.locator('#library')).toBeHidden();
+    await page.locator('#play').tap();
+    const next=page.locator('#next-page');
+    await expect(next).toBeEnabled();
+    expect((await next.boundingBox()).height).toBeGreaterThanOrEqual(48);
+    await next.tap();
+    await expect(page.locator('#page-count')).toHaveText(/^Strana 2 z /);
+    await page.locator('#prev-page').tap();
+    await page.setViewportSize({width:800,height:1280});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await inspectPages(page, () => next.tap());
+    expect(await page.locator('#score').evaluate(score => score.scrollWidth<=score.clientWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+});
