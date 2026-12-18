@@ -96,6 +96,7 @@ function sortLibrary(){
 }
 sortLibrary();
 order.onchange=function(){
+ toolsScroll=null;
  save('order',order.value);sortLibrary();
  el('library-tools').open=false;
  el('library-tools').querySelector('summary').focus();
@@ -188,8 +189,18 @@ window.addEventListener('popstate',function(event){
  rememberLibrary();
 });
 el('home-button').onclick=function(){
- if(document.body.classList.contains('browse')){window.scrollTo(0,0);return}
- backView();
+ if(!document.body.classList.contains('browse')){backView();return}
+ var tools=el('library-tools'),search=el('search');
+ var mine=el('mine-filter').getAttribute('aria-pressed')==='true';
+ var atHome=!tools.open && !search.value && !mine && !window.pageYOffset;
+ toolsScroll=null;
+ tools.open=false;
+ if(mine)el('mine-filter').click();
+ else if(search.value){search.value='';filterLibrary()}
+ window.scrollTo(0,0);
+ rememberLibrary();
+ if(atHome)search.focus({preventScroll:true});
+ else el('library-heading').focus({preventScroll:true});
 };
 el('toggle').onclick=function(){
  prepareHistory();
@@ -408,6 +419,9 @@ function drawLibrary(){
  listFrame=0;
  var browsing=document.body.classList.contains('browse');
  if(!listBox.offsetWidth)return;
+ var filters=el('library-tools').parentNode;
+ var inset=browsing && window.pageYOffset ? parseFloat(getComputedStyle(filters).getPropertyValue('--library-inset')) : 0;
+ filters.classList.toggle('pinned',inset>0 && filters.getBoundingClientRect().top<=inset+.5);
  var style=getComputedStyle(listWindow);
  var columns=Number(style.getPropertyValue('--columns'))||1;
  var height=Math.ceil(parseFloat(style.fontSize)*(5.15+(order.value==='title'?0:1.4)+(hasLyrics?1.5:0)));
@@ -466,11 +480,26 @@ listWindow.addEventListener('keydown',function(event){
   event.preventDefault();focusMatch(moves[event.key]);
  }
 });
+var toolsScroll=null;
 el('library-tools').addEventListener('toggle',function(){
+ var filters=this.parentNode;
+ var browsing=document.body.classList.contains('browse');
+ var pinnedTop=filters.getBoundingClientRect().top;
  if(!this.open){hideClearReports();el('clear-result').hidden=true}
  placeUpdates();
- this.parentNode.classList.toggle('expanded',this.open);
- if(this.open && this.getBoundingClientRect().top<0)this.parentNode.scrollIntoView({block:'start'});
+ filters.classList.toggle('expanded',this.open);
+ filters.classList.remove('pinned');
+ // Unpin long settings for normal page scrolling, keeping the gear in place.
+ if(this.open && browsing){
+  var delta=filters.getBoundingClientRect().top-pinnedTop;
+  if(delta<0){
+   toolsScroll=window.pageYOffset;
+   window.scrollBy(0,delta);
+  }
+ }else{
+  if(browsing && toolsScroll!==null)window.scrollTo(0,toolsScroll);
+  toolsScroll=null;
+ }
  scheduleLibrary();
 });
 el('library-tools').addEventListener('keydown',function(e){
@@ -1688,6 +1717,7 @@ document.addEventListener('keydown',function(e){
 });
 
 el('search').oninput=function(){
+ toolsScroll=null;
  var filters=this.parentNode.parentNode;
  if(el('library-tools').open)el('library-tools').open=false;
  if(document.body.classList.contains('browse') && window.pageYOffset>0){

@@ -917,6 +917,14 @@ test('search highlights Czech results only, never the open song or its headings'
   expect(errors).toEqual([]);
 });
 
+test.describe('Android edge-to-edge library',()=>{
+  test.use({viewport:{width:412,height:915},hasTouch:true,isMobile:true,
+    userAgent:'Mozilla/5.0 (Linux; Android 15; Pixel 8; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'});
+  test('settings and Home keep mobile navigation stable',async({page})=>{
+    await require('./mobile-library').checkLibraryNavigation(page,offlineFile,65);
+  });
+});
+
 test('the title and lyric search stay separate from sorting on small screens',async ({page})=>{
   await page.route(/^https?:/,route=>route.abort());
   await page.goto(offlineFile);

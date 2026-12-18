@@ -26,6 +26,10 @@ test.afterAll(() => server.close());
 test.use({userAgent:devices['iPhone 13'].userAgent, hasTouch:true, isMobile:true,
           viewport:{width:390,height:844}, deviceScaleFactor:1});
 
+test('iPhone settings and Home keep mobile navigation stable',async({page})=>{
+  await require('./mobile-library').checkLibraryNavigation(page,url,47);
+});
+
 test('iPhone can add the reader, share the web link and reopen offline', async ({page,context}) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {value:async data => {window.shared = data.url}});
