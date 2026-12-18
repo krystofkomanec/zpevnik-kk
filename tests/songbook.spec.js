@@ -92,6 +92,39 @@ test('Blues na cestu poslední shows its note in results, the song and play mode
   await expect(toggle).toBeHidden();
 });
 
+test('harmonica suggestion is optional per song and survives settings backup',async ({page})=>{
+  const errors=await openOffline(page);
+  await install(page,[{...englishSong,minor:9},{...czechSong,minor:9}]);
+  await page.locator('#song-settings-button').click();
+  const checkbox=page.locator('#show-harp'),harp=page.locator('#harp');
+  await expect(harp).toContainText('Foukací harmonika');
+  await checkbox.uncheck();
+  await expect(harp).toBeHidden();
+  await page.locator('#up').click();
+  await page.locator('#down').click();
+  await expect(checkbox).not.toBeChecked();
+  await expect(harp).toBeHidden();
+  await page.locator('#list .item').filter({hasText:czechSong.title}).click();
+  await expect(harp).toBeVisible();
+  await page.locator('#list .item').filter({hasText:englishSong.title}).click();
+  await expect(harp).toBeHidden();
+  await page.locator('#library-tools > summary').click();
+  const file=page.waitForEvent('download');
+  await page.locator('#export-settings').click();
+  const data=JSON.parse(await fs.readFile(await (await file).path(),'utf8'));
+  expect(data.songs['id:'+englishSong.id].harp).toBe(0);
+  await page.locator('#library-tools > summary').click();
+  await page.locator('#song-settings-button').click();
+  await checkbox.check();
+  await expect(harp).toBeVisible();
+  await upload(page,'#settings-file',data);
+  await expect(harp).toBeHidden();
+  await expect(checkbox).not.toBeChecked();
+  await install(page,[englishSong],10001);
+  await expect(page.locator('#harp-setting')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('saved line notes can be read with audit prompts hidden and follow the revision', async ({page})=>{
   const errors=await openOffline(page);
   await install(page,[englishSong]);

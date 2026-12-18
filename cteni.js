@@ -819,7 +819,9 @@ function render(){updateDice();personal.songControls();var s=current,score=el('s
  var capo=capoSetting(sourceCapo);
  var harp=typeof s.minor==='number'?harmonicas[(s.minor+shift+capo-sourceCapo+27)%12]:'';
  el('harp').textContent=harp?t('Foukací harmonika · ','Harmonica · ')+harp+t(' dur (4. poloha)',' major (4th position)'):'';
- el('harp').hidden=!harp;
+ el('harp-setting').hidden=!harp;
+ el('show-harp').checked=get('harp.'+songKey(s),'1')!=='0';
+ el('harp').hidden=!harp || !el('show-harp').checked;
  score.lang=/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(s.lyricsLanguage||'')?s.lyricsLanguage:document.documentElement.lang;
  if(s.cho){if(capo>0)el('cap').textContent=t('Kapodastr · '+capo+'. pražec','Capo · fret '+capo);
  var rows=s.cho.split(/\r?\n/), verseLabel=false,sectionName='',tab=null;
@@ -871,7 +873,7 @@ function render(){updateDice();personal.songControls();var s=current,score=el('s
  if(firstLine){firstLine.tabIndex=0;firstLine.setAttribute('aria-describedby','score-keys')}
  markChecks(score);schedulePages();markReports(score);chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
 }
-var settingKinds=['capo','pitch','zoom','tempo','speed'],songAliases=new Map();
+var settingKinds=['capo','pitch','zoom','tempo','speed','harp'],songAliases=new Map();
 function songKey(song){return song.id?'id:'+song.id:song.file}
 function resolveSongKey(key){return songAliases.get(key)||key}
 function indexSongSettings(){
@@ -920,6 +922,15 @@ el('capo-fret').onchange=function(){
   render();
  }catch(error){
   render();el('status').textContent=t('Kapodastr se nepodařilo uložit.','Could not save the capo setting.');
+ }
+};
+el('show-harp').onchange=function(){
+ try{
+  localStorage.setItem('zpevnik.harp.'+songKey(current),this.checked?'1':'0');
+  el('harp').hidden=!this.checked;
+ }catch(error){
+  this.checked=!this.checked;
+  el('status').textContent=t('Nastavení harmoniky se nepodařilo uložit.','Could not save harmonica visibility.');
  }
 };
 function storedPitch(){
@@ -1469,13 +1480,14 @@ function settingsMessage(message){
  var status=el('settings-status');status.hidden=false;status.textContent=message;
 }
 function validSetting(kind,n){
+ if(kind==='harp')return n===0 || n===1;
  return typeof n==='number' && Math.floor(n)===n && (kind==='speed'?n>=5 && n<=100:kind==='tempo'?n>=30 && n<=240:kind==='zoom'?n>=14 && n<=40:n<=12 && n>=(kind==='pitch'?-12:0));
 }
 el('export-settings').onclick=function(){
  try{
   var entries=Object.create(null);
   for(var i=0;i<localStorage.length;i++){
-   var key=localStorage.key(i),match=/^zpevnik\.(capo|pitch|zoom|tempo|speed)\.(.+)$/.exec(key);
+   var key=localStorage.key(i),match=/^zpevnik\.(capo|pitch|zoom|tempo|speed|harp)\.(.+)$/.exec(key);
    if(!match)continue;
    var raw=localStorage.getItem(key),n=Number(raw);
    if(raw!==String(n)||!validSetting(match[1],n))throw Error();
