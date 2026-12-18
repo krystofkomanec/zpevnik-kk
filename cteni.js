@@ -61,11 +61,10 @@ function translatePage(){
    if(text)node.textContent=value;else node.setAttribute(attr,value);
   }
  });
- el('language').textContent=t('English','Čeština');
- el('language').lang=t('en','cs');reportCount();
+ el('language').value=t('cs','en');
 }
-el('language').onclick=function(){
- english=!english;save('language',english?'en':'cs');translatePage();
+el('language').onchange=function(){
+ english=this.value==='en';save('language',english?'en':'cs');translatePage();
  if(current===noSong || !visible(current)){current=songs.find(visible)||noSong;loadSongSettings()}
  list();render();
 };
@@ -162,6 +161,50 @@ function arrangementLabel(song){
 function artistLabel(song){
  return [song.artist,arrangementLabel(song)].filter(Boolean).join(' · ');
 }
+function noteText(song){
+ return typeof song.note==='string'?song.note.trim():'';
+}
+function noteIcon(label,issue){
+ var source=issue?el('issue-symbol').content:el('play-note');
+ var icon=source.querySelector('svg').cloneNode(true);
+ if(label){
+  icon.removeAttribute('aria-hidden');
+  icon.setAttribute('role','img');
+  icon.setAttribute('aria-label',label);
+ }
+ return icon;
+}
+function showNoteIcon(node,song){
+ var icon=node.querySelector('.note-icon'),issue=notedSongs.has(reportKey(song));
+ if(icon)icon.remove();
+ if(!issue && !noteText(song))return;
+ var label=issue?t('Uložená připomínka','Saved feedback'):t('Poznámka ke skladbě','Song note');
+ node.insertBefore(noteIcon(label,issue),node.id==='resume-title'?null:node.firstChild);
+}
+function expandPlayNote(open){
+ var panel=el('song-note'),target=el(open?'score-keys':'status');
+ el('play-note').setAttribute('aria-expanded',String(open));
+ el('head-note').setAttribute('aria-expanded',String(open));
+ panel.classList.toggle('expanded',open);
+ if(panel.nextElementSibling!==target)target.parentNode.insertBefore(panel,target);
+}
+el('head-note').appendChild(noteIcon());
+el('head-note').onclick=el('play-note').onclick=function(){
+ expandPlayNote(this.getAttribute('aria-expanded')!=='true');
+ schedulePages();
+};
+function renderSongNote(song){
+ var text=noteText(song),panel=el('song-note');
+ panel.hidden=el('head-note').hidden=el('play-note').hidden=!text;
+ expandPlayNote(false);
+ clear(panel);
+ if(!text)return;
+ panel.appendChild(noteIcon());
+ var copy=make('div');
+ copy.appendChild(make('strong',t('Poznámka ke skladbě','Song note')));
+ copy.appendChild(make('span',songLabel(text)));
+ panel.appendChild(copy);
+}
 function updateResume(){
  var key=resolveSongKey(get('last-opened',''));
  var recent=songs.find(function(song){return visible(song)&&songKey(song)===key});
@@ -169,6 +212,7 @@ function updateResume(){
  button.hidden=!recent;
  if(!recent)return;
  el('resume-title').textContent=recent.title;
+ showNoteIcon(el('resume-title'),recent);
  el('resume-artist').textContent=artistLabel(recent);
  button.onclick=function(){openSong(recent)};
 }
@@ -259,7 +303,7 @@ function paintExcerpt(node,text){
 var libraryRows=[],matches=[],listBox=el('list'),listWindow=el('list-window');
 var listFrame=0,firstShown=-1,lastShown=-1,hasLyrics=false;
 function list(){
- personal.controls();updateResume();
+ personal.controls();reportCount();updateResume();
  libraryRows=songs.filter(visible).filter(personal.filter).map(function(song){
   var artist=artistLabel(song);
   var search=fold(song.title+' '+artist);
@@ -272,6 +316,7 @@ function libraryButton(row){
  button.appendChild(make('span',undefined,'song-name'));
  button.appendChild(make('small',undefined,'song-artist'));
  if(order.value!=='title')button.appendChild(make('small',formatLibraryDate(song)));
+ showNoteIcon(button,song);
  button.dataset.file=song.file;
  button.title=song.title+' · '+row.artist;
  button.onclick=function(){openSong(song,button)};
@@ -366,11 +411,13 @@ listWindow.addEventListener('keydown',function(event){
  }
 });
 el('library-tools').addEventListener('toggle',function(){
+ if(!this.open){hideClearReports();el('clear-result').hidden=true}
  this.parentNode.classList.toggle('expanded',this.open);
  if(this.open && this.getBoundingClientRect().top<0)this.parentNode.scrollIntoView({block:'start'});
  scheduleLibrary();
 });
 el('library-tools').addEventListener('keydown',function(e){
+ if(e.key==='Escape' && pendingReports){el('clear-cancel').click();return}
  if(e.key==='Escape' && this.open){this.open=false;this.querySelector('summary').focus()}
 });
 if(window.ResizeObserver)new ResizeObserver(scheduleLibrary).observe(el('library'));
@@ -759,7 +806,7 @@ function songLabel(value){
  var labels={'Text s akordy':'Lyrics and chords','Text bez akordů':'Lyrics only','Akordový doprovod':'Chord accompaniment','Refrén':'Chorus','Sloka':'Verse','Mezihra':'Interlude','PDF uvádí 3. pražec, původní název souboru uvádí 2.':'The PDF specifies fret 3; the original filename specifies fret 2.','Umístění doplněných akordů ve slokách je odvozené podle předchozí sloky.':'Added verse chord positions follow the preceding verse.'};
  return labels[value] || value.replace(/^(\d+)\. sloka$/i,'Verse $1');
 }
-function render(){updateDice();personal.songControls();var s=current,score=el('score'),ch=[];clear(score);el('status').textContent=songLabel(s.note)||'';el('chords').textContent='';el('cap').textContent='';el('tools').style.display=s.cho?'flex':'none';score.style.fontSize=size+'px';el('play').hidden=!s.cho;
+function render(){updateDice();personal.songControls();var s=current,score=el('score'),ch=[];clear(score);el('status').textContent='';renderSongNote(s);el('chords').textContent='';el('cap').textContent='';el('tools').style.display=s.cho?'flex':'none';el('text-size').value=size;score.style.fontSize=size+'px';el('play').hidden=!s.cho;
  el('title').textContent=s.title;
  el('artist').textContent=s.cho?artistLabel(s):s.artist;
  if(!s.cho){el('guitar').hidden=true;if(document.body.classList.contains('playing'))playMode(false)}
@@ -1109,6 +1156,7 @@ function syncScreenLock(){
 }
 document.addEventListener('visibilitychange',syncScreenLock);
 function playMode(on){
+ expandPlayNote(false);
  if(on)songScroll=window.pageYOffset;
  if(!on){
   setAutoScroll(false);setMetronome(false);touchingScore=false;
@@ -1179,7 +1227,7 @@ function reviewPrompt(code){
 }
 function markChecks(score){
  score.classList.toggle('checks-off',!checksToggle.checked);
- score.classList.remove('has-checks');
+ score.classList.remove('has-checks','has-notes');
  var review=current.review;
  if(!review || typeof review!=='object' || Array.isArray(review))return;
  Array.prototype.forEach.call(score.querySelectorAll('[data-source-line]'),function(row){
@@ -1192,6 +1240,10 @@ function markChecks(score){
   if(!codes.length)return;
   row.reviewCodes=codes;
   score.classList.add('has-checks');
+  addLineButton(row,line);
+ });
+}
+function addLineButton(row,line){
   row.classList.add('check-line');
   var button=make('button',undefined,'check-mark');
   button.type='button';button.lang=document.documentElement.lang;
@@ -1200,7 +1252,7 @@ function markChecks(score){
   button.setAttribute('aria-label',button.title);
   button.onclick=function(){openReport(row)};
   row.appendChild(button);
- });
+  return button;
 }
 function prepareCheck(row,lines){
  var codes=row.reviewCodes||[],messages=[],refs=[],kind='missing-chord';
@@ -1214,7 +1266,8 @@ function prepareCheck(row,lines){
  check.hidden=!codes.length;check.textContent=messages.join(' ');
  reference.hidden=!refs.length;reference.textContent=refs.join('\n');
  el('check-accept').hidden=!codes.length;
- select.value=kind;
+ select.value=row.lastReportType||kind;
+ if(!select.value)select.value=kind;
  if(codes.length)selectedLine.checks=codes;
 }
 function openReport(row,restoring){
@@ -1229,6 +1282,9 @@ function openReport(row,restoring){
  selectedLine={revision:current.revision||1,line:index+1};
  if(current.id)selectedLine.id=current.id;else selectedLine.file=current.file;
  triggerRow=row;prepareCheck(row,lines);
+ var saved=el('saved-notes');
+ saved.hidden=!row.savedNotes;
+ saved.textContent=row.savedNotes?t('Uložené poznámky','Saved notes')+'\n'+row.savedNotes.join('\n\n'):'';
  var section=row.dataset.section||t('Blok ','Block ')+row.closest('.stanza-block').dataset.block;
  el('report-context').textContent=[current.title,section,t('řádek ','line ')+(index+1)].join(' · ');
  el('report-text').textContent=lines[index];el('report-detail').value='';el('report-error').textContent='';
@@ -1266,9 +1322,16 @@ function saveReport(kind){
  var record=selectedLine;record.type=kind;if(shift)record.displayShift=shift;var detail=el('report-detail').value.trim();if(detail)record.detail=detail;record.created=new Date().toISOString();
  try{localStorage.setItem(notePrefix+Date.now()+'.'+Math.random().toString(36).slice(2),JSON.stringify(record))}
  catch(error){el('report-error').textContent=t('Připomínku se nepodařilo uložit.','Could not save this report.');return}
- flagReported(triggerRow);closeReport();reportCount();
+ flagReported(triggerRow,record);closeReport();reportCount();
+ if(reportLabel(record)){
+  updateResume();
+  buttonCache.forEach(function(button,row){
+   if(row.song===current)showNoteIcon(button,current);
+  });
+  schedulePages();
+ }
 };
-function reports(){
+function reports(snapshot){
  var items=[];
  for(var i=0;i<localStorage.length;i++){
   var key=localStorage.key(i);
@@ -1282,32 +1345,112 @@ function reports(){
    record.id=resolved.slice(3);
    try{localStorage.setItem(key,JSON.stringify(record))}catch(ignore){}
   }
+  if(snapshot)snapshot.set(key,localStorage.getItem(key));
   items.push(record);
  }
  return items.sort(function(a,b){return String(a.created||'').localeCompare(String(b.created||''))});
 }
-function flagReported(row){
+function reportLabel(record){
+ var detail=typeof record.detail==='string'?record.detail.trim():'';
+ if(record.type==='as-written' && !detail)return '';
+ var option=Array.prototype.find.call(el('report-kind').options,function(o){return o.value===record.type});
+ var label=option?option.textContent:record.type==='as-written'?el('check-accept').textContent:'';
+ return [label,detail].filter(Boolean).join(' · ');
+}
+function flagReported(row,record){
  row.classList.add('reported');
- var mark=row.querySelector('.check-mark');
- if(mark && mark.parentNode===row){
-  mark.title=t('Připomínka uložena, řádek ','Feedback saved, line ')+(Number(row.dataset.sourceLine)+1);
+ var mark=row.lastElementChild,line=Number(row.dataset.sourceLine)+1;
+ if(mark && !mark.classList.contains('check-mark'))mark=null;
+ var label=reportLabel(record);
+ if(label){
+  if(!row.savedNotes)row.savedNotes=[];
+  row.savedNotes.push(label);
+  if(record.type!=='as-written')row.lastReportType=record.type;
+  el('score').classList.add('has-notes');
+  if(!mark)mark=addLineButton(row,line);
+  if(!mark.classList.contains('saved-note')){
+   mark.classList.add('saved-note');
+   mark.appendChild(noteIcon(null,true));
+  }
+ }
+ if(mark){
+  mark.title=(row.savedNotes?t('Připomínka na řádku ','Feedback on line '):t('Připomínka uložena, řádek ','Feedback saved, line '))+line;
+  if(row.lastReportType)mark.title+=' · '+reportLabel({type:row.lastReportType});
   mark.setAttribute('aria-label',mark.title);
  }
 }
 function markReports(score){
  try{
   reports().forEach(function(r){
-   if((r.id?'id:'+r.id:resolveSongKey(r.file))!==songKey(current) || r.revision!==(current.revision||1) || !Number.isInteger(r.line))return;
+   if((r.id?'id:'+r.id:resolveSongKey(r.file))!==songKey(current) || (r.revision||1)!==(current.revision||1) || !Number.isInteger(r.line))return;
    var row=score.querySelector('[data-source-line="'+(r.line-1)+'"]');
-   if(row)flagReported(row);
+   if(row)flagReported(row,r);
   });
  }catch(ignore){}
 }
+var notedSongs=new Set();
+function reportKey(item){
+ return JSON.stringify([item.id?'id:'+item.id:resolveSongKey(item.file),item.revision||1]);
+}
 function reportCount(){
  var button=el('export-notes');
- try{var n=reports().length;button.disabled=!n;button.textContent=t('Export připomínek','Export reports')+' ('+n+')'}
- catch(error){button.disabled=true}
+ notedSongs.clear();
+ try{
+  var items=reports();
+  items.forEach(function(r){
+   if(reportLabel(r))notedSongs.add(reportKey(r));
+  });
+  button.disabled=el('clear-notes').disabled=!items.length;
+  button.textContent=t('Export připomínek','Export reports')+' ('+items.length+')';
+ }
+ catch(error){button.disabled=el('clear-notes').disabled=true}
 }
+var pendingReports=null;
+function hideClearReports(){
+ pendingReports=null;
+ el('clear-confirm').hidden=true;
+ el('clear-notes').hidden=false;
+}
+function reportMessage(message){
+ var status=el('clear-result');
+ status.textContent=message;
+ status.hidden=false;
+ status.focus();
+}
+el('clear-notes').onclick=function(){
+ var entries=new Map();
+ try{reports(entries)}catch(error){
+  reportMessage(t('Připomínky se nepodařilo načíst.','Could not read reports.'));
+  return;
+ }
+ if(!entries.size){reportCount();return}
+ pendingReports=entries;
+ this.hidden=el('clear-result').hidden=true;
+ el('clear-question').textContent=t('Smazat všechny místní připomínky','Delete all local reports')+' ('+entries.size+')?';
+ el('clear-confirm').hidden=false;
+ el('clear-cancel').focus();
+};
+el('clear-cancel').onclick=function(){
+ hideClearReports();
+ el('clear-notes').focus();
+};
+el('clear-accept').onclick=function(){
+ if(!pendingReports)return;
+ var failed=false;
+ try{
+  pendingReports.forEach(function(value,key){
+   if(localStorage.getItem(key)===value)localStorage.removeItem(key);
+   else failed=true;
+  });
+ }catch(error){failed=true}
+ hideClearReports();
+ reportCount();
+ updateResume();
+ buttonCache.forEach(function(button,row){showNoteIcon(button,row.song)});
+ if(current)render();
+ reportMessage(failed?t('Některé záznamy se změnily nebo je nešlo smazat. Zkontroluj počet připomínek.','Some reports changed or could not be deleted. Check the report count.'):
+  t('Místní připomínky byly smazány.','Local reports deleted.'));
+};
 function downloadJson(filename,data){
  var url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
  var link=make('a');link.download=filename;link.href=url;document.body.appendChild(link);link.click();link.remove();
@@ -1503,7 +1646,7 @@ scoreBox.addEventListener('touchmove',function(e){
  var nextSize=Math.max(14,Math.min(40,Math.round(pinch.size*fingerDistance(e.touches)/pinch.distance)));
  if(nextSize===size)return;
  size=nextSize;
- scoreBox.style.fontSize=size+'px';schedulePages();
+ el('text-size').value=size;scoreBox.style.fontSize=size+'px';schedulePages();
 },{passive:false});
 function endPinch(e){
  if(pinch && e.touches.length<2){pinch=null;saveZoom();el('small').disabled=size<=14;el('big').disabled=size>=40;schedulePages()}
@@ -1664,6 +1807,12 @@ el('update-file').onchange=function(){
 var isAppleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent) ||
  (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 var hosted=location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1';
+if(/Android/i.test(navigator.userAgent) || isAppleTouch){
+ var appLink=el('update-app');
+ appLink.href=isAppleTouch?'https://krystofkomanec.github.io/zpevnik-kk/':appLink.href.replace(/\.html$/,'.apk');
+ appLink.textContent=isAppleTouch?'Otevřít v Safari':'Stáhnout nové APK';
+ appLink.dataset.en=isAppleTouch?'Open in Safari':'Download new APK';
+}
 function iosStatus(ok){
  var badge=el('ios-status');
  badge.dataset.cs=ok?'Připraveno offline':'Offline nedostupné';

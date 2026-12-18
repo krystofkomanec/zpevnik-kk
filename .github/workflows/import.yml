@@ -72,7 +72,7 @@ jobs:
       - name: Prepare Safari and offline web app
         run: |
           mkdir web
-          cp index.html app/sw.js app/apple-touch-icon.png app/manifest.webmanifest web/
+          cp index.html app/download.html app/sw.js app/apple-touch-icon.png app/manifest.webmanifest web/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: web

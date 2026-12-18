@@ -36,9 +36,9 @@ test('iPhone can add the reader, share the web link and reopen offline', async (
   await expect(page.locator('#ios-install p').first()).toContainText('Přidat na plochu');
   const icon = await page.locator('link[rel=apple-touch-icon]').getAttribute('href');
   expect((await page.request.get(new URL(icon,url).href)).ok()).toBe(true);
-  await page.locator('#language').tap();
+  await page.locator('#library-tools > summary').tap();
+  await page.locator('#language').selectOption('en');
   await expect(page.locator('#ios-status')).toHaveText('Offline ready');
-  await page.locator('#library-tools summary').first().tap();
   await page.locator('#ios-share').tap();
   expect(await page.evaluate(() => window.shared)).toBe(url);
   await page.evaluate(() => navigator.serviceWorker.ready);

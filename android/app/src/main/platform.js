@@ -21,9 +21,9 @@
   // A new HTML download cannot replace a signed Android application.
   const link = document.getElementById('update-app');
   if (link) {
-    link.href = 'https://github.com/krystofkomanec/zpevnik-kk/releases';
-    link.dataset.cs = 'Zobrazit vydání na GitHubu';
-    link.dataset.en = 'View releases on GitHub';
+    link.href = 'https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.apk';
+    link.dataset.cs = 'Stáhnout nové APK';
+    link.dataset.en = 'Download new APK';
     link.textContent = document.documentElement.lang === 'en' ? link.dataset.en : link.dataset.cs;
   }
   // Android DownloadManager cannot dereference a blob owned by a WebView.

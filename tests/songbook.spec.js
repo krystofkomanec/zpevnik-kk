@@ -50,6 +50,137 @@ async function install(page, songs, version) {
 }
 
 
+test('Blues na cestu poslední shows its note in results, the song and play mode', async ({page}) => {
+  await page.setViewportSize({width:360,height:740});
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#search').fill('blues na cestu');
+  const item=page.locator('#list .item').filter({hasText:'Blues na cestu poslední'}).first();
+  await expect(item.locator('.note-icon')).toBeVisible();
+  await expect(item.locator('.song-name mark')).toHaveText('Blues na cestu');
+  await item.click();
+  const panel=page.locator('#song-note');
+  await expect(panel.locator('.note-icon')).toBeVisible();
+  await expect(panel).toContainText('podle předchozí sloky');
+  await expect(panel.locator('strong')).toHaveText('Poznámka ke skladbě');
+  await expect(page.locator('#page-nav + #song-note')).toHaveCount(1);
+  await page.locator('#head-note').click();
+  await expect(page.locator('#song-note + #score-keys')).toHaveCount(1);
+  await expect(page.locator('#title mark, #score mark')).toHaveCount(0);
+  await page.locator('#play').click();
+  await expect(panel).toBeHidden();
+  const toggle=page.locator('#play-note');
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded','true');
+  await expect(page.locator('#playing-title')).toHaveText('Blues na cestu poslední');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await toggle.click();
+  await expect(panel).toBeHidden();
+  await page.locator('#exit-play').click();
+  await expect(panel).toBeVisible();
+  await page.locator('#home-button').click();
+  await page.locator('#search').clear();
+  await expect(page.locator('#resume-title .note-icon')).toBeVisible();
+  await page.locator('#search').fill('baroko');
+  const next=page.locator('#list .item').first();
+  await expect(next.locator('.note-icon')).toHaveCount(0);
+  await next.click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#head-note')).toBeHidden();
+  await page.locator('#play').click();
+  await expect(toggle).toBeHidden();
+});
+
+test('saved line notes can be read with audit prompts hidden and follow the revision', async ({page})=>{
+  const errors=await openOffline(page);
+  await install(page,[englishSong]);
+  await page.locator('#score .line').first().press('Enter');
+  await page.locator('#report-form [type=submit]').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await page.locator('#score .saved-note').click();
+  await expect(page.locator('#saved-notes')).toContainText('Chybí akord');
+  await page.locator('#report-detail').fill('Zkusit <D> v refrénu');
+  await page.locator('#report-form [type=submit]').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  const note=page.locator('#score .saved-note');
+  await expect(note.locator('.note-icon')).toBeVisible();
+  await expect(page.locator('#list .item .note-icon')).toHaveCount(1);
+  await page.locator('#show-checks').evaluate(e=>e.click());
+  await page.locator('#up').evaluate(e=>e.click());
+  await note.click();
+  await expect(page.locator('#saved-notes')).toContainText('Zkusit <D> v refrénu');
+  await expect(page.locator('#report-detail')).toHaveValue('');
+  await page.locator('#report-cancel').click();
+  await page.setViewportSize({width:360,height:740});
+  await page.locator('#play').click();
+  await expect(note).toBeInViewport({ratio:0.99});
+  await page.locator('#exit-play').click();
+  await install(page,[{...englishSong,revision:3}],10001);
+  await expect(note).toHaveCount(0);
+  await expect(page.locator('#list .item .note-icon')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+
+test('export and confirmed cleanup only affect saved reports and restore song markers', async ({page})=>{
+  const errors=await openOffline(page);
+  await install(page,[{...englishSong,note:'Solo',review:{2:['repeat:1']}}]);
+  await page.locator('#score .line').first().press('Enter');
+  await page.locator('#report-kind').selectOption('missing-chord');
+  await page.locator('#report-form [type=submit]').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await page.locator('#home-button').click();
+  await expect(page.locator('#list .issue-icon')).toHaveCount(1);
+  await page.locator('#library-tools > summary').click();
+  const download=page.waitForEvent('download');
+  await page.locator('#export-notes').click();
+  const file=await download;
+  expect(JSON.parse(await fs.readFile(await file.path(),'utf8'))).toMatchObject([{type:'missing-chord'}]);
+  await page.locator('#clear-notes').click();
+  await expect(page.locator('#clear-question')).toContainText('(1)');
+  await page.locator('#clear-cancel').click();
+  await expect(page.locator('#list .issue-icon')).toHaveCount(1);
+  await page.locator('#clear-notes').click();
+  const before=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>!k.startsWith('zpevnik.line-note.'))));
+  await page.locator('#clear-accept').click();
+  await expect(page.locator('#export-notes')).toBeDisabled();
+  await expect(page.locator('#clear-result')).toContainText('smazány');
+  await expect(page.locator('#list .issue-icon,#resume-title .issue-icon,#score .reported')).toHaveCount(0);
+  await expect(page.locator('#list .note-icon')).toHaveCount(1);
+  expect(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)))).toEqual(before);
+  await page.locator('#library-tools > summary').click();
+  await page.locator('#list .item').first().click();
+  await expect(page.locator('#song-note')).toContainText('Solo');
+  await expect(page.locator('#score .check-mark')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('scanning or tapping a QR routes by recipient OS with fallback for unknown clients',async ({browser})=>{
+  const html=await fs.readFile(path.join(__dirname,'..','app','download.html'),'utf8');
+  const url='https://krystofkomanec.github.io/zpevnik-kk/download.html';
+  for(const [ua,platform,touches,target] of [
+    ['Mozilla/5.0 (Linux; Android 7.1.1) Chrome/121','Linux',5,'zpevnik-kk.apk'],
+    ['Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)','iPhone',5,'/zpevnik-kk/'],
+    ['Mozilla/5.0 (Macintosh; Intel Mac OS X)','MacIntel',5,'/zpevnik-kk/'],
+    ['Mozilla/5.0 (Macintosh; Intel Mac OS X)','MacIntel',0,'zpevnik-kk.html'],
+    ['Mozilla/5.0 (Windows NT 10.0)','Win32',0,'zpevnik-kk.html'],
+    ['Unknown reader','',0,null]
+  ]){
+    const p=await browser.newPage({userAgent:ua});
+    await p.addInitScript(([platform,touches])=>{
+      Object.defineProperty(navigator,'platform',{value:platform});
+      Object.defineProperty(navigator,'maxTouchPoints',{value:touches});
+    },[platform,touches]);
+    await p.route('**/*',route=>route.request().url()===url?route.fulfill({contentType:'text/html',body:html}):route.fulfill({status:204}));
+    const request=target?p.waitForRequest(r=>r.isNavigationRequest() && r.url().endsWith(target)):null;
+    await p.goto(url,{waitUntil:'commit'});
+    if(request)await request;
+    await expect(p.locator('a:visible')).toHaveCount(target?1:3);
+    await p.close();
+  }
+});
+
 test('play-mode checks open feedback without turning a page and follow the revision', async ({browser}) => {
   const page = await browser.newPage({viewport:{width:390,height:760},hasTouch:true});
   try {
@@ -147,10 +278,11 @@ test('search, language filtering, and Czech transposition of both roots and bass
   await page.locator('#search').fill('test band');
   await expect(page.locator('#list .item')).toHaveCount(1);
   await page.locator('#search').clear();
-  await page.locator('#language').click();
+  await page.locator('#library-tools > summary').click();
+  await page.locator('#language').selectOption('en');
   await expect(page.locator('#list .item')).toHaveText(['An English SongThe Test Band']);
   await expect(chordLabels(page)).toHaveText(['C', 'H', 'D#/G', 'Bm/F']);
-  await page.locator('#language').click();
+  await page.locator('#language').selectOption('cs');
   await expect(page.locator('#list .item')).toHaveCount(2);
   expect(errors).toEqual([]);
 });
@@ -230,11 +362,12 @@ test('checks and installs newer libraries, keeps offline cache, and honors both 
   await page.context().setOffline(true);
   await page.reload();
   await expect(page.locator('#list .item')).toHaveCount(2);
-  await page.locator('#language').click();
+  await page.locator('#library-tools > summary').click();
+  await page.locator('#language').selectOption('en');
   await install(page, [czechSong], 10001);
   await expect(page.locator('#list .item')).toHaveCount(0);
   await expect(page.locator('#title')).toBeEmpty();
-  await page.locator('#language').click();
+  await page.locator('#language').selectOption('cs');
   await expect(page.locator('#title')).toHaveText(czechSong.title);
   await upload(page, '#update-file', library([englishSong]));
   await expect(page.locator('#update-status')).toContainText('nejnovější');
@@ -805,7 +938,8 @@ test('Czech lyrics, artist and title searches ignore accents and exclude directi
   await search.clear();
   await page.locator('#random-song').click();
   await expect(page.locator('#title')).toHaveText(englishSong.title);
-  await page.locator('#language').click();
+  await page.locator('#library-tools > summary').click();
+  await page.locator('#language').selectOption('en');
   await page.locator('#random-song').click();
   await expect(page.locator('#title')).toHaveText(englishSong.title);
 });

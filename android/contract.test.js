@@ -42,7 +42,7 @@ test('screen stays awake only during play and JSON exports go to the picker', as
   };
   vm.runInNewContext(adapter, context);
   assert.equal(share.target, '_self');
-  assert.equal(link.href, 'https://github.com/krystofkomanec/zpevnik-kk/releases');
+  assert.equal(link.href, 'https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.apk');
   playing = true;
   observe();
   observe();
@@ -64,10 +64,10 @@ test('screen stays awake only during play and JSON exports go to the picker', as
 test('the QR destination is an exact allowed external link on Android', () => {
   const match = page.match(/<a id="share-songbook" href="([^"]+)"/);
   assert.ok(match);
-  const repo = 'https://github.com/krystofkomanec/zpevnik-kk/';
-  const asset = 'releases/latest/download/zpevnik-kk.html';
-  assert.equal(match[1], repo + asset);
+  const asset = 'releases/latest/download/zpevnik-kk.apk';
+  assert.equal(match[1], 'https://krystofkomanec.github.io/zpevnik-kk/download.html');
   const policy = read('app/src/main/java/cz/zpevnikkk/songbook/LocalContent.java');
+  assert.ok(policy.includes('url.equals("' + match[1] + '")'));
   assert.ok(policy.includes('url.equals(REPO + "' + asset + '")'));
   assert.ok(policy.includes('request.isForMainFrame() && request.hasGesture()'));
 });

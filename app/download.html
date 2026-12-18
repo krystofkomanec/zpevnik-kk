@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#193e32">
+  <title>Zpěvník KK</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; padding:24px 16px; background:#f9f6ed; color:#243931; font:1rem/1.5 system-ui,sans-serif }
+    main { margin:6vh auto; width:100%; max-width:25rem; text-align:center }
+    img { border-radius:20px }
+    h1 { margin:12px 0; font:600 2rem Georgia,serif }
+    p { margin:8px 0 24px }
+    a { display:block; background:#255e46; color:white; padding:14px; border-radius:12px;
+        margin:12px 0; text-decoration:none; font-weight:600 }
+    a:focus-visible { outline:3px solid #a27637; outline-offset:3px }
+    [hidden] { display:none }
+    @media(prefers-color-scheme:dark) {
+      body { background:#17221d; color:#edf1e6 }
+      a { background:#a1d8ac; color:#17221d }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img alt="" src="./apple-touch-icon.png" width="84" height="84">
+    <h1 data-en="KK Songbook">Zpěvník KK</h1>
+    <p id="message" data-en="Choose your device.">Vyber zařízení.</p>
+    <a id="android" href="https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.apk" data-en="Android · Download APK">Android · Stáhnout APK</a>
+    <a id="ios" href="./" data-en="iPhone / iPad · Open songbook">iPhone / iPad · Otevřít zpěvník</a>
+    <a id="desktop" href="https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.html" data-en="Computer · Download HTML">Počítač · Stáhnout HTML</a>
+  </main>
+  <script>
+    (function(){
+      var english=!/^(cs|sk)\b/i.test(navigator.language || 'cs');
+      if(english){
+        document.documentElement.lang='en';
+        document.querySelectorAll('[data-en]').forEach(function(node){node.textContent=node.dataset.en});
+      }
+      var ua=navigator.userAgent,os;
+      if(/iPad|iPhone|iPod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1))os='ios';
+      else if(/Android/i.test(ua))os='android';
+      else if(/Windows NT|Macintosh|CrOS|X11.*Linux/i.test(ua) && !/Mobile|Windows Phone/i.test(ua))os='desktop';
+      if(!os)return;
+      var link=document.getElementById(os);
+      document.querySelectorAll('a').forEach(function(a){a.hidden=a!==link});
+      document.getElementById('message').textContent=os==='ios'?
+        (english?'Opening the songbook…':'Otevírám zpěvník…'):
+        (english?'If the download does not start, use the button below.':'Pokud se stahování nespustí, klepni na tlačítko níže.');
+      location.replace(link.href);
+    })();
+  </script>
+</body>
+</html>
