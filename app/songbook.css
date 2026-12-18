@@ -974,23 +974,40 @@ body.chart-open { overflow: hidden }
   padding: 5px;
   min-height: 32px;
 }
+.library-filters { margin: 0 0 14px }
+.search-field { position: relative; min-width: 0 }
+.search-field svg {
+  position: absolute; top: 50%; left: 13px; margin-top: -10px;
+  color: var(--accent); pointer-events: none;
+}
+#search {
+  display: block; padding-left: 42px; min-height: 44px;
+  border-color: var(--muted); background: var(--paper);
+}
+#search:focus, #library-order:focus {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
 .library-order {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  margin: 4px 0 10px;
+  display: flex; align-items: center; min-width: 0;
+  color: var(--muted); font-size: .86rem; margin-top: 14px;
+}
+.library-order span { flex: none; margin-right: 10px }
+@media (min-width: 680px) {
+  body.browse .library-filters { display: flex; align-items: stretch }
+  body.browse .search-field { flex: 1 }
+  body.browse .library-order { flex: 0 0 40%; margin: 0 0 0 20px }
+  body.browse #search, body.browse #library-order { height: 48px }
 }
 .library-order select {
-  min-width: 0;
+  min-height: 44px; min-width: 0;
   max-width: 100%;
   flex: 1;
   font: inherit;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--edge);
-  border-radius: 6px;
-  padding: 5px;
+  border-radius: 10px;
+  padding: 6px 9px;
 }
 #share-songbook {
   text-align: center;
@@ -1176,7 +1193,7 @@ body.browse #resume-song:not([hidden]) {
 }
 @supports not (gap: 1px) {
   header button + button, .song-actions button + button, #page-nav button + button,
-  .library-order select, .guitar-summary small, #play-controls label, #play-controls input { margin-left: 8px }
+  .guitar-summary small, #play-controls label, #play-controls input { margin-left: 8px }
   #play-bar > *, #play-controls input, #play::before, .section::before { margin-right: 8px }
   .chart-picker button, .chart-modes button, .chart-options .chart, .facts > * { margin: 3px }
   #song-settings { margin-top: 8px }
@@ -1248,7 +1265,6 @@ body.preview-mode > header, body.preview-mode > main { display: none }
   #play-controls button, .setting-row button { min-height:44px }
   #theme, #toggle { min-width:44px }
   .brand, header > div { gap: 5px }
-  .library-order { gap: 6px }
   #library-order { margin-left: 0 }
   #play-controls label { min-width: 0 }
   #play-controls input { height: 36px }
@@ -1287,7 +1303,12 @@ body.preview-mode > header, body.preview-mode > main { display: none }
   overflow: hidden; max-height: 2.5em; overflow-wrap: anywhere;
 }
 .item small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px }
-.item .lyric-match { color: var(--accent); font-style: italic }
+.item .lyric-match { color: var(--accent) }
+mark.search-hit {
+  background: #ffe091; color: #382605; border-radius: 3px;
+  box-shadow: inset 0 -2px #c3891c;
+}
+.dark mark.search-hit { background: #76510e; color: #fff6cf; box-shadow: inset 0 -2px #ffc55b }
 body:not(.browse) .library-title h2 { font-size: 1.25rem }
 body:not(.browse) #random-song { padding-inline: 5px; font-size: .79rem }
 @media (max-width: 380px) {

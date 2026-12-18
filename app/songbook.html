@@ -109,18 +109,23 @@
           <small data-en="Continue playing">Pokračovat v hraní</small>
           <strong id="resume-title"></strong><span id="resume-artist"></span>
         </button>
-        <input type="search" id="search" inputmode="search" enterkeyhint="search" autocorrect="off" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Skladba, interpret nebo text" data-en-placeholder="Song, artist or lyrics" aria-label="Hledat" data-en-aria-label="Search">
+        <div class="library-filters">
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input type="search" id="search" inputmode="search" enterkeyhint="search" autocorrect="off" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Skladba, interpret nebo text" data-en-placeholder="Song, artist or lyrics" aria-label="Hledat" data-en-aria-label="Search">
+          </div>
+          <label class="library-order"><span data-en="Sort by">Řadit podle</span>
+            <select id="library-order">
+              <option value="title" data-en="Title (A–Z)">Názvu (A–Z)</option>
+              <option value="source" data-en="File date ↓">Data souboru ↓</option>
+              <option value="imported" data-en="Date added ↓">Data přidání ↓</option>
+            </select>
+          </label>
+        </div>
         <div id="mine-controls" hidden>
           <button id="mine-filter" aria-pressed="false"></button>
           <button id="undo-trash" hidden data-en="Restore last removed">Vrátit odebranou skladbu</button>
         </div>
-        <label class="library-order"><span data-en="Sort by">Řadit podle</span>
-          <select id="library-order">
-            <option value="title" data-en="Title (A–Z)">Názvu (A–Z)</option>
-            <option value="source" data-en="Original file date (newest first)">Data původního souboru (nejnovější)</option>
-            <option value="imported" data-en="Songbook import (newest first)">Importu do aplikace (nejnovější)</option>
-          </select>
-        </label>
         <div id="ios-access" hidden>
           <details id="ios-install">
             <summary data-en="Add to Home Screen">Přidat na plochu</summary>

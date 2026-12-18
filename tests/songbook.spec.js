@@ -655,6 +655,62 @@ test.describe('older 16:10 Android tablet', () => {
   });
 });
 
+test('search marks the original Czech text across chords without changing the score', async ({page})=>{
+  const errors=await openOffline(page);
+  const song={...czechSong, title:'Příliš žluťoučký kůň',cho:
+    "{comment: Sloka}\n[H]Prv[G]ní, druhý\n[Am]třetí\n[G]Příliš [C]příliš\n[A]Don't...   [E]stop\n"};
+  await install(page,[song]);
+  const search=page.locator('#search');
+  const hits=selector=>page.locator(selector+' mark.search-hit').allTextContents();
+  const geometry=()=>chordLabels(page).evaluateAll(nodes=>nodes.map(node=>{
+    const rect=node.getBoundingClientRect();
+    return [rect.x,rect.y,rect.width,rect.height,node.textContent];
+  }));
+  const before=await geometry();
+  await search.fill('prilis');
+  expect(await hits('#list .song-name')).toEqual(['Příliš']);
+  expect(await hits('#list .lyric-match')).toEqual(['Příliš','příliš']);
+  await page.locator('#list .item').first().click();
+  expect(await hits('#title')).toEqual(['Příliš']);
+  expect(await hits('#score')).toEqual(['Příliš','příliš']);
+  await search.fill('ceska');
+  expect(await hits('#list .song-artist')).toEqual(['Česká']);
+  await search.fill('PRVNI druhy treti');
+  expect(await hits('#list .lyric-match')).toEqual(['První, druhý třetí']);
+  expect(await hits('#score')).toEqual(['Prv','ní,','druhý','třetí']);
+  await expect(page.locator('#score .ch mark')).toHaveCount(0);
+  expect(await geometry()).toEqual(before);
+  await page.locator('#up').evaluate(button=>button.click());
+  expect(await hits('#score')).toEqual(['Prv','ní,','druhý','třetí']);
+  await search.fill('dont stop');
+  expect(await hits('#list .lyric-match')).toEqual(["Don't... stop"]);
+  expect(await hits('#score')).toEqual(["Don't...",'stop']);
+  await search.clear();
+  await expect(page.locator('mark.search-hit')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the title and lyric search stay separate from sorting on small screens',async ({page})=>{
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await expect(page.locator('#search')).toBeVisible();
+  for(const width of [320,390,680,800,1024]){
+    await page.setViewportSize({width,height:844});
+    const search=await page.locator('#search').boundingBox();
+    const order=await page.locator('.library-order').boundingBox();
+    if(width<680)expect(order.y-search.y-search.height).toBeGreaterThanOrEqual(14);
+    else expect(order.x-search.x-search.width).toBeGreaterThanOrEqual(20);
+    expect(order.x+order.width).toBeLessThanOrEqual(width);
+    expect(search.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.locator('#search').fill('blowin in');
+  const dylan=page.locator('#list .item').filter({hasText:'Bob Dylan'}).first();
+  await expect(dylan.locator('.song-name mark')).toHaveText('Blowin’ in');
+  await dylan.click();
+  await expect(page.locator('#title mark')).toHaveText('Blowin’ in');
+  await expect(page.locator('#score .check-mark')).toHaveCount(1);
+});
+
 test('Czech lyrics, artist and title searches ignore accents and exclude directives and tabs',async ({page})=>{
   await openOffline(page);
   await install(page,[englishSong,{...czechSong,cho:
