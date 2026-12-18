@@ -193,7 +193,7 @@
                 <label class="checks-setting"><span data-en="Show ? on lines to check">Zobrazovat ? u nejistých řádků</span>
                   <input id="show-checks" type="checkbox" checked>
                 </label>
-                <p data-en="The number beside ? in the library counts lines to check. Each line counts once.">Číslo u otazníku v knihovně ukazuje počet řádků ke kontrole. Každý řádek se počítá jen jednou.</p>
+                <p data-en="Repeated lines with identical chords and checks share one question mark. Confirm once for all occurrences.">Stejné řádky se shodnými akordy a stejnou kontrolou mají jeden otazník. Stačí je potvrdit jednou.</p>
                 <button id="export-notes">Export připomínek</button>
                 <button id="clear-notes" type="button" disabled data-en="Delete local reports">Smazat místní připomínky</button>
                 <div id="clear-confirm" role="group" aria-labelledby="clear-question" aria-describedby="clear-warning" hidden>
@@ -371,11 +371,12 @@
         <p id="report-reference" hidden></p>
         <p id="saved-notes" hidden></p>
         <div id="check-choice" hidden>
-          <button id="check-accept" type="button" aria-describedby="check-hint" data-en="✓ Mark this line as correct">✓ Označit řádek jako správný</button>
-          <strong id="check-confirmed" hidden data-en="✓ Already marked as correct">✓ Řádek už je označený jako správný</strong>
+          <p id="check-group" hidden></p>
+          <button id="check-accept" type="button" aria-describedby="check-group check-hint"></button>
+          <strong id="check-confirmed" hidden></strong>
           <p id="check-hint" data-en="The lyrics and chords stay the same. Your confirmation is saved on this device and included when you export reports.">Text ani akordy se nezmění. Potvrzení se uloží v tomto zařízení a bude součástí exportu připomínek.</p>
         </div>
-        <label><span data-en="Issue type">Typ chyby</span>
+        <label><span id="report-kind-label"></span>
           <select id="report-kind">
             <option value="spacing" data-en="Incorrect spacing">Špatné mezery</option>
             <option value="missing-chord" data-en="Missing chord">Chybí akord</option>

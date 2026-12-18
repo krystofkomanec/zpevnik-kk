@@ -356,6 +356,94 @@ test('library counts distinct lines to check per revision and keeps local issues
   expect(errors).toEqual([]);
 });
 
+test('identical checks share one marker and confirmation without merging other chords or issues',async({page})=>{
+  const errors=await openOffline(page);
+  const song={...englishSong,cho:'[C]One\n[D]One\n[C]One\n[C]One\n[C]One\n[C]One\n[C]One',
+    review:{1:['gap'],2:['gap'],3:['gap'],4:['word'],5:['variant:1'],6:['variant:3'],7:['variant:2']}};
+  await install(page,[song]);
+  const badge=page.locator('#list .review-count'),lines=page.locator('#score .line');
+  await expect(badge).toHaveText('5× ?');
+  await expect(page.locator('#score .check-mark')).toHaveCount(5);
+  await lines.nth(2).press('Enter');
+  await expect(page.locator('#check-group')).toHaveText('Shodné řádky: 1, 3');
+  await expect(page.locator('#report-kind-label')).toContainText('jen řádek 3');
+  await page.locator('#check-accept').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(page.locator('#score .reported')).toHaveCount(2);
+  await expect(badge).toHaveText('4× ?');
+  await expect(page.locator('#export-notes')).toContainText('(1)');
+  await page.locator('#song-settings-button').click();
+  await page.locator('#up').click();
+  await lines.first().locator('.check-mark').click();
+  await expect(page.locator('#check-confirmed')).toContainText('Všechny shodné');
+  await expect(page.locator('#check-accept')).toBeHidden();
+  await page.locator('#report-cancel').click();
+  await lines.nth(5).press('Enter');
+  await expect(page.locator('#check-group')).toHaveText('Shodné řádky: 5, 6');
+  await page.locator('#report-detail').fill('Only here');
+  await page.locator('#report-form [type=submit]').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(lines.nth(5).locator('.saved-note')).toBeVisible();
+  await expect(lines.nth(4).locator('.check-mark')).toBeHidden();
+  await lines.nth(5).locator('.saved-note').click();
+  await page.locator('#check-accept').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(lines.nth(5).locator('.saved-note')).toBeVisible();
+  await expect(badge).toHaveText('4× ?');
+  await install(page,[{...song,revision:3}],10001);
+  await expect(badge).toHaveText('5× ?');
+  await expect(page.locator('#score .reported')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Anděl groups repeated passages and restores an older confirmation on a later repeat',async({page})=>{
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#search').fill('andel');
+  const item=page.locator('#list .item').filter({hasText:'Karel Kryl'}).first();
+  await expect(item.locator('.review-count')).toHaveText('8× ?');
+  await item.click();
+  const markers=page.locator('#score .check-mark');
+  await expect(markers).toHaveCount(8);
+  await markers.first().click();
+  await expect(page.locator('#check-group')).toContainText('19, 58, 79, 99, 118');
+  await page.locator('#check-accept').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(page.locator('#score .reported')).toHaveCount(5);
+  await expect(item.locator('.review-count')).toHaveText('7× ?');
+  await page.evaluate(()=>{
+    const key=Object.keys(localStorage).find(k=>k.startsWith('zpevnik.line-note.'));
+    const old=JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key,JSON.stringify({...old,line:118}));
+  });
+  await page.reload();
+  await expect(page.locator('#score .reported')).toHaveCount(5);
+  await expect(page.locator('#score .reported .check-mark')).toHaveCount(1);
+  await expect(page.locator('#export-notes')).toContainText('(1)');
+});
+
+test('Želva keeps lyric phrases and entire short verses together as the screen changes',async({page})=>{
+  await page.setViewportSize({width:383,height:854});
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#search').fill('zelva');
+  await page.locator('#list .item').filter({hasText:'Olympic'}).first().click();
+  const headings=page.locator('#score .section'),lines=page.locator('#score .line');
+  await expect(headings).toHaveText(['1. sloka','2. sloka','Refrén','Solo','Refrén','3. sloka']);
+  const continuation=lines.nth(2).locator('.continuation');
+  await expect(continuation).toHaveText('na');
+  await expect(lines.first().locator('.continuation')).toContainText('po');
+  await page.locator('#play').click();
+  await expect(continuation).toHaveText('na');
+  await expect(page.locator('#next-page')).toBeEnabled();
+  await page.locator('#next-page').click();
+  await expect(headings.nth(1)).toBeInViewport();
+  await page.setViewportSize({width:900,height:800});
+  await expect(lines.first().locator('.verse-break')).toHaveCount(0);
+  await page.setViewportSize({width:383,height:854});
+  await expect(continuation).toHaveText('na');
+});
+
 test('song dice respect filters and reset the next score without leaving play mode', async ({page}) => {
   await page.setViewportSize({width:390,height:720});
   const errors = await openOffline(page);

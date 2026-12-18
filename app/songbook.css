@@ -237,9 +237,7 @@ button:disabled {
 .chunk {
   position: static;
 }
-.lyrics-only {
-  padding-top: 1.27em;
-}
+#score .lyrics-only { padding-top:0 }
 .chord-lane {
   display: block;
   width: 0;
@@ -304,12 +302,7 @@ button:disabled {
   font-weight: bold;
 }
 @media (max-width: 600px) {
-  #score .line, #score .progression-text {
-    text-wrap: balance;
-  }
-  #score .lyrics-only {
-    padding-top: 0;
-  }
+  #score .progression-text { text-wrap:balance }
   #score .line {
     margin-bottom: .28em;
   }
@@ -894,6 +887,7 @@ body.chart-open { overflow: hidden }
 .saved-note .note-icon { width:22px; height:22px }
 #saved-notes { white-space:pre-wrap; overflow-wrap:anywhere; padding:10px; background:var(--wash); border-radius:8px }
 #report-check { font-weight: 600 }
+#check-group { font-size:.9rem; color:var(--accent); font-weight:600 }
 #check-choice { padding-bottom:12px; border-bottom:1px solid var(--edge) }
 #check-accept { color:var(--accent); background:var(--wash); border:1px solid var(--accent); font-weight:600; width:100%; min-height:48px; white-space:normal; line-height:1.35 }
 #check-confirmed { color:var(--accent) }
@@ -1540,6 +1534,14 @@ body:not(.browse) #library .library-title { align-items:center }
 .setting-row .group { display:flex; flex-wrap:wrap; gap:4px; max-width:100% }
 .setting-row button { padding:7px; border:1px solid var(--outline); border-radius:9px }
 #edit-song .ui-icon { width:19px }
+#score .word.continuation { margin-left:1ch; max-width:calc(100% - 1ch) }
+#score .wrapped-verse { margin-bottom:.55em }
+#score .section {
+  margin:1.15em 0 .45em;
+  font:italic 600 .92em/1.35 Georgia,serif;
+  color:var(--accent);
+}
+#score .stanza-block:first-child > .section:first-child { margin-top:.3em }
 #score.has-notes,#score.has-checks:not(.checks-off) { padding-left:44px }
 #score .check-mark { width:44px; left:-44px; min-height:24px; max-height:48px }
 .check-mark::before { width:24px; line-height:24px; font-size:16px }
