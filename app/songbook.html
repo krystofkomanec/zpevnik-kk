@@ -193,6 +193,7 @@
                 <label class="checks-setting"><span data-en="Show ? on lines to check">Zobrazovat ? u nejistých řádků</span>
                   <input id="show-checks" type="checkbox" checked>
                 </label>
+                <p data-en="The number beside ? in the library counts lines to check. Each line counts once.">Číslo u otazníku v knihovně ukazuje počet řádků ke kontrole. Každý řádek se počítá jen jednou.</p>
                 <button id="export-notes">Export připomínek</button>
                 <button id="clear-notes" type="button" disabled data-en="Delete local reports">Smazat místní připomínky</button>
                 <div id="clear-confirm" role="group" aria-labelledby="clear-question" aria-describedby="clear-warning" hidden>
@@ -214,9 +215,11 @@
                 <p id="personal-result" role="status" hidden></p>
                 <div id="trash-list"></div>
                 <div class="backup-row" role="group" aria-labelledby="preferences-label">
-                  <strong id="preferences-label" data-en="Song settings">Nastavení skladeb</strong>
-                  <button id="export-settings" aria-label="Exportovat nastavení skladeb" data-en-aria-label="Export song settings" data-en="Export">Exportovat</button>
-                  <button id="import-settings" aria-label="Importovat nastavení skladeb" data-en-aria-label="Import song settings" data-en="Import">Importovat</button>
+                  <strong id="preferences-label" data-en="Playing preferences for each song">Nastavení hraní pro jednotlivé skladby</strong>
+                  <p id="preferences-export" data-en="The JSON file saves the capo position, transposition, text size, tempo, scroll speed and harmonica visibility for each song. Songs and reports are backed up separately.">Do souboru JSON se uloží poloha kapodastru, transpozice, velikost textu, tempo, rychlost posouvání a zobrazení harmoniky. Skladby a připomínky se zálohují zvlášť.</p>
+                  <p id="preferences-import" data-en="Restoring a backup overwrites only the settings listed in the file.">Při obnovení se přepíšou jen hodnoty uvedené v souboru.</p>
+                  <button id="export-settings" aria-describedby="preferences-export" aria-label="Zálohovat nastavení skladeb" data-en-aria-label="Back up song settings" data-en="Back up">Zálohovat</button>
+                  <button id="import-settings" aria-describedby="preferences-import" aria-label="Obnovit nastavení skladeb" data-en-aria-label="Restore song settings" data-en="Restore">Obnovit</button>
                 </div>
                 <input id="settings-file" type="file" accept=".json,application/json" hidden>
                 <p id="settings-status" role="status" hidden></p>
@@ -361,14 +364,18 @@
     </template>
     <div id="report-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="report-title" aria-describedby="report-context report-check">
       <form id="report-form">
-        <h2 id="report-title" tabindex="-1" data-en="Report a line">Připomínka k řádku</h2>
+        <h2 id="report-title" tabindex="-1"></h2>
         <p id="report-context"></p>
         <p id="report-check" hidden></p>
         <p id="report-text"></p>
         <p id="report-reference" hidden></p>
         <p id="saved-notes" hidden></p>
-        <button id="check-accept" type="button" hidden data-en="✓ Plays correctly as written">✓ Takhle je to správně</button>
-        <label><span data-en="Issue">Problém</span>
+        <div id="check-choice" hidden>
+          <button id="check-accept" type="button" aria-describedby="check-hint" data-en="✓ Mark this line as correct">✓ Označit řádek jako správný</button>
+          <strong id="check-confirmed" hidden data-en="✓ Already marked as correct">✓ Řádek už je označený jako správný</strong>
+          <p id="check-hint" data-en="The lyrics and chords stay the same. Your confirmation is saved on this device and included when you export reports.">Text ani akordy se nezmění. Potvrzení se uloží v tomto zařízení a bude součástí exportu připomínek.</p>
+        </div>
+        <label><span data-en="Issue type">Typ chyby</span>
           <select id="report-kind">
             <option value="spacing" data-en="Incorrect spacing">Špatné mezery</option>
             <option value="missing-chord" data-en="Missing chord">Chybí akord</option>

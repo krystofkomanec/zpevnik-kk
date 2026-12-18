@@ -166,7 +166,10 @@ test('harmonica suggestion is optional per song and survives settings backup',as
   await expect(harp).toBeHidden();
   await page.locator('#library-tools > summary').click();
   const file=page.waitForEvent('download');
+  await expect(page.locator('#export-settings')).toHaveAccessibleDescription(/kapodastru.*harmoniky/);
+  await expect(page.locator('#import-settings')).toHaveAccessibleDescription(/přepíšou jen hodnoty/);
   await page.locator('#export-settings').click();
+  await expect(page.locator('#settings-status')).toContainText('Záloha nastavení je připravená');
   const data=JSON.parse(await fs.readFile(await (await file).path(),'utf8'));
   expect(data.songs['id:'+englishSong.id].harp).toBe(0);
   await page.locator('#library-tools > summary').click();
@@ -174,6 +177,7 @@ test('harmonica suggestion is optional per song and survives settings backup',as
   await checkbox.check();
   await expect(harp).toBeVisible();
   await upload(page,'#settings-file',data);
+  await expect(page.locator('#settings-status')).toContainText('Nastavení obnoveno');
   await expect(harp).toBeHidden();
   await expect(checkbox).not.toBeChecked();
   await install(page,[englishSong],10001);
@@ -283,12 +287,22 @@ test('play-mode checks open feedback without turning a page and follow the revis
     await expect(page.locator('#page-count')).toContainText('1');
     const before = await page.locator('#page-count').textContent();
     await marker.tap();
-    await expect(page.locator('#report-check')).toBeVisible();
+    await expect(page.locator('#report-title')).toHaveText('Kontrola řádku');
+    await expect(page.locator('#report-check')).toHaveText('Jsou v opakování všechny potřebné akordy?');
+    await expect(page.locator('#check-accept')).toHaveAccessibleName('✓ Označit řádek jako správný');
+    await expect(page.locator('#check-accept')).toHaveAccessibleDescription(/Text ani akordy se nezmění.*zařízení.*exportu/);
     await expect(page.locator('#report-reference')).toContainText('[C]Hello [G]again');
     await expect(page.locator('#report-kind')).toHaveValue('missing-chord');
     await page.locator('#check-accept').tap();
     await expect(page.locator('#report-overlay')).toBeHidden();
     await expect(page.locator('.reported .check-mark')).toHaveCount(1);
+    await expect(marker).toHaveAccessibleName(/označený jako správný/);
+    await marker.tap();
+    await expect(page.locator('#check-confirmed')).toBeVisible();
+    await expect(page.locator('#check-accept')).toBeHidden();
+    await expect(page.locator('#report-text')).toHaveText('Hello again');
+    await page.locator('#report-cancel').tap();
+    await expect(page.locator('#report-overlay')).toBeHidden();
     expect(await page.locator('#page-count').textContent()).toBe(before);
     await page.locator('#exit-play').click();
     await expect(page.locator('#play')).toBeVisible();
@@ -306,6 +320,40 @@ test('play-mode checks open feedback without turning a page and follow the revis
     await expect(page.locator('#report-reference')).toBeHidden();
     expect(errors).toEqual([]);
   } finally { await page.close(); }
+});
+
+test('library counts distinct lines to check per revision and keeps local issues',async({page})=>{
+  const errors=await openOffline(page);
+  const song={...englishSong,cho:'[C]One\n[G]Two\n[F]Three\n[D]Four',review:{1:['word','gap'],2:['variant'],3:['notation'],4:['unknown']}};
+  await install(page,[song]);
+  const badge=page.locator('#list .review-count');
+  await expect(badge).toHaveAccessibleName('Řádky ke kontrole: 3');
+  await page.locator('#score .check-mark').first().click();
+  await page.locator('#check-accept').click();
+  await expect(badge).toHaveText('2× ?');
+  await page.locator('#song-settings-button').click();
+  await page.locator('#up').click();
+  await page.locator('#score .reported .check-mark').click();
+  await expect(page.locator('#check-confirmed')).toBeVisible();
+  await page.locator('#report-cancel').click();
+  const lines=page.locator('#score .line');
+  for(const index of [1,1,3]){
+    await lines.nth(index).press('Enter');
+    if(index===3){
+      await expect(page.locator('#check-choice')).toBeHidden();
+      await expect(page.locator('#report-title')).toHaveText('Připomínka k řádku');
+    }
+    await page.locator('#report-form [type=submit]').click();
+    await expect(page.locator('#report-overlay')).toBeHidden();
+  }
+  await expect(badge).toHaveText('3× ?');
+  await page.locator('#show-checks').evaluate(e=>e.click());
+  await expect(badge).toHaveText('2× ?');
+  await page.locator('#show-checks').evaluate(e=>e.click());
+  await install(page,[{...song,revision:3,review:{1:['word']}}],10001);
+  await expect(badge).toHaveCount(0);
+  await expect(page.locator('#list .issue-icon')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test('song dice respect filters and reset the next score without leaving play mode', async ({page}) => {
@@ -1035,7 +1083,8 @@ test('search stays reachable with the keyboard and returns to the selected song'
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#score .line').nth(1)).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog')).toHaveAccessibleName('Připomínka k řádku');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Kontrola řádku');
+  await expect(page.locator('#report-check')).toContainText('poslední D');
   await expect(page.locator('#report-title')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.locator('#report-cancel')).toBeFocused();

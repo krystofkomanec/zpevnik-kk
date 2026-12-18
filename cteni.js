@@ -264,9 +264,34 @@ function noteIcon(label,issue){
  }
  return icon;
 }
+function refreshLibraryMarkers(){
+ updateResume();
+ buttonCache.forEach(function(button,row){showNoteIcon(button,row.song)});
+}
+function linesToCheck(song,state){
+ var count=state?state.issues.size:0,review=song.review;
+ if(!checksToggle.checked || !review || typeof review!=='object' || Array.isArray(review))return count;
+ Object.keys(review).forEach(function(key){
+  var line=Number(key),codes=review[key];
+  if(!Number.isSafeInteger(line) || line<1 || String(line)!==key)return;
+  if(state && (state.confirmed.has(line) || state.issues.has(line)))return;
+  if(Array.isArray(codes) && codes.slice(0,4).some(validReviewCode))count++;
+ });
+ return count;
+}
 function showNoteIcon(node,song){
- var icon=node.querySelector('.note-icon'),issue=notedSongs.has(reportKey(song));
+ var icon=node.querySelector('.note-icon'),badge=node.querySelector('.review-count');
+ var state=lineReports.get(reportKey(song)),issue=state && state.hasNotes;
  if(icon)icon.remove();
+ if(badge)badge.remove();
+ var count=linesToCheck(song,state);
+ if(count>1){
+  badge=make('span',count+'× ?','review-count');
+  badge.title=t('Řádky ke kontrole: ','Lines to check: ')+count;
+  badge.setAttribute('role','img');
+  badge.setAttribute('aria-label',badge.title);
+  node.insertBefore(badge,node.id==='resume-title'?null:node.firstChild);
+ }
  var text=noteText(song);
  if(!issue && (!text || noteDismissed(song,text)))return;
  var label=issue?t('Uložená připomínka','Saved feedback'):t('Poznámka ke skladbě','Song note');
@@ -1348,23 +1373,27 @@ checksToggle.checked=get('show-checks','1')==='1';
 checksToggle.onchange=function(){
  save('show-checks',this.checked?'1':'0');
  el('score').classList.toggle('checks-off',!this.checked);
+ refreshLibraryMarkers();
  schedulePages();
 };
 function reviewPrompt(code){
  switch(code){
   case 'ocr':return ['lyrics',t('Je text správně přepsaný z předlohy?', 'Was this line transcribed correctly?')];
   case 'variant':return ['wrong-chord',t('Je odlišný akord v tomto opakování záměrný?', 'Is the different chord in this repeat intentional?')];
-  case 'repeat':return ['missing-chord',t('Nechybí v opakování akordy?', 'Are any chord changes missing in this repeat?')];
+  case 'repeat':return ['missing-chord',t('Jsou v opakování všechny potřebné akordy?', 'Are all the chords present in this repeat?')];
   case 'missing':return ['missing-chord',t('Má tato část pokračovat bez akordů?', 'Should this passage continue without chord symbols?')];
-  case 'plain':return ['missing-chord',t('Mají se tyto akordy zobrazit nad textem?', 'Should these chords appear above the lyrics?')];
-  case 'section':return ['section-break',t('Je tento nadpis pokyn k opakování, nebo tu chybí část písně?', 'Is this a repeat cue or is a section missing?')];
+  case 'plain':return ['missing-chord',t('Mají tyto akordy zůstat přímo v textu?', 'Should these chords stay inline with the lyrics?')];
+  case 'section':return ['section-break',t('Stačí tu pokyn k opakování?', 'Is a repeat cue enough here?')];
   case 'word':return ['spacing',t('Jsou slova správně oddělená?', 'Are the words separated correctly?')];
   case 'gap':return ['spacing',t('Odpovídá mezera načasování akordů?', 'Does the spacing match the chord timing?')];
   case 'overlap':return ['spacing',t('Jsou sousední akordy dobře čitelné?', 'Can you read the adjacent chords clearly?')];
   case 'footer':return ['lyrics',t('Patří tento text do písně?', 'Does this text belong in the song?')];
-  case 'anchor':return ['move-chord',t('Je poslední D na správném slově? Nechybí další změna?', 'Is the last D on the right word? Is another change missing?')];
+  case 'anchor':return ['move-chord',t('Je poslední D na správném slově a platí až do konce řádku?', 'Is the last D on the right word and held to the end of the line?')];
   case 'notation':return ['wrong-chord',t('Jsou značky a závorky správně?', 'Are the symbols and brackets correct?')];
  }
+}
+function validReviewCode(value){
+ return typeof value==='string' && /^[a-z]+(?::[1-9]\d{0,4})?$/.test(value) && !!reviewPrompt(value.split(':')[0]);
 }
 function markChecks(score){
  score.classList.toggle('checks-off',!checksToggle.checked);
@@ -1374,10 +1403,7 @@ function markChecks(score){
  Array.prototype.forEach.call(score.querySelectorAll('[data-source-line]'),function(row){
   var line=Number(row.dataset.sourceLine)+1,codes=review[line];
   if(!Array.isArray(codes))return;
-  codes=codes.slice(0,4).filter(function(value){
-   if(typeof value!=='string' || !/^[a-z]+(?::[1-9]\d{0,4})?$/.test(value))return false;
-   return !!reviewPrompt(value.split(':')[0]);
-  });
+  codes=codes.slice(0,4).filter(validReviewCode);
   if(!codes.length)return;
   row.reviewCodes=codes;
   score.classList.add('has-checks');
@@ -1406,7 +1432,11 @@ function prepareCheck(row,lines){
  var check=el('report-check'),reference=el('report-reference'),select=el('report-kind');
  check.hidden=!codes.length;check.textContent=messages.join(' ');
  reference.hidden=!refs.length;reference.textContent=refs.join('\n');
- el('check-accept').hidden=!codes.length;
+ el('report-title').textContent=codes.length?t('Kontrola řádku','Check this line'):t('Připomínka k řádku','Report a line');
+ el('check-choice').hidden=!codes.length;
+ el('check-accept').hidden=!codes.length || !!row.confirmed;
+ el('check-confirmed').hidden=!row.confirmed;
+ el('check-hint').hidden=!!row.confirmed;
  select.value=row.lastReportType||kind;
  if(!select.value)select.value=kind;
  if(codes.length)selectedLine.checks=codes;
@@ -1464,10 +1494,8 @@ function saveReport(kind){
  try{localStorage.setItem(notePrefix+Date.now()+'.'+Math.random().toString(36).slice(2),JSON.stringify(record))}
  catch(error){el('report-error').textContent=t('Připomínku se nepodařilo uložit.','Could not save this report.');return}
  flagReported(triggerRow,record);closeReport();reportCount();
- if(reportLabel(record)){
-  refreshNoteIcons();
-  schedulePages();
- }
+ refreshNoteIcons();
+ if(reportLabel(record))schedulePages();
 };
 function reports(snapshot){
  var items=[];
@@ -1492,11 +1520,12 @@ function reportLabel(record){
  var detail=typeof record.detail==='string'?record.detail.trim():'';
  if(record.type==='as-written' && !detail)return '';
  var option=Array.prototype.find.call(el('report-kind').options,function(o){return o.value===record.type});
- var label=option?option.textContent:record.type==='as-written'?el('check-accept').textContent:'';
+ var label=option?option.textContent:record.type==='as-written'?t('✓ Řádek je v pořádku','✓ Line confirmed'):'';
  return [label,detail].filter(Boolean).join(' · ');
 }
 function flagReported(row,record){
  row.classList.add('reported');
+ if(record.type==='as-written')row.confirmed=true;
  var mark=row.lastElementChild,line=Number(row.dataset.sourceLine)+1;
  if(mark && !mark.classList.contains('check-mark'))mark=null;
  var label=reportLabel(record);
@@ -1512,7 +1541,7 @@ function flagReported(row,record){
   }
  }
  if(mark){
-  mark.title=(row.savedNotes?t('Připomínka na řádku ','Feedback on line '):t('Připomínka uložena, řádek ','Feedback saved, line '))+line;
+  mark.title=(row.savedNotes?t('Připomínka na řádku ','Feedback on line '):t('Řádek označený jako správný','Line marked as correct')+' · ')+line;
   if(row.lastReportType)mark.title+=' · '+reportLabel({type:row.lastReportType});
   mark.setAttribute('aria-label',mark.title);
  }
@@ -1526,17 +1555,25 @@ function markReports(score){
   });
  }catch(ignore){}
 }
-var notedSongs=new Set();
+// Keep saved issues visible even if a line was also confirmed or has an audit prompt.
+var lineReports=new Map();
 function reportKey(item){
  return JSON.stringify([item.id?'id:'+item.id:resolveSongKey(item.file),item.revision||1]);
 }
 function reportCount(){
  var button=el('export-notes');
- notedSongs.clear();
+ lineReports.clear();
  try{
   var items=reports();
   items.forEach(function(r){
-   if(reportLabel(r))notedSongs.add(reportKey(r));
+   var key=reportKey(r),state=lineReports.get(key);
+   if(!state){
+    state={issues:new Set(),confirmed:new Set(),hasNotes:false};
+    lineReports.set(key,state);
+   }
+   if(r.type==='as-written')state.confirmed.add(r.line);
+   else state.issues.add(r.line);
+   if(reportLabel(r))state.hasNotes=true;
   });
   button.disabled=el('clear-notes').disabled=!items.length;
   button.textContent=t('Export připomínek','Export reports')+' ('+items.length+')';
@@ -1583,8 +1620,7 @@ el('clear-accept').onclick=function(){
  }catch(error){failed=true}
  hideClearReports();
  reportCount();
- updateResume();
- buttonCache.forEach(function(button,row){showNoteIcon(button,row.song)});
+ refreshLibraryMarkers();
  if(current)render();
  reportMessage(failed?t('Některé záznamy se změnily nebo je nešlo smazat. Zkontroluj počet připomínek.','Some reports changed or could not be deleted. Check the report count.'):
   t('Místní připomínky byly smazány.','Local reports deleted.'));
@@ -1623,7 +1659,7 @@ el('export-settings').onclick=function(){
    entries[file][match[1]]=n;
   }
   downloadJson('songbook-settings.json',{format:'kk-songbook-settings',version:2,songs:entries});
-  settingsMessage(t('Exportováno skladeb: ','Songs exported: ')+Object.keys(entries).length);
+  settingsMessage(t('Záloha nastavení je připravená. Počet skladeb: ','Settings backup ready. Song count: ')+Object.keys(entries).length);
  }catch(error){settingsMessage(t('Nastavení se nepodařilo exportovat.','Could not export settings.'))}
 };
 function importSettings(data){
@@ -1668,7 +1704,7 @@ el('settings-file').onchange=function(){
  var reader=new FileReader();
  function failed(){settingsMessage(t('Import se nezdařil. Vyber soubor s exportovaným nastavením skladeb.','Import failed. Choose a song settings backup.'))}
  reader.onload=function(){
-  try{var count=importSettings(JSON.parse(reader.result));settingsMessage(t('Importováno skladeb: ','Songs imported: ')+count)}
+  try{var count=importSettings(JSON.parse(reader.result));settingsMessage(t('Nastavení obnoveno. Počet skladeb: ','Settings restored. Song count: ')+count)}
   catch(error){failed()}
  };
  reader.onerror=failed;reader.readAsText(file);

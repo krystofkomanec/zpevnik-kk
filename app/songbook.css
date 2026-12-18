@@ -474,6 +474,7 @@ summary {
 #clear-notes:disabled { display:none }
 #clear-notes { border:0; background:transparent; text-decoration:underline; text-underline-offset:3px }
 .backup-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 8px }
+.backup-row p { grid-column:1/-1; color:var(--muted) }
 .backup-row strong { grid-column:1/-1; font-weight:550; font-size:.95rem }
 #trash-list + .backup-row { border-top:1px solid var(--edge); padding-top:12px; margin-top:12px }
 .tool-group > a[href*="/upload/"] { background:transparent; border:0; text-decoration:underline; text-underline-offset:3px }
@@ -842,6 +843,12 @@ body.chart-open { overflow: hidden }
   flex: none;
   pointer-events: none;
 }
+.review-count {
+  display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:12px;
+  background:#ffe2a5; color:#693b00; font:600 .85rem/1.35 system-ui,sans-serif;
+  vertical-align:middle; white-space:nowrap; margin-left:6px;
+}
+.item > .review-count { float:right; margin-top:1px }
 .item > .note-icon { float: right; margin: 2px 0 0 6px }
 #resume-title .note-icon { margin-left: 7px; vertical-align: -2px }
 #song-note {
@@ -887,7 +894,12 @@ body.chart-open { overflow: hidden }
 .saved-note .note-icon { width:22px; height:22px }
 #saved-notes { white-space:pre-wrap; overflow-wrap:anywhere; padding:10px; background:var(--wash); border-radius:8px }
 #report-check { font-weight: 600 }
-#check-accept { color: var(--accent); background: var(--wash); font-weight: bold; width: 100%; min-height: 44px }
+#check-choice { padding-bottom:12px; border-bottom:1px solid var(--edge) }
+#check-accept { color:var(--accent); background:var(--wash); border:1px solid var(--accent); font-weight:600; width:100%; min-height:48px; white-space:normal; line-height:1.35 }
+#check-confirmed { color:var(--accent) }
+#check-hint { color:var(--muted); font-size:.9rem; line-height:1.4; margin:5px 0 0 }
+#report-form p:not(#check-hint) { margin:10px 0 }
+#report-error:empty { display:none }
 .check-mark { -webkit-tap-highlight-color: transparent }
 #report-reference { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted) }
 .reported {
