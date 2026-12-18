@@ -1,6 +1,7 @@
 """Regression checks for independent PDF columns and ChordPro notation."""
 import unittest
 
+import check_arrangements as ck
 from check_arrangements import issues
 from import_pdf import align, chord_row, reading_order
 
@@ -29,6 +30,72 @@ class ConversionTests(unittest.TestCase):
     def test_source_debris_is_reported_by_line(self):
         self.assertEqual([n for n,_ in issues("text https://example.org/song\nG D Am lyric")], [1, 2])
         self.assertFalse(issues("{start_of_tab}\ne|--0--2--3--|\n{end_of_tab}\n[G] [D] [Am]"))
+
+
+class ReviewTests(unittest.TestCase):
+    def test_bad_brackets_and_multiple_chords(self):
+        for line, message in [("[A][D", ck.BROKEN), ("[[G]]", ck.BROKEN),
+                              ("[ G D C ]", ck.PACKED), ("[C(add9]", ck.INVALID),
+                              ("[So] fill", ck.INVALID), ("[Fm#]", ck.INVALID),
+                              ("[*2×]lyrics", ck.COUNT_ERROR)]:
+            with self.subTest(line=line):
+                self.assertIn((1, message), issues(line))
+
+    def test_czech_chords_slash_bass_grids_and_repeats(self):
+        self.assertFalse(issues("[Hmi] [D/Fis] [Es] [B] [Asus4] [C(add9)]\n"
+                                "[C][*2×]Sing it [N.C.]softly\n[G]    |[C]    |[D]"))
+
+    def test_ocr_and_mixed_case_chords(self):
+        for row in ("f#mi let us begin", "C#mE [G]sing", "A d E", "Am, D7"):
+            self.assertIn((1, ck.RAW), issues(row))
+        self.assertFalse(issues("A long way [Am]away\nAm I there yet?"))
+
+    def test_watermarks_and_tab_fragments(self):
+        self.assertIn((1, ck.HEADER), issues("by Artist G GUITAR"))
+        self.assertIn((1, ck.HEADER), issues("lyrics on YouSongs.cz"))
+        self.assertTrue(issues("--|"))
+        self.assertFalse(issues("{sot}\n[ G D C ]\n--|\n{eot}"))
+        self.assertIn((1, ck.TAB_END), issues("{start_of_tab}\n[ G D C ]"))
+
+    def test_repeated_pair_and_partial_loss(self):
+        full = "[A]Here [C]we [D]go again\n"
+        pair = full + "[G]On the [Em]road again\nHere we go again\nOn the road again"
+        self.assertIn((3, ck.REPEAT + " (compare line 1)"), issues(pair))
+        self.assertIn((4, ck.REPEAT + " (compare line 2)"), issues(pair))
+        partial = full * 2 + "[A]Here we [D]go again"
+        self.assertIn((3, ck.PARTIAL + " (compare line 1)"), issues(partial))
+        self.assertFalse(issues(full * 2 + "[F]Here we [G]go again"))
+
+    def test_intentional_silence_and_short_repeats(self):
+        self.assertFalse(issues("[G]Hey [D]you\nHey you\n[G] [D]\nHere we go again"))
+        self.assertFalse(issues("[A]Here [C]we [D]go again\n" * 2 + "{comment: Spoken}\nHere we go again"))
+
+    def test_chordless_song_and_long_passage(self):
+        lines = "We sing along together\n" * 6
+        self.assertIn((1, ck.NO_CHORDS), issues(lines))
+        self.assertIn((2, ck.RUN + " (lines 2–7)"), issues("[A]Intro\n" + lines))
+        self.assertFalse(issues("[A]Intro\n{comment: Bez akordů}\n" + lines))
+
+    def test_alignment_and_padded_lyrics(self):
+        self.assertIn((1, ck.SPACING), issues("sing[C][D]ing"))
+        self.assertIn((1, ck.CLUSTER), issues("One more time[A][B][C][D][E][F]"))
+        self.assertIn((1, ck.PADDED), issues("[G]        Hello there"))
+        self.assertIn((1, ck.SPLIT), issues("Here we walk[D]\ndown"))
+        self.assertFalse(issues("[G] [A] [C] [D] [C] [D]\n[Am]sing[D]ing"))
+
+    def test_word_spacing_needs_two_matching_references(self):
+        base = "[G]Here we are again\n"
+        variant = "[G]Herewe are again"
+        self.assertFalse(issues(base + variant))
+        self.assertIn((3, ck.JOIN + " (compare line 1)"), issues(base * 2 + variant))
+
+    def test_section_headings_and_images(self):
+        self.assertIn((1, ck.EMPTY), issues("{comment: 1. sloka}\n\n{comment: Refrén}"))
+        self.assertFalse(issues('{comment: Intro}\n{image: src="tabs/x.png"}\n{comment: Verse}'))
+
+    def test_advisory_signals_leave_import_validation_unchanged(self):
+        self.assertIsNone(ck.notation_issue("a[G][D]gain"))
+        self.assertIn((1, ck.SPACING), issues("a[G][D]gain"))
 
 
 if __name__ == "__main__":
