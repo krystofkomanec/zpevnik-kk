@@ -88,7 +88,7 @@ var songScroll=0,returnItem=null;
 function showLibrary(open){
  document.body.classList.toggle('browse',open);
  el('toggle').setAttribute('aria-expanded',String(open));
- if(!open && current && el('score').highlightQuery!==searchQuery)highlightSong();
+ if(!open && current && headingQuery!==searchQuery)highlightHeading();
  if(open)el('list').scrollTop=libraryView.top||0;
  drawLibrary();
  window.scrollTo(0,open?libraryView.page||0:songScroll);
@@ -257,41 +257,11 @@ function paintExcerpt(node,text){
  paintText(node,text.slice(start,end),hits,start);
  if(end<text.length)node.appendChild(document.createTextNode('…'));
 }
-function highlightSong(){
- var score=el('score');
- score.highlightQuery=searchQuery;
+var headingQuery='';
+function highlightHeading(){
+ headingQuery=searchQuery;
  paintLabel(el('title'),current.title);
  paintLabel(el('artist'),current.cho?artistLabel(current):current.artist);
- Array.prototype.forEach.call(score.querySelectorAll('mark.search-hit'),function(mark){
-  var parent=mark.parentNode;
-  parent.replaceChild(document.createTextNode(mark.textContent),mark);
-  parent.normalize();
- });
- if(!searchPhrase || !current.cho || songLyrics(current).key.indexOf(searchPhrase)<0)return;
- // Assemble just the sung words. Split each match back into its original
- // text nodes so mid-word chords, page breaks and feedback anchors stay put.
- var text='',parts=[];
- Array.prototype.forEach.call(score.querySelectorAll('.line'),function(line){
-  var walker=document.createTreeWalker(line,NodeFilter.SHOW_TEXT),node;
-  if(text)text+=' ';
-  while((node=walker.nextNode())){
-   if(node.parentElement.closest('.chord-lane,button') || node.data==='\u200b')continue;
-   if(node.parentElement.classList.contains('progression-text'))text+=' ';
-   if(node.data.trim())parts.push({node:node,start:text.length});
-   text+=node.data;
-  }
- });
- var ranges=hitRanges(text,true),i=0;
- parts.forEach(function(part){
-  var node=part.node,end=part.start+node.length;
-  while(i<ranges.length && ranges[i][1]<=part.start)i++;
-  if(i===ranges.length || ranges[i][0]>=end)return;
-  var j=i+1;
-  while(j<ranges.length && ranges[j][0]<end)j++;
-  var fragment=document.createDocumentFragment();
-  paintText(fragment,node.data,ranges.slice(i,j),part.start);
-  node.parentNode.replaceChild(fragment,node);
- });
 }
 var libraryRows=[],matches=[],listBox=el('list'),listWindow=el('list-window');
 var listFrame=0,firstShown=-1,lastShown=-1,hasLyrics=false;
@@ -426,7 +396,7 @@ function filterLibrary(){
  if(!el('resume-song').hidden){
   ['resume-title','resume-artist'].forEach(function(id){paintLabel(el(id),el(id).textContent)});
  }
- if(current && el('score').highlightQuery!==query && !document.body.classList.contains('browse'))highlightSong();
+ if(current && headingQuery!==query && !document.body.classList.contains('browse'))highlightHeading();
  matches=titles.concat(lyrics);
  var count=matches.length;
  var noun=count===1?' skladba':(count>=2&&count<=4?' skladby':' skladeb');
@@ -801,7 +771,7 @@ function songLabel(value){
  return labels[value] || value.replace(/^(\d+)\. sloka$/i,'Verse $1');
 }
 function render(){updateDice();personal.songControls();var s=current,score=el('score'),ch=[];clear(score);el('status').textContent=songLabel(s.note)||'';el('chords').textContent='';el('cap').textContent='';el('tools').style.display=s.cho?'flex':'none';score.style.fontSize=size+'px';el('play').hidden=!s.cho;
- if(!s.cho){highlightSong();el('guitar').hidden=true;if(document.body.classList.contains('playing'))playMode(false)}
+ if(!s.cho){highlightHeading();el('guitar').hidden=true;if(document.body.classList.contains('playing'))playMode(false)}
  var harmonicas=['C','','D','','E','F','','G','','A','','H'];
  var tuning=meta(s.cho||'','tuning');
  var notes=tuning.split(' ').map(function(note){return note==='B'?'H':note==='Bb'?'B':note}).join(' ');
@@ -861,7 +831,7 @@ function render(){updateDice();personal.songControls();var s=current,score=el('s
  groupStanzas(score);
  var firstLine=score.querySelector('.line');
  if(firstLine){firstLine.tabIndex=0;firstLine.setAttribute('aria-describedby','score-keys')}
- highlightSong();markChecks(score);schedulePages();markReports(score);chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
+ highlightHeading();markChecks(score);schedulePages();markReports(score);chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
 }
 var settingKinds=['capo','pitch','zoom','tempo','speed'],songAliases=new Map();
 function songKey(song){return song.id?'id:'+song.id:song.file}

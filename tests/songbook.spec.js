@@ -655,7 +655,7 @@ test.describe('older 16:10 Android tablet', () => {
   });
 });
 
-test('search marks the original Czech text across chords without changing the score', async ({page})=>{
+test('search highlights Czech excerpts and headings but never marks open lyrics', async ({page})=>{
   const errors=await openOffline(page);
   const song={...czechSong, title:'Příliš žluťoučký kůň',cho:
     "{comment: Sloka}\n[H]Prv[G]ní, druhý\n[Am]třetí\n[G]Příliš [C]příliš\n[A]Don't...   [E]stop\n"};
@@ -672,19 +672,19 @@ test('search marks the original Czech text across chords without changing the sc
   expect(await hits('#list .lyric-match')).toEqual(['Příliš','příliš']);
   await page.locator('#list .item').first().click();
   expect(await hits('#title')).toEqual(['Příliš']);
-  expect(await hits('#score')).toEqual(['Příliš','příliš']);
+  expect(await hits('#score')).toEqual([]);
   await search.fill('ceska');
   expect(await hits('#list .song-artist')).toEqual(['Česká']);
   await search.fill('PRVNI druhy treti');
   expect(await hits('#list .lyric-match')).toEqual(['První, druhý třetí']);
-  expect(await hits('#score')).toEqual(['Prv','ní,','druhý','třetí']);
+  expect(await hits('#score')).toEqual([]);
   await expect(page.locator('#score .ch mark')).toHaveCount(0);
   expect(await geometry()).toEqual(before);
   await page.locator('#up').evaluate(button=>button.click());
-  expect(await hits('#score')).toEqual(['Prv','ní,','druhý','třetí']);
+  expect(await hits('#score')).toEqual([]);
   await search.fill('dont stop');
   expect(await hits('#list .lyric-match')).toEqual(["Don't... stop"]);
-  expect(await hits('#score')).toEqual(["Don't...",'stop']);
+  expect(await hits('#score')).toEqual([]);
   await search.clear();
   await expect(page.locator('mark.search-hit')).toHaveCount(0);
   expect(errors).toEqual([]);
