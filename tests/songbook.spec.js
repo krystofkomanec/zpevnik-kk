@@ -1012,6 +1012,40 @@ test('arrangement defaults distinguish versions and yield to local song settings
   await expect(page.locator('#beat-tempo')).toHaveValue('140');
 });
 
+test('cold start never paints the static preview while personal songs load',async({browser})=>{
+  const html=await fs.readFile(path.join(__dirname,'..','index.html'),'utf8');
+  for(const native of [true,false]){
+    const page=await browser.newPage({viewport:{width:383,height:854},isMobile:true,hasTouch:true});
+    try{
+      const url=native?'https://appassets.androidplatform.net/index.html':offlineFile;
+      await page.route(/^https?:/,route=>route.request().url()===url?
+        route.fulfill({contentType:'text/html; charset=utf-8',body:html}):route.abort());
+      await page.addInitScript(()=>{
+        localStorage.setItem('zpevnik.dark','1');
+        // Pause only the reader's database callback so the first frame is observable.
+        const open=IDBFactory.prototype.open;
+        IDBFactory.prototype.open=function(...args){
+          const request=open.apply(this,args);
+          if(args[0]==='kk-personal-library')request.addEventListener('success',event=>{
+            event.stopImmediatePropagation();
+            window.resumeLibrary=()=>request.onsuccess(event);
+          },{once:true});
+          return request;
+        };
+      });
+      await page.goto(url);
+      await page.waitForFunction(()=>!!window.resumeLibrary);
+      await expect(page.locator('#file-preview')).toHaveCount(0);
+      await expect(page.locator('body')).toHaveCSS('background-color',native?'rgb(25, 62, 50)':'rgb(23, 34, 29)');
+      await expect(page.locator('#library')).toBeHidden();
+      await page.evaluate(()=>window.resumeLibrary());
+      await expect(page.locator('#list .item').first()).toBeVisible();
+      await expect(page.locator('body')).toHaveCSS('background-color','rgb(23, 34, 29)');
+      await expect(page.locator('body')).not.toHaveClass(/android-start|preview-mode/);
+    }finally{await page.close()}
+  }
+});
+
 test.describe('offline file preview', () => {
   test.use({javaScriptEnabled:false, viewport:{width:390,height:844}, hasTouch:true});
   test('shows the bundled songs and opens lyrics without running the reader', async ({page}) => {

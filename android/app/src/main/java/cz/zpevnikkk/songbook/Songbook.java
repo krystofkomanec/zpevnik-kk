@@ -33,7 +33,7 @@ public final class Songbook extends Activity {
         super.onCreate(state);
         fullscreen();
         book = new WebView(this);
-        book.setBackgroundColor(0xfffaf8f2);
+        book.setBackgroundColor(0xff193e32);
         setContentView(book);
         // Android 7 can leave both bars over the play controls after closing the IME.
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(flags -> {

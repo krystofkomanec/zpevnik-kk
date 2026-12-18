@@ -18,6 +18,18 @@ test('offline page still provides the interfaces used by Android', () => {
   assert.ok(page.includes('songbook-settings.json'));
 });
 
+test('Android launch window, WebView and pending reader share one background', () => {
+  const values = read('app/src/main/res/values/styles.xml');
+  const [, color] = values.match(/<color name="launch_background">#([0-9a-f]{6})<\/color>/i);
+  assert.match(read('app/src/main/AndroidManifest.xml'), /android:theme="@style\/SongbookTheme"/);
+  for (const attr of ['windowBackground', 'windowSplashScreenBackground']) {
+    assert.ok(values.includes('name="android:' + attr + '">@color/launch_background'));
+  }
+  assert.ok(read('app/src/main/java/cz/zpevnikkk/songbook/Songbook.java')
+    .includes('book.setBackgroundColor(0xff' + color + ')'));
+  assert.ok(page.includes('body.preview-mode.android-start { background:#' + color));
+});
+
 test('screen stays awake only during play and JSON exports go to the picker', async () => {
   const messages = [];
   let playing = false, listener, observe, prevented = false;

@@ -1179,6 +1179,7 @@ body.browse #list { max-height: none; overflow: visible }
 }
 
 body.preview-mode > header, body.preview-mode > main { display: none }
+body.preview-mode.android-start { background:#193e32 }
 #file-preview { max-width: 46rem; margin: auto; padding: 1rem }
 #file-preview summary { padding: .65rem 0; cursor: pointer }
 #file-preview details { border-bottom: 1px solid var(--edge) }

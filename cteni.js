@@ -2199,8 +2199,7 @@ current=songs.find(function(song){return visible(song)&&songKey(song)===resolveS
 var startHome=current===noSong || (initialView!=='song' && initialView!=='play');
 loadSongSettings();
 list();render();
-document.body.classList.remove('preview-mode');
-el('file-preview').remove();
+document.body.classList.remove('preview-mode','android-start');
 showLibrary(startHome);
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 prepareHistory();
