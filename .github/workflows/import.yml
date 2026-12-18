@@ -45,7 +45,7 @@ jobs:
         run: |
           node --test android/contract.test.js
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
-      - name: Sign the APK with the same offline HTML
+      - name: Sign the APK with the offline reader
         shell: pwsh
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

@@ -211,12 +211,6 @@ button:disabled {
   article {
     padding: 20px;
   }
-  #toggle {
-    display: inline-block;
-  }
-  body.browse #toggle {
-    display: none;
-  }
   h1 {
     font-size: 2.1em;
   }
@@ -243,9 +237,7 @@ button:disabled {
 .chunk {
   position: static;
 }
-.lyrics-only {
-  padding-top: 1.27em;
-}
+#score .lyrics-only { padding-top:0 }
 .chord-lane {
   display: block;
   width: 0;
@@ -310,12 +302,7 @@ button:disabled {
   font-weight: bold;
 }
 @media (max-width: 600px) {
-  #score .line, #score .progression-text {
-    text-wrap: balance;
-  }
-  #score .lyrics-only {
-    padding-top: 0;
-  }
+  #score .progression-text { text-wrap:balance }
   #score .line {
     margin-bottom: .28em;
   }
@@ -384,41 +371,6 @@ header button,#theme {
   border-radius: 9px;
   background: rgba(255,255,255,.07);
   min-height: 36px;
-}
-#toggle {
-  padding: 5px 9px;
-  width: 40px;
-  display: none;
-}
-.bars,.bars:after,.bars:before {
-  display: block;
-  margin: auto;
-  width: 18px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 2px;
-}
-.bars {
-  position: relative;
-}
-.bars:before,.bars:after {
-  position: absolute;
-  content: '';
-  left: 0;
-  top: -6px;
-}
-.bars:after {
-  top: 6px;
-}
-.browse .bars {
-  background: transparent;
-}
-.browse .bars:before,.browse .bars:after {
-  top: 0;
-  transform: rotate(45deg);
-}
-.browse .bars:after {
-  transform: rotate(-45deg);
 }
 main {
   max-width: 1280px;
@@ -511,10 +463,37 @@ summary {
   border-radius:8px; padding:6px 9px; font-size:16px;
 }
 .checks-setting { cursor:pointer; flex-wrap:nowrap }
-.checks-setting input { width:22px; height:22px; flex:none; margin:0 3px; accent-color:var(--accent) }
+.check-label { display:flex; align-items:center; gap:9px; min-width:0 }
+.check-example { flex:none }
+.switch {
+  display:inline-flex; align-items:center; position:relative; flex:none;
+  width:48px; height:48px; vertical-align:middle;
+}
+.switch input[role=switch] {
+  position:absolute; top:0; left:0; width:100%; height:100%; margin:0; opacity:0;
+  cursor:pointer; z-index:1;
+}
+.switch-track {
+  width:48px; height:28px; border-radius:14px; padding:3px;
+  background:var(--wash); border:1px solid var(--outline); pointer-events:none;
+}
+.switch-track::before {
+  content:""; display:block; width:20px; height:20px; border-radius:50%;
+  background:var(--muted); transition:transform .14s ease;
+}
+.switch input:checked + .switch-track { background:var(--accent); border-color:var(--accent) }
+.switch input:checked + .switch-track::before { transform:translateX(20px); background:var(--paper) }
+.switch input:focus + .switch-track { outline:2px solid var(--focus); outline-offset:3px }
+.switch input:focus:not(:focus-visible) + .switch-track { outline:none }
+@media (prefers-reduced-motion:reduce) { .switch-track::before { transition:none } }
+@media (forced-colors:active) {
+  .switch input[role=switch] { opacity:1 }
+  .switch-track { display:none }
+}
 #clear-notes:disabled { display:none }
 #clear-notes { border:0; background:transparent; text-decoration:underline; text-underline-offset:3px }
 .backup-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 8px }
+.backup-row p { grid-column:1/-1; color:var(--muted) }
 .backup-row strong { grid-column:1/-1; font-weight:550; font-size:.95rem }
 #trash-list + .backup-row { border-top:1px solid var(--edge); padding-top:12px; margin-top:12px }
 .tool-group > a[href*="/upload/"] { background:transparent; border:0; text-decoration:underline; text-underline-offset:3px }
@@ -526,6 +505,24 @@ summary {
 }
 #share-songbook img { width:147px; max-width:100%; height:auto; border-radius:6px; image-rendering:pixelated }
 #share-songbook span { flex:1 1 8rem }
+#build-info { margin-top:12px; border-top:1px solid var(--edge); font-size:.94rem }
+#build-info summary {
+  display:flex; align-items:center; gap:8px; min-height:48px; padding:8px 0;
+  color:var(--ink); cursor:pointer; list-style:none; font-weight:500;
+}
+#build-info summary::-webkit-details-marker { display:none }
+#build-info summary strong { margin-left:auto; color:var(--accent) }
+#build-info summary::after {
+  content:""; width:7px; height:7px; flex:none; margin:0 4px 4px;
+  border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+#build-info[open] summary::after { transform:rotate(225deg); margin:4px 4px 0 }
+#build-info dl { margin:0; font-size:.9rem; line-height:1.45 }
+#build-info dl > div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:0 8px; padding:4px 0 }
+#build-info dt { color:var(--muted) }
+#build-info dd { margin:0; font-variant-numeric:tabular-nums; user-select:text }
+#build-id { font-family:monospace }
+#build-mismatch { font-weight:600; color:var(--ink) }
 #share-songbook strong { color:var(--accent); text-decoration:underline; text-underline-offset:3px }
 #share-songbook small { display:block; font-size:.92rem; color:var(--muted); line-height:1.45; margin-top:8px }
 #update-fallback { margin-top:12px; line-height:1.65 }
@@ -548,8 +545,8 @@ summary {
 }
 .item[aria-current=true] {
   background: var(--wash);
-  border: 0;
-  border-radius: 8px;
+  border-left:0;
+  border-radius:0;
   box-shadow: inset 3px 0 var(--rule);
 }
 button:focus-visible,summary:focus-visible,a:focus-visible {
@@ -559,8 +556,10 @@ button:focus-visible,summary:focus-visible,a:focus-visible {
 article {
   padding: 30px 4.5%;
 }
-.song-dice {
-  display: inline-flex;
+.song-heading { display:flex; align-items:flex-start }
+.song-identity { flex:1 1 auto; min-width:0 }
+#toggle { height:48px; margin-right:12px }
+#toggle,.song-dice {
   align-items: center;
   justify-content: center;
   width: 44px;
@@ -573,6 +572,7 @@ article {
   border-radius: 10px;
   touch-action: manipulation;
 }
+.song-dice { display:inline-flex }
 #song-random { float: right; margin: 0 0 6px 12px }
 #play-random { margin-right: 4px }
 @media (max-width: 380px) {
@@ -584,7 +584,7 @@ article {
   #page-nav #next-page { font-size: 0; width: 52px }
   #page-nav #next-page::after { content: "↓"; font-size: 18px }
 }
-@media print { .song-dice { display:none } }
+@media print { #toggle,.song-dice { display:none } }
 .song-head {
   padding: 0;
 }
@@ -773,9 +773,7 @@ body.chart-open { overflow: hidden }
   header {
     padding: 8px 14px;
   }
-  #toggle,body.browse #toggle {
-    display: inline-block;
-  }
+  #toggle { display:inline-flex }
   aside {
     width: auto;
     min-height: 0;
@@ -858,7 +856,7 @@ body.chart-open { overflow: hidden }
   background: transparent;
   touch-action: manipulation;
 }
-.check-mark::before {
+.check-mark::before,.check-example::before {
   content: "?";
   display: inline-block;
   background: #ffe2a5;
@@ -882,6 +880,12 @@ body.chart-open { overflow: hidden }
   flex: none;
   pointer-events: none;
 }
+.review-count {
+  display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:12px;
+  background:#ffe2a5; color:#693b00; font:600 .85rem/1.35 system-ui,sans-serif;
+  vertical-align:middle; white-space:nowrap; margin-left:6px;
+}
+.item > .review-count { float:right; margin-top:1px }
 .item > .note-icon { float: right; margin: 2px 0 0 6px }
 #resume-title .note-icon { margin-left: 7px; vertical-align: -2px }
 #song-note {
@@ -902,7 +906,16 @@ body.chart-open { overflow: hidden }
 #head-note { height:48px; float:right; margin:0 0 6px 8px }
 #song-note { border-left:3px solid var(--accent) }
 #song-note strong { display:block; font-size:.86rem; color:var(--accent); margin-bottom:2px }
-#song-note > div { min-width:0 }
+#song-note > div { min-width:0; flex:1 }
+#dismiss-note {
+  display:block; min-height:44px; margin:6px 0 0; max-width:100%;
+  border:1px solid var(--outline); border-radius:9px; background:var(--surface);
+  color:var(--accent); padding:7px 10px; font-size:.9rem; font-weight:600;
+  white-space:normal; overflow-wrap:anywhere; line-height:1.35;
+}
+#dismiss-note:hover { background:var(--paper) }
+#song-note [role=alert] { display:block; margin-top:5px }
+@media print { #dismiss-note { display:none } }
 #clear-notes,#clear-accept { color:#9b301d }
 .dark #clear-notes,.dark #clear-accept { color:#ffb69e }
 #clear-confirm { background:var(--wash); padding:12px; border-radius:10px; margin-top:6px }
@@ -918,7 +931,13 @@ body.chart-open { overflow: hidden }
 .saved-note .note-icon { width:22px; height:22px }
 #saved-notes { white-space:pre-wrap; overflow-wrap:anywhere; padding:10px; background:var(--wash); border-radius:8px }
 #report-check { font-weight: 600 }
-#check-accept { color: var(--accent); background: var(--wash); font-weight: bold; width: 100%; min-height: 44px }
+#check-group { font-size:.9rem; color:var(--accent); font-weight:600 }
+#check-choice { padding-bottom:12px; border-bottom:1px solid var(--edge) }
+#check-accept { color:var(--accent); background:var(--wash); border:1px solid var(--accent); font-weight:600; width:100%; min-height:48px; white-space:normal; line-height:1.35 }
+#check-confirmed { color:var(--accent) }
+#check-hint { color:var(--muted); font-size:.9rem; line-height:1.4; margin:5px 0 0 }
+#report-form p:not(#check-hint) { margin:10px 0 }
+#report-error:empty { display:none }
 .check-mark { -webkit-tap-highlight-color: transparent }
 #report-reference { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted) }
 .reported {
@@ -1164,17 +1183,12 @@ input:focus-visible,select:focus-visible {
 @keyframes beat-pulse { 0%,100% { transform: translateY(3px) } 18% { transform: translateY(-4px) } }
 @media(max-width:480px){ .playing #play-bar { padding: 4px 8px; gap: 6px } #play-bar button { padding: 5px 8px; font-size: .84rem } }
 
-body:not(.browse) #toggle .bars { height: 2px }
-body:not(.browse) #toggle .bars::before, body:not(.browse) #toggle .bars::after {
-  width: 9px; left: 0; top: 0; transform-origin: 1px center;
-}
-body:not(.browse) #toggle .bars::before { transform: rotate(45deg) }
-body:not(.browse) #toggle .bars::after { transform: rotate(-45deg) }
-
 #home-button { font: 600 1.4rem Georgia,serif; color: white; background: transparent; padding: 3px 0 }
-body.browse #toggle, body.browse article { display: none }
+body.browse article { display: none }
 body.browse main { display: block }
 body.browse aside { margin: auto; width: 100%; max-width: 62rem; border: 0 }
+/* List virtualization and the settings disclosure manage the scroll position. */
+body.browse #library { overflow-anchor:none }
 body.browse #list { max-height: none; overflow: visible }
 #resume-song { display: none }
 @media(min-width: 850px) {
@@ -1209,6 +1223,7 @@ body.browse #list { max-height: none; overflow: visible }
 }
 
 body.preview-mode > header, body.preview-mode > main { display: none }
+body.preview-mode.android-start { background:#193e32 }
 #file-preview { max-width: 46rem; margin: auto; padding: 1rem }
 #file-preview summary { padding: .65rem 0; cursor: pointer }
 #file-preview details { border-bottom: 1px solid var(--edge) }
@@ -1379,14 +1394,13 @@ body.editing > header,body.editing > main { display:none }
 #chord-tools button { min-width:42px }
 #editor-message { margin:5px 0 8px }
 #editor button:disabled { opacity:.45 }
-body:not(.browse) #add-song { padding-inline:6px }
 body:not(.browse) .library-commands button { min-width:40px }
 @media(max-width:600px){
   #random-song { min-width:44px }
 
   .editor-fields,.editor-columns { grid-template-columns:1fr; gap:10px }
   #editor h1 { font-size:1.15rem }
-  #editor button,#add-song { font-size:.84rem; padding:6px 8px }
+  #editor button { font-size:.84rem; padding:6px 8px }
   #editor textarea { height:25vh }
   .editor-label { min-height:32px }
   .editor-top { margin-bottom:12px }
@@ -1395,14 +1409,14 @@ body:not(.browse) .library-commands button { min-width:40px }
 }
 @media(max-width:360px) {
   #editor { padding:9px }
-  #editor button,#add-song { padding:5px 6px; font-size:.79rem }
+  #editor button { padding:5px 6px; font-size:.79rem }
   #editor h1 { font-size:1rem }
   .editor-label { font-size:.82rem }
   .library-commands { gap:4px }
 }
 
 #play-controls #delay-label { min-height:48px; width:fit-content; cursor:pointer }
-#play-controls #scroll-delay { flex:none; width:19px; height:19px; margin:4px 3px }
+#play-controls #scroll-delay { flex:none; width:100%; height:100%; margin:0 }
 #scroll-countdown { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:4; background:var(--accent); color:var(--paper); border-radius:50%; width:88px; height:88px; text-align:center; font:600 52px/88px Georgia,serif }
 #editor-message { overflow-wrap:anywhere; max-height:18vh; overflow:auto }
 #editor .save-strip { align-items:stretch }
@@ -1414,16 +1428,18 @@ body:not(.browse) .library-commands button { min-width:40px }
   #draft-preview { max-height:70vh }
 }
 
-/* Keep search reachable. Opening the native disclosure restores normal
-   document scrolling, including on short screens and older WebViews. */
+@media screen {
+  html { scroll-padding-top:var(--header-height,0px) }
+  body > header { position:sticky; top:0; z-index:5 }
+}
+/* Search and the dice stay together when the library scrolls. */
 .library-filters { position: relative; padding: 8px 0; margin-bottom: 8px; background: var(--surface) }
 @media (min-height: 370px) {
   body.browse .library-filters:not(.expanded) {
-    position: sticky; top: 0; z-index: 4;
-    padding-top: calc(8px + env(safe-area-inset-top,0px));
+    position:sticky; top:var(--header-height,0px); z-index:4;
     box-shadow: 0 6px 6px -6px var(--edge);
   }
-  .browse .item,.browse #resume-song { scroll-margin-top: calc(76px + env(safe-area-inset-top,0px)) }
+  .browse .item,.browse #resume-song { scroll-margin-top:76px }
 }
 .search-field { position: relative; min-width: 0; margin-right: 60px }
 .search-field > svg {
@@ -1442,17 +1458,13 @@ body:not(.browse) .library-commands button { min-width:40px }
   width:44px; height:44px; border:0; color:var(--accent); padding:0;
 }
 #library-tools { margin:0 }
-#library-tools > summary {
+#library-settings {
   display:flex; align-items:center; justify-content:center;
-  list-style:none; position:absolute; right:0; top:8px;
   width:48px; height:48px; padding:0; border-radius:12px;
   color:var(--accent); border:1px solid var(--outline); background:var(--surface);
 }
-@media(min-height:370px) {
-  body.browse .library-filters:not(.expanded) #library-tools > summary { top:calc(8px + env(safe-area-inset-top,0px)) }
-}
-#library-tools > summary::-webkit-details-marker { display:none }
-#library-tools[open] > summary { background:var(--accent); color:var(--paper); border-color:var(--accent) }
+#random-song { position:absolute; top:8px; right:0 }
+#library-settings[aria-expanded=true] { background:var(--accent); color:var(--paper); border-color:var(--accent) }
 #library-tools .actions { margin-top:14px; padding:0 0 8px; border:0 }
 /* Shared input and reading styles */
 body { --outline:#79867b; --focus:#04613e }
@@ -1469,7 +1481,7 @@ header :focus-visible, header #theme:focus-visible { outline-color:#ffdd93 }
 #list-window .item:focus-visible, #score .line:focus-visible, #score .check-mark:focus-visible { outline-offset:-3px }
 input::placeholder, textarea::placeholder { color:var(--muted); opacity:1 }
 #editor :is(select,input,textarea),#report-form select,#report-form textarea,#capo-fret,
-#song-settings-button,#edit-song,#random-song,.song-dice,#play-bar button,#page-nav #prev-page,
+#song-settings-button,#edit-song,#random-song,#toggle,.song-dice,#play-bar button,#page-nav #prev-page,
 #play-controls button, .tool-group > button, .tool-group > a { border-color:var(--outline) }
 header button, #theme, #toggle, .library-commands button, #editor button, #report-form button,
 .song-actions button, #guitar, .setting-row button, .setting-row select, #play-bar button, #page-nav button,
@@ -1493,12 +1505,12 @@ header > div:last-child { flex:none }
   header #home-button { font-size:1.05rem }
 }
 #library-heading { font:600 1.85rem/1.1 Georgia,serif; letter-spacing:-.025em; margin:0 }
-.library-title { margin-bottom:8px; flex-wrap:wrap; gap:10px }
+.library-title { margin-bottom:8px; flex-wrap:nowrap; gap:10px }
 .library-title #count { font:500 .875rem/1.4 system-ui,sans-serif; margin-top:3px }
 .library-commands { gap:10px; flex-wrap:wrap }
 #random-song, #add-song { border-radius:11px; font-size:.94rem; padding:8px; min-height:48px }
 #random-song { width:48px; height:48px; flex:none }
-#add-song { display:inline-flex; align-items:center; justify-content:center; gap:6px }
+#add-song { gap:6px; margin:0 0 12px; font-size:.95rem }
 #add-song svg { width:18px }
 #resume-song .resume-copy { min-width:0; flex:1 }
 #resume-song small, #resume-title, #resume-artist { display:block }
@@ -1515,7 +1527,6 @@ body.browse.searching #resume-song:not([hidden]) { display:none }
 #list-window .item { font-size:1.125rem; padding:6px 10px }
 #list-window .item small { font-size:.91rem; line-height:1.3 }
 #list-window .item .lyric-match { color:var(--accent); margin-top:4px }
-.item[aria-current=true] { border-radius:0 9px 9px 0 }
 @media(min-width:680px){
   body.browse aside { padding:26px 26px 48px }
   body.browse .library-title { margin-bottom:12px }
@@ -1527,7 +1538,7 @@ body.browse.searching #resume-song:not([hidden]) { display:none }
 @media(max-width:600px){
   #library-heading { font-size:1.56rem }
   #random-song { min-width:48px }
-  #random-song,#add-song { font-size:.875rem; padding:6px 9px }
+  #random-song { font-size:.875rem; padding:6px 9px }
   .library-commands { gap:8px }
   #random-song svg { width:21px; height:21px }
   #list-window .item { padding-inline:5px }
@@ -1535,17 +1546,12 @@ body.browse.searching #resume-song:not([hidden]) { display:none }
   body:not(.searching) #search { padding-right:9px }
   .search-field > svg { left:11px }
 }
-@media(max-width:375px){
-  #add-song span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
-  #add-song svg { width:23px; height:23px }
-}
 body:not(.browse) #library-heading { font-size:1.4rem }
 body:not(.browse) .library-commands { gap:6px }
 body:not(.browse) #random-song { padding-inline:7px }
 body:not(.browse) #library .library-title { align-items:center }
 @media(min-width:1101px) and (hover:hover) and (pointer:fine) {
   body:not(.browse) aside { width:335px }
-  body:not(.browse) #add-song span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
   body:not(.browse) #search { font-size:1rem }
 }
 
@@ -1560,8 +1566,8 @@ body:not(.browse) #library .library-title { align-items:center }
 #song-settings { max-width:32rem; padding:5px 14px; border:1px solid var(--edge) }
 #text-size { display:flex; align-items:center; justify-content:center; width:48px; font-variant-numeric:tabular-nums }
 #song-settings .setting-row .group { margin-left:auto; margin-right:0 }
-#show-harp { width:22px; height:22px; margin:0 12px 0 auto; accent-color:var(--accent); flex:none }
-#harp-setting { cursor:pointer; flex-wrap:nowrap }
+#song-settings .switch { margin-left:auto }
+#harp-setting,#note-setting { cursor:pointer; flex-wrap:nowrap }
 #song-settings #capo-fret { width:152px; margin-left:auto }
 #song-settings .group button { min-width:48px; background:var(--surface) }
 #song-settings .group button:hover { background:var(--paper) }
@@ -1570,9 +1576,17 @@ body:not(.browse) #library .library-title { align-items:center }
 .setting-row .group { display:flex; flex-wrap:wrap; gap:4px; max-width:100% }
 .setting-row button { padding:7px; border:1px solid var(--outline); border-radius:9px }
 #edit-song .ui-icon { width:19px }
+#score .word.continuation { margin-left:1ch; max-width:calc(100% - 1ch) }
+#score .wrapped-verse { margin-bottom:.55em }
+#score .section {
+  margin:1.15em 0 .45em;
+  font:italic 600 .92em/1.35 Georgia,serif;
+  color:var(--accent);
+}
+#score .stanza-block:first-child > .section:first-child { margin-top:.3em }
 #score.has-notes,#score.has-checks:not(.checks-off) { padding-left:44px }
 #score .check-mark { width:44px; left:-44px; min-height:24px; max-height:48px }
-.check-mark::before { width:24px; line-height:24px; font-size:16px }
+.check-mark::before,.check-example::before { width:24px; line-height:24px; font-size:16px }
 #play-bar button { display:flex; gap:8px; align-items:center; justify-content:center; min-width:48px; padding:6px 12px }
 #play-controls-toggle[aria-expanded=true] { color:var(--paper); background:var(--accent) }
 .playing #play-bar { height:auto; min-height:58px; padding:5px 12px }
@@ -1632,7 +1646,7 @@ body:not(.browse) #library .library-title { align-items:center }
   #play-controls>div label input { flex-basis:100%; order:1; max-width:none; height:36px }
   #play-controls>div label output { margin-left:auto; min-width:0 }
   #play-controls #delay-label { margin:0; min-height:48px; align-self:center; flex:0 0 auto; flex-wrap:nowrap }
-  #play-controls #delay-label span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
+  #play-controls #delay-label > span:last-child { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
   #play-controls #delay-label::after { content:"+3 s"; font-size:14px; white-space:nowrap }
   #play-controls>div label span,#play-controls>div label output { font-size:13px; max-width:100% }
   #play-controls>div label output { min-width:0 }
@@ -1649,7 +1663,7 @@ body:not(.browse) #library .library-title { align-items:center }
 #sky { flex:1 1 0; min-width:0; align-self:stretch; position:relative; pointer-events:none }
 .sky-on header {
   --sky-top:#20485a; --sky-edge:#6d9796;
-  position:relative; isolation:isolate;
+  isolation:isolate;
 }
 .sky-on header::before {
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;

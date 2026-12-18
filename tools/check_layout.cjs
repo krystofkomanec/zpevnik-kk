@@ -47,7 +47,13 @@ function measure(start) {
     const marks = [...area.querySelectorAll('.check-mark')];
     assertMarkers();
     function assertMarkers() {
-      if (marks.length !== Object.keys(song.review || {}).length) throw Error('Missing prompt in ' + song.file);
+      // Every reviewed source row is reachable, with one marker per equivalent set.
+      const reviewed = [...area.querySelectorAll('[data-source-line]')].filter(row => row.reviewCodes);
+      const groups = new Set(reviewed.map(row => row.checkPeers));
+      if (reviewed.length !== Object.keys(song.review || {}).length || marks.length !== groups.size ||
+          [...groups].some(group => !group[0].querySelector('.check-mark'))) {
+        throw Error('Missing review row or grouped prompt in ' + song.file);
+      }
       for (const mark of marks) {
         const r = mark.getBoundingClientRect();
         if (r.width < 18 || r.left < frame.left - 1 || r.right > mark.parentElement.getBoundingClientRect().left + 1) {
@@ -116,7 +122,7 @@ async function run() {
       await page.route('**/*', route => route.request().isNavigationRequest()
         ? route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }) : route.abort());
       await page.goto('https://appassets.androidplatform.net/index.html');
-      await page.waitForSelector('#add-song', { timeout: 5000 });
+      await page.waitForSelector('#list .item', { timeout: 5000 });
       const actual = await page.evaluate(() => window.audit.enter());
       const expected = new Map(library.songs.map(s => [s.id, s]));
       assert.equal(expected.size, library.songs.length, 'Duplicate arrangement IDs');

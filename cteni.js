@@ -97,8 +97,8 @@ function sortLibrary(){
 sortLibrary();
 order.onchange=function(){
  save('order',order.value);sortLibrary();
- el('library-tools').open=false;
- el('library-tools').querySelector('summary').focus();
+ showLibrarySettings(false);
+ settingsButton.focus();
  list();rememberLibrary();
 };
 var english = get('language','cs') === 'en';
@@ -142,7 +142,7 @@ window.addEventListener('pagehide',rememberLibrary);
 var songScroll=0,returnItem=null;
 function showLibrary(open){
  document.body.classList.toggle('browse',open);
- el('toggle').setAttribute('aria-expanded',String(open));
+ measureHeader();
  if(open)el('list').scrollTop=libraryView.top||0;
  drawLibrary();
  window.scrollTo(0,open?libraryView.page||0:songScroll);
@@ -188,14 +188,19 @@ window.addEventListener('popstate',function(event){
  rememberLibrary();
 });
 el('home-button').onclick=function(){
- if(document.body.classList.contains('browse')){window.scrollTo(0,0);return}
- backView();
-};
-el('toggle').onclick=function(){
- prepareHistory();
  if(!document.body.classList.contains('browse')){backView();return}
- rememberLibrary();pushView('song');showLibrary(false);rememberLibrary();
+ var search=el('search');
+ var mine=el('mine-filter').getAttribute('aria-pressed')==='true';
+ var atHome=settingsPanel.hidden && !search.value && !mine && !window.pageYOffset;
+ showLibrarySettings(false);
+ if(mine)el('mine-filter').click();
+ else if(search.value){search.value='';filterLibrary()}
+ window.scrollTo(0,0);
+ rememberLibrary();
+ if(atHome)search.focus({preventScroll:true});
+ else el('library-heading').focus({preventScroll:true});
 };
+el('toggle').onclick=backView;
 function formatLibraryDate(song){
  var stamp=songDate(song);
  var hasTime=stamp.indexOf('T')!==-1;
@@ -220,6 +225,33 @@ function artistLabel(song){
 function noteText(song){
  return typeof song.note==='string'?song.note.trim():'';
 }
+// Match the original note, independent of language and unrelated song revisions.
+function noteDismissed(song,text){
+ return !!text && get('dismissed-note.'+songKey(song),'')===text;
+}
+function refreshNoteIcons(){
+ updateResume();
+ buttonCache.forEach(function(button,row){
+  if(row.song===current)showNoteIcon(button,current);
+ });
+}
+function setNoteVisible(visible){
+ var key='zpevnik.dismissed-note.'+songKey(current);
+ try{
+  if(visible)localStorage.removeItem(key);
+  else localStorage.setItem(key,noteText(current));
+ }catch(error){
+  el('show-note').checked=!visible;
+  var warning=el('song-note').querySelector('[role=alert]') || el('status');
+  warning.textContent=t('Nastavení poznámky se nepodařilo uložit.','Could not save your note preference.');
+  return false;
+ }
+ renderSongNote(current);
+ refreshNoteIcons();
+ schedulePages();
+ return true;
+}
+el('show-note').onchange=function(){setNoteVisible(this.checked)};
 function noteIcon(label,issue){
  var source=issue?el('issue-symbol').content:el('play-note');
  var icon=source.querySelector('svg').cloneNode(true);
@@ -230,10 +262,56 @@ function noteIcon(label,issue){
  }
  return icon;
 }
+function refreshLibraryMarkers(){
+ updateResume();
+ buttonCache.forEach(function(button,row){showNoteIcon(button,row.song)});
+}
+// Match the exact ChordPro line, checks and comparison text within this arrangement.
+var reviewCache=new WeakMap();
+function reviewGroups(song){
+ var review=song.review;
+ if(!review || typeof review!=='object' || Array.isArray(review))return [];
+ if(reviewCache.has(song))return reviewCache.get(song);
+ var lines=song.cho.split(/\r?\n/),groups=new Map();
+ Object.keys(review).forEach(function(key){
+  var line=Number(key),codes=review[key];
+  if(!Number.isSafeInteger(line) || line<1 || line>lines.length || String(line)!==key || !Array.isArray(codes))return;
+  codes=codes.slice(0,4).filter(validReviewCode);
+  if(!codes.length)return;
+  var checks=codes.map(function(code){
+   var parts=code.split(':'),reference=lines[Number(parts[1])-1];
+   return JSON.stringify([parts[0],reference===undefined?parts[1]:[reference]]);
+  }).sort();
+  var signature=JSON.stringify([lines[line-1],checks]);
+  if(!groups.has(signature))groups.set(signature,[]);
+  groups.get(signature).push({line:line,codes:codes});
+ });
+ var result=Array.from(groups.values());
+ reviewCache.set(song,result);
+ return result;
+}
+function linesToCheck(song,state){
+ var count=state?state.issues.size:0;
+ if(checksToggle.checked)reviewGroups(song).forEach(function(group){
+  if(!state || !group.some(function(item){return state.confirmed.has(item.line) || state.issues.has(item.line)}))count++;
+ });
+ return count;
+}
 function showNoteIcon(node,song){
- var icon=node.querySelector('.note-icon'),issue=notedSongs.has(reportKey(song));
+ var icon=node.querySelector('.note-icon'),badge=node.querySelector('.review-count');
+ var state=lineReports.get(reportKey(song)),issue=state && state.hasNotes;
  if(icon)icon.remove();
- if(!issue && !noteText(song))return;
+ if(badge)badge.remove();
+ var count=linesToCheck(song,state);
+ if(count>1){
+  badge=make('span',count+'× ?','review-count');
+  badge.title=t('Řádky ke kontrole: ','Lines to check: ')+count;
+  badge.setAttribute('role','img');
+  badge.setAttribute('aria-label',badge.title);
+  node.insertBefore(badge,node.id==='resume-title'?null:node.firstChild);
+ }
+ var text=noteText(song);
+ if(!issue && (!text || noteDismissed(song,text)))return;
  var label=issue?t('Uložená připomínka','Saved feedback'):t('Poznámka ke skladbě','Song note');
  node.insertBefore(noteIcon(label,issue),node.id==='resume-title'?null:node.firstChild);
 }
@@ -251,14 +329,27 @@ el('head-note').onclick=el('play-note').onclick=function(){
 };
 function renderSongNote(song){
  var text=noteText(song),panel=el('song-note');
- panel.hidden=el('head-note').hidden=el('play-note').hidden=!text;
+ var dismissed=noteDismissed(song,text);
+ el('note-setting').hidden=!text;
+ el('show-note').checked=!dismissed;
+ panel.hidden=el('head-note').hidden=el('play-note').hidden=!text || dismissed;
  expandPlayNote(false);
  clear(panel);
- if(!text)return;
+ if(panel.hidden)return;
  panel.appendChild(noteIcon());
  var copy=make('div');
  copy.appendChild(make('strong',t('Poznámka ke skladbě','Song note')));
  copy.appendChild(make('span',songLabel(text)));
+ var dismiss=make('button',t('✓ V pořádku, už nezobrazovat','✓ Looks good, don’t show again'));
+ dismiss.type='button';dismiss.id='dismiss-note';
+ dismiss.onclick=function(){
+  if(!setNoteVisible(false))return;
+  el(document.body.classList.contains('playing')?'exit-play':'score').focus({preventScroll:true});
+ };
+ copy.appendChild(dismiss);
+ var warning=make('span');
+ warning.setAttribute('role','alert');
+ copy.appendChild(warning);
  panel.appendChild(copy);
 }
 function updateResume(){
@@ -358,7 +449,18 @@ function paintExcerpt(node,text){
 }
 var libraryRows=[],matches=[],listBox=el('list'),listWindow=el('list-window');
 var listFrame=0,firstShown=-1,lastShown=-1,hasLyrics=false;
+var headerBar=document.querySelector('body > header'),headerHeight=0;
+function measureHeader(){
+ // Includes the safe area, text scaling and any wrapped content.
+ var height=headerBar.offsetHeight;
+ if(height===headerHeight)return;
+ headerHeight=height;
+ document.documentElement.style.setProperty('--header-height',height+'px');
+}
+if(window.ResizeObserver)new ResizeObserver(measureHeader).observe(headerBar);
+window.addEventListener('resize',measureHeader);
 function list(){
+ showBuildInfo();
  personal.controls();reportCount();updateResume();
  libraryRows=songs.filter(visible).filter(personal.filter).map(function(song){
   var artist=artistLabel(song);
@@ -443,7 +545,7 @@ function focusMatch(index){
  if(index<firstShown || index>=lastShown){
   var y=Math.floor(index/columns)*parseFloat(listWindow.style.getPropertyValue('--row-height'));
   if(document.body.classList.contains('browse')){
-   window.scrollTo(0,window.pageYOffset+listBox.getBoundingClientRect().top+y-82);
+   window.scrollTo(0,window.pageYOffset+listBox.getBoundingClientRect().top+y-headerHeight-82);
   }else listBox.scrollTop=y;
   drawLibrary();
  }
@@ -466,16 +568,38 @@ listWindow.addEventListener('keydown',function(event){
   event.preventDefault();focusMatch(moves[event.key]);
  }
 });
-el('library-tools').addEventListener('toggle',function(){
- if(!this.open){hideClearReports();el('clear-result').hidden=true}
+var settingsButton=el('library-settings'),settingsPanel=el('library-tools');
+var packagedBuild=el('count').dataset.apk;
+var androidPage=location.hostname==='appassets.androidplatform.net';
+var launchInfo=androidPage?new URLSearchParams(location.search):null;
+var installedBuild=launchInfo && launchInfo.get('apk');
+function showBuildInfo(){
+ var version=launchInfo && launchInfo.get('version'),apk=installedBuild||packagedBuild;
+ el('build-label').textContent=apk?'APK '+apk:location.protocol==='file:'?'HTML':'Web';
+ el('build-version-row').hidden=!version;
+ el('build-version').textContent=version||'';
+ el('build-ui-row').hidden=!packagedBuild;
+ el('build-ui').textContent=packagedBuild?'APK '+packagedBuild:'';
+ el('build-id').textContent=appBuild;
+ el('build-library').textContent=libraryVersion;
+ el('build-mismatch').hidden=!(installedBuild && packagedBuild && installedBuild!==packagedBuild);
+}
+function showLibrarySettings(open){
+ if(open===!settingsPanel.hidden)return;
+ settingsPanel.hidden=!open;
+ document.querySelector('.library-filters').classList.toggle('expanded',open);
+ settingsButton.setAttribute('aria-expanded',String(open));
+ if(!open){hideClearReports();el('clear-result').hidden=true}
  placeUpdates();
- this.parentNode.classList.toggle('expanded',this.open);
- if(this.open && this.getBoundingClientRect().top<0)this.parentNode.scrollIntoView({block:'start'});
  scheduleLibrary();
-});
-el('library-tools').addEventListener('keydown',function(e){
+}
+settingsButton.onclick=function(event){
+ showLibrarySettings(settingsPanel.hidden);
+ if(event.detail===0 && !settingsPanel.hidden)el('share-songbook').focus();
+};
+settingsPanel.addEventListener('keydown',function(e){
  if(e.key==='Escape' && pendingReports){el('clear-cancel').click();return}
- if(e.key==='Escape' && this.open){this.open=false;this.querySelector('summary').focus()}
+ if(e.key==='Escape'){showLibrarySettings(false);settingsButton.focus()}
 });
 if(window.ResizeObserver)new ResizeObserver(scheduleLibrary).observe(el('library'));
 function filterLibrary(){
@@ -493,7 +617,8 @@ function filterLibrary(){
  matches=titles.concat(lyrics);
  var count=matches.length;
  var noun=count===1?' skladba':(count>=2&&count<=4?' skladby':' skladeb');
- el('count').textContent=count+t(noun,count===1?' song':' songs');
+ var counter=el('count'),apk=installedBuild||packagedBuild;
+ counter.textContent=count+t(noun,count===1?' song':' songs')+(apk?' · APK '+apk:'');
  el('random-song').disabled=!count;
  updateDice();
  el('empty-search').hidden=count!==0;
@@ -546,7 +671,7 @@ function openSong(s,button){
  if(button)button.setAttribute('aria-current','true');
  save('last-opened',songKey(s));updateResume();
  document.body.classList.remove('browse');
- el('toggle').setAttribute('aria-expanded','false');render();window.scrollTo(0,0);scheduleLibrary();rememberLibrary();
+ render();window.scrollTo(0,0);scheduleLibrary();rememberLibrary();
  if(!document.body.classList.contains('playing'))el('title').focus({preventScroll:true});
 }
 function note(n,lang){
@@ -598,7 +723,9 @@ function drawLine(line,lang,seen){
    chunk.appendChild(document.createTextNode(m[3]||'\u200b'));w.appendChild(chunk);
   }
   if(lastMark && offset-lastMark.offset<lastMark.width)w.style.paddingRight=(lastMark.width-offset+lastMark.offset)+'ch';
-  if(word.replace(/\[[^\]]+\]/g,'').length>20)w.className+=' long-word';
+  w.lyric=word.replace(/\[[^\]]+\]/g,'');
+  w.freePrefix=first<0?word.length:first;
+  if(w.lyric.length>20)w.className+=' long-word';
   row.appendChild(w);
  });
  return row;
@@ -1049,15 +1176,84 @@ function pageState(){
  if(prev.disabled!==first)prev.disabled=first;
  if(next.disabled!==last)next.disabled=last;
 }
+// Choose line ends from the lyrics. Chord widths constrain what fits, but don't
+// determine the phrase length. A complete verse line always wins if it fits.
+function phraseBreaks(words,width,unit,cs){
+ var best=[],next=[],n=words.length;
+ best[n]=0;
+ for(var i=n-1;i>=0;i--){
+  var used=i?unit:0,letters=0,score=Infinity;
+  for(var j=i;j<n;j++){
+   var word=words[j],text=word.lyric;
+   used+=word.width+(j>i?unit-words[j-1].reclaim:0);
+   if(used>width && j>i)break;
+   letters+=text.length+(text && j>i?1:0);
+   var cost=best[j+1]+100+36*Math.pow(1-Math.min(1,letters*unit/width),2);
+   if(!letters)cost+=100;
+   if(j<n-1){
+    if(/[.!?…,:;–—]$/.test(text))cost-=12;
+    if(cs && /^(?:a|i|k|o|s|u|v|z|ke|na|do|za|po|ve|ze|od|pro|bez|před|pod|nad)$/i.test(text))cost+=35;
+    if(!cs && /^(?:a|an|the|of|to|in|and|my|your|for|with)$/i.test(text))cost+=25;
+    if(cs && /^(?:se|je|jsou|bych|bys|jsme|dvě|dva)$/i.test(text))cost+=7;
+    if(cs && /^(?:a|ale|když|že|po|na|do|pro|od|za|bez|před|pod|nad)$/i.test(words[j+1].lyric))cost-=5;
+    if(!cs && /^(?:but|and|when|if|that|with|for|from)$/i.test(words[j+1].lyric))cost-=4;
+    if(!words[j+1].lyric)cost+=32;
+    if(cs && /^(?:se|si|mě|mi|tě|ti|ho|jsem|jsi)$/i.test(words[j+1].lyric))cost+=9;
+   }
+   if(cost<score){score=cost;next[i]=j+1}
+  }
+  best[i]=score;
+ }
+ var breaks=[];
+ for(var k=next[0];k<n;k=next[k])breaks.push(k);
+ return breaks;
+}
+function wrapVerses(area){
+ var first=area.querySelector('.line');
+ if(!first || !first.clientWidth)return;
+ var width=first.getBoundingClientRect().width;
+ if(first.wrapWidth===width && first.wrapSize===size)return;
+ first.wrapWidth=width;first.wrapSize=size;
+ var unit=parseFloat(getComputedStyle(first).fontSize)*.605,plans=[];
+ // Read all geometry before writing breaks so the tablet lays out the song once.
+ Array.prototype.forEach.call(area.querySelectorAll('.line:not(.progression)'),function(row){
+  var words=Array.from(row.querySelectorAll('.word'));
+  if(words.length<2 || !words.some(function(word){return word.lyric}))return;
+  var metrics=words.map(function(word,i){
+   // Use free space above the following syllables, stopping before their first chord.
+   var following=words[i+1],tail=parseFloat(word.style.paddingRight)||0;
+   var reclaim=tail && following?Math.min(tail,following.freePrefix)*unit*.98:0;
+   return {lyric:word.lyric,width:word.getBoundingClientRect().width,reclaim:reclaim};
+  });
+  var breaks=phraseBreaks(metrics,width,unit,area.lang==='cs');
+  plans.push({row:row,words:words,metrics:metrics,breaks:breaks});
+ });
+ plans.forEach(function(plan){
+  var row=plan.row;
+  Array.prototype.forEach.call(row.querySelectorAll('.verse-break'),function(br){br.remove()});
+  Array.prototype.forEach.call(row.querySelectorAll('.continuation'),function(word){word.classList.remove('continuation')});
+  row.classList.toggle('wrapped-verse',plan.breaks.length>0);
+  plan.metrics.forEach(function(word,i){
+   if(word.reclaim)plan.words[i].style.marginRight=plan.breaks.indexOf(i+1)<0?-word.reclaim+'px':'';
+  });
+  plan.breaks.forEach(function(index){
+   var word=plan.words[index];
+   row.insertBefore(make('br',undefined,'verse-break'),word);
+   if(plan.metrics[index].width<width-unit)word.classList.add('continuation');
+  });
+ });
+}
 function scoreBreaks(area,positions){
  var origin=area.getBoundingClientRect().top-area.scrollTop;
  var breaks=[0],keepHeading=false;
  Array.prototype.forEach.call(area.querySelectorAll('.stanza-block > *'),function(row,index){
-  var top=row.getBoundingClientRect().top-origin;
-  positions.push({row:row,top:top});
+  var rect=row.getBoundingClientRect(),top=rect.top-origin;
+  positions.push({row:row,top:top,bottom:rect.bottom-origin});
   if(index && !keepHeading)breaks.push(top);
   keepHeading=row.classList.contains('section');
   if(!row.classList.contains('line'))return;
+  // Keep a wrapped line on one page, including its heading if there is one.
+  if(rect.bottom-origin-Math.floor(breaks[breaks.length-1])<=area.clientHeight)return;
   // Inline-block words keep a chord with its lyric. Words in the same visual
   // row can have different heights, so combine their overlapping rectangles.
   var bands=[];
@@ -1083,6 +1279,7 @@ function scoreBreaks(area,positions){
 }
 function measurePages(){
  layoutFrame=0;
+ wrapVerses(el('score'));
  if(!document.body.classList.contains('playing'))return;
  var area=el('score'),position=area.scrollTop,height=area.clientHeight;
  if(!height)return;
@@ -1093,13 +1290,25 @@ function measurePages(){
  if(pageTail)pageTail.remove();
  var positions=[],breaks=scoreBreaks(area,positions),end=area.scrollHeight,index=0,start=0;
  pages=[];
- // Fit as many visual rows as possible. An oversized item such as a tab image
+ // If most of a page is filled, start a short stanza intact on the next page.
+ var stanzas=[];
+ positions.forEach(function(pos){
+  var block=pos.row.parentNode,last=stanzas[stanzas.length-1];
+  if(!last || last.block!==block)stanzas.push({block:block,top:pos.top,bottom:pos.bottom});
+  else last.bottom=pos.bottom;
+ });
+ var stanzaIndex=0;
+ // An oversized item such as a tab image
  // gets consecutive viewports with overlap so its entire content is reachable.
  while(Math.floor(start)+height<end){
   var limit=Math.floor(start)+height;
   while(index+1<breaks.length && breaks[index+1]<=limit)index++;
   var fits=Math.floor(breaks[index])>Math.floor(start);
   var boundary=fits?breaks[index]:limit;
+  while(stanzaIndex+1<stanzas.length && stanzas[stanzaIndex+1].top<=boundary)stanzaIndex++;
+  var stanza=stanzas[stanzaIndex];
+  if(fits && stanza && stanza.top-start>=height*.55 && stanza.bottom>limit &&
+     stanza.bottom-Math.floor(stanza.top)<=height && breaks.indexOf(stanza.top)!==-1)boundary=stanza.top;
   pages.push({start:start,end:boundary});
   var overlap=Math.min(24,Math.floor(height/4));
   start=fits?boundary:boundary-overlap;
@@ -1128,7 +1337,7 @@ function measurePages(){
  pageState();
 }
 function schedulePages(){
- if(document.body.classList.contains('playing') && !layoutFrame)layoutFrame=requestAnimationFrame(measurePages);
+ if(!layoutFrame)layoutFrame=requestAnimationFrame(measurePages);
 }
 var scrollFrame=0, previousTick=0, scrollRemainder=0, touchingScore=false, resumeAfter=0;
 var scrollArea=el('score');
@@ -1237,7 +1446,8 @@ function playMode(on){
  el('play').textContent=on?t('Zavřít hraní','Exit play mode'):t('Hrát','Play');
  el('score').scrollTop=0;
  pages=[];
- if(on){schedulePages();el('exit-play').focus()}
+ schedulePages();
+ if(on)el('exit-play').focus()
  else if(pageTail){pageTail.remove();pageTail=null}
  el('playing-title').textContent=current.title;
  window.scrollTo(0,on?0:songScroll);
@@ -1257,7 +1467,11 @@ el('score').addEventListener('scroll',pageState);
 el('score').addEventListener('toggle',schedulePages,true);
 el('score').addEventListener('load',schedulePages,true);
 window.addEventListener('resize',schedulePages);
-if(window.ResizeObserver)new ResizeObserver(schedulePages).observe(el('score-frame'));
+if(window.ResizeObserver){
+ var scoreObserver=new ResizeObserver(schedulePages);
+ scoreObserver.observe(el('score-frame'));
+ scoreObserver.observe(el('score'));
+}
 el('prev-page').onclick=function(){turnPage(-1)};
 el('next-page').onclick=function(){turnPage(1)};
 function groupStanzas(score){
@@ -1268,6 +1482,22 @@ function groupStanzas(score){
   }
   group.appendChild(row);
  });
+ // Number unlabelled verses only where the song has a repeated stanza structure.
+ // Preserve explicit verse numbers, instrumental passages and section names.
+ if(nodes.some(function(node){return node.classList.contains('section') && /sloka|verse|^\d+[.)]/i.test(node.textContent)}))return;
+ var verses=Array.from(score.children).filter(function(block){
+  if(block.children.length<3 || block.querySelector('.section,details,.progression'))return false;
+  return Array.from(block.children).filter(function(line){
+   return Array.from(line.children).some(function(w){return /[A-Za-zÀ-ž]{2}/.test(w.lyric||'')});
+  }).length>=3;
+ });
+ if(verses.length<2)return;
+ verses.forEach(function(block,i){
+  var title=t((i+1)+'. sloka','Verse '+(i+1));
+  block.firstElementChild.style.marginTop='';
+  block.insertBefore(make('div',title,'section auto-verse'),block.firstChild);
+  Array.prototype.forEach.call(block.children,function(line){line.dataset.section=title});
+ });
 }
 var notePrefix='zpevnik.line-note.',selectedLine=null,triggerRow=null;
 // Advisory markers belong to one revision and never change ChordPro text.
@@ -1276,40 +1506,50 @@ checksToggle.checked=get('show-checks','1')==='1';
 checksToggle.onchange=function(){
  save('show-checks',this.checked?'1':'0');
  el('score').classList.toggle('checks-off',!this.checked);
+ refreshLibraryMarkers();
  schedulePages();
 };
 function reviewPrompt(code){
  switch(code){
   case 'ocr':return ['lyrics',t('Je text správně přepsaný z předlohy?', 'Was this line transcribed correctly?')];
   case 'variant':return ['wrong-chord',t('Je odlišný akord v tomto opakování záměrný?', 'Is the different chord in this repeat intentional?')];
-  case 'repeat':return ['missing-chord',t('Nechybí v opakování akordy?', 'Are any chord changes missing in this repeat?')];
+  case 'repeat':return ['missing-chord',t('Jsou v opakování všechny potřebné akordy?', 'Are all the chords present in this repeat?')];
   case 'missing':return ['missing-chord',t('Má tato část pokračovat bez akordů?', 'Should this passage continue without chord symbols?')];
-  case 'plain':return ['missing-chord',t('Mají se tyto akordy zobrazit nad textem?', 'Should these chords appear above the lyrics?')];
-  case 'section':return ['section-break',t('Je tento nadpis pokyn k opakování, nebo tu chybí část písně?', 'Is this a repeat cue or is a section missing?')];
+  case 'plain':return ['missing-chord',t('Mají tyto akordy zůstat přímo v textu?', 'Should these chords stay inline with the lyrics?')];
+  case 'section':return ['section-break',t('Stačí tu pokyn k opakování?', 'Is a repeat cue enough here?')];
   case 'word':return ['spacing',t('Jsou slova správně oddělená?', 'Are the words separated correctly?')];
   case 'gap':return ['spacing',t('Odpovídá mezera načasování akordů?', 'Does the spacing match the chord timing?')];
   case 'overlap':return ['spacing',t('Jsou sousední akordy dobře čitelné?', 'Can you read the adjacent chords clearly?')];
   case 'footer':return ['lyrics',t('Patří tento text do písně?', 'Does this text belong in the song?')];
-  case 'anchor':return ['move-chord',t('Je poslední D na správném slově? Nechybí další změna?', 'Is the last D on the right word? Is another change missing?')];
+  case 'anchor':return ['move-chord',t('Je poslední D na správném slově a platí až do konce řádku?', 'Is the last D on the right word and held to the end of the line?')];
   case 'notation':return ['wrong-chord',t('Jsou značky a závorky správně?', 'Are the symbols and brackets correct?')];
  }
+}
+function validReviewCode(value){
+ return typeof value==='string' && /^[a-z]+(?::[1-9]\d{0,4})?$/.test(value) && !!reviewPrompt(value.split(':')[0]);
 }
 function markChecks(score){
  score.classList.toggle('checks-off',!checksToggle.checked);
  score.classList.remove('has-checks','has-notes');
- var review=current.review;
- if(!review || typeof review!=='object' || Array.isArray(review))return;
+ var groups=reviewGroups(current);
+ if(!groups.length)return;
+ var rows=new Map();
  Array.prototype.forEach.call(score.querySelectorAll('[data-source-line]'),function(row){
-  var line=Number(row.dataset.sourceLine)+1,codes=review[line];
-  if(!Array.isArray(codes))return;
-  codes=codes.slice(0,4).filter(function(value){
-   if(typeof value!=='string' || !/^[a-z]+(?::[1-9]\d{0,4})?$/.test(value))return false;
-   return !!reviewPrompt(value.split(':')[0]);
+  rows.set(Number(row.dataset.sourceLine)+1,row);
+ });
+ groups.forEach(function(group){
+  var peers=[];
+  group.forEach(function(item){
+   var row=rows.get(item.line);
+   if(!row)return;
+   row.classList.add('check-line');
+   row.reviewCodes=item.codes;
+   row.checkPeers=peers;
+   peers.push(row);
   });
-  if(!codes.length)return;
-  row.reviewCodes=codes;
+  if(!peers.length)return;
   score.classList.add('has-checks');
-  addLineButton(row,line);
+  addLineButton(peers[0],Number(peers[0].dataset.sourceLine)+1);
  });
 }
 function addLineButton(row,line){
@@ -1334,7 +1574,17 @@ function prepareCheck(row,lines){
  var check=el('report-check'),reference=el('report-reference'),select=el('report-kind');
  check.hidden=!codes.length;check.textContent=messages.join(' ');
  reference.hidden=!refs.length;reference.textContent=refs.join('\n');
- el('check-accept').hidden=!codes.length;
+ el('report-title').textContent=codes.length?t('Kontrola řádku','Check this line'):t('Připomínka k řádku','Report a line');
+ var peers=row.checkPeers||[],multiple=peers.length>1;
+ el('check-group').hidden=!multiple;
+ el('check-group').textContent=multiple?t('Shodné řádky: ','Matching lines: ')+peers.map(function(peer){return Number(peer.dataset.sourceLine)+1}).join(', '):'';
+ el('check-accept').textContent=multiple?t('✓ Potvrdit všechny výskyty','✓ Confirm all occurrences')+' ('+peers.length+')':t('✓ Označit řádek jako správný','✓ Mark this line as correct');
+ el('check-confirmed').textContent=multiple?t('✓ Všechny shodné řádky jsou potvrzené','✓ All matching lines confirmed'):t('✓ Řádek už je označený jako správný','✓ Already marked as correct');
+ el('report-kind-label').textContent=multiple?t('Typ chyby · jen řádek ','Issue type · only line ')+selectedLine.line:t('Typ chyby','Issue type');
+ el('check-choice').hidden=!codes.length;
+ el('check-accept').hidden=!codes.length || !!row.confirmed;
+ el('check-confirmed').hidden=!row.confirmed;
+ el('check-hint').hidden=!!row.confirmed;
  select.value=row.lastReportType||kind;
  if(!select.value)select.value=kind;
  if(codes.length)selectedLine.checks=codes;
@@ -1392,13 +1642,8 @@ function saveReport(kind){
  try{localStorage.setItem(notePrefix+Date.now()+'.'+Math.random().toString(36).slice(2),JSON.stringify(record))}
  catch(error){el('report-error').textContent=t('Připomínku se nepodařilo uložit.','Could not save this report.');return}
  flagReported(triggerRow,record);closeReport();reportCount();
- if(reportLabel(record)){
-  updateResume();
-  buttonCache.forEach(function(button,row){
-   if(row.song===current)showNoteIcon(button,current);
-  });
-  schedulePages();
- }
+ refreshNoteIcons();
+ if(reportLabel(record))schedulePages();
 };
 function reports(snapshot){
  var items=[];
@@ -1423,11 +1668,26 @@ function reportLabel(record){
  var detail=typeof record.detail==='string'?record.detail.trim():'';
  if(record.type==='as-written' && !detail)return '';
  var option=Array.prototype.find.call(el('report-kind').options,function(o){return o.value===record.type});
- var label=option?option.textContent:record.type==='as-written'?el('check-accept').textContent:'';
+ var label=option?option.textContent:record.type==='as-written'?t('✓ Řádek je v pořádku','✓ Line confirmed'):'';
  return [label,detail].filter(Boolean).join(' · ');
 }
 function flagReported(row,record){
+ // One confirmation covers the group. Personal feedback stays on its original line.
+ if(record.type==='as-written' && row.checkPeers){
+  row.checkPeers.forEach(function(peer){
+   markReportedLine(peer,peer===row?record:{type:'as-written'});
+  });
+ }else{
+  markReportedLine(row,record);
+  if(row.checkPeers && row.checkPeers[0]!==row){
+   var first=row.checkPeers[0];
+   if(!first.savedNotes && !first.confirmed)first.querySelector('.check-mark').hidden=true;
+  }
+ }
+}
+function markReportedLine(row,record){
  row.classList.add('reported');
+ if(record.type==='as-written')row.confirmed=true;
  var mark=row.lastElementChild,line=Number(row.dataset.sourceLine)+1;
  if(mark && !mark.classList.contains('check-mark'))mark=null;
  var label=reportLabel(record);
@@ -1443,7 +1703,8 @@ function flagReported(row,record){
   }
  }
  if(mark){
-  mark.title=(row.savedNotes?t('Připomínka na řádku ','Feedback on line '):t('Připomínka uložena, řádek ','Feedback saved, line '))+line;
+  mark.hidden=false;
+  mark.title=(row.savedNotes?t('Připomínka na řádku ','Feedback on line '):t('Řádek označený jako správný','Line marked as correct')+' · ')+line;
   if(row.lastReportType)mark.title+=' · '+reportLabel({type:row.lastReportType});
   mark.setAttribute('aria-label',mark.title);
  }
@@ -1457,17 +1718,25 @@ function markReports(score){
   });
  }catch(ignore){}
 }
-var notedSongs=new Set();
+// Keep saved issues visible even if a line was also confirmed or has an audit prompt.
+var lineReports=new Map();
 function reportKey(item){
  return JSON.stringify([item.id?'id:'+item.id:resolveSongKey(item.file),item.revision||1]);
 }
 function reportCount(){
  var button=el('export-notes');
- notedSongs.clear();
+ lineReports.clear();
  try{
   var items=reports();
   items.forEach(function(r){
-   if(reportLabel(r))notedSongs.add(reportKey(r));
+   var key=reportKey(r),state=lineReports.get(key);
+   if(!state){
+    state={issues:new Set(),confirmed:new Set(),hasNotes:false};
+    lineReports.set(key,state);
+   }
+   if(r.type==='as-written')state.confirmed.add(r.line);
+   else state.issues.add(r.line);
+   if(reportLabel(r))state.hasNotes=true;
   });
   button.disabled=el('clear-notes').disabled=!items.length;
   button.textContent=t('Export připomínek','Export reports')+' ('+items.length+')';
@@ -1514,8 +1783,7 @@ el('clear-accept').onclick=function(){
  }catch(error){failed=true}
  hideClearReports();
  reportCount();
- updateResume();
- buttonCache.forEach(function(button,row){showNoteIcon(button,row.song)});
+ refreshLibraryMarkers();
  if(current)render();
  reportMessage(failed?t('Některé záznamy se změnily nebo je nešlo smazat. Zkontroluj počet připomínek.','Some reports changed or could not be deleted. Check the report count.'):
   t('Místní připomínky byly smazány.','Local reports deleted.'));
@@ -1554,7 +1822,7 @@ el('export-settings').onclick=function(){
    entries[file][match[1]]=n;
   }
   downloadJson('songbook-settings.json',{format:'kk-songbook-settings',version:2,songs:entries});
-  settingsMessage(t('Exportováno skladeb: ','Songs exported: ')+Object.keys(entries).length);
+  settingsMessage(t('Záloha nastavení je připravená. Počet skladeb: ','Settings backup ready. Song count: ')+Object.keys(entries).length);
  }catch(error){settingsMessage(t('Nastavení se nepodařilo exportovat.','Could not export settings.'))}
 };
 function importSettings(data){
@@ -1599,7 +1867,7 @@ el('settings-file').onchange=function(){
  var reader=new FileReader();
  function failed(){settingsMessage(t('Import se nezdařil. Vyber soubor s exportovaným nastavením skladeb.','Import failed. Choose a song settings backup.'))}
  reader.onload=function(){
-  try{var count=importSettings(JSON.parse(reader.result));settingsMessage(t('Importováno skladeb: ','Songs imported: ')+count)}
+  try{var count=importSettings(JSON.parse(reader.result));settingsMessage(t('Nastavení obnoveno. Počet skladeb: ','Settings restored. Song count: ')+count)}
   catch(error){failed()}
  };
  reader.onerror=failed;reader.readAsText(file);
@@ -1689,9 +1957,9 @@ document.addEventListener('keydown',function(e){
 
 el('search').oninput=function(){
  var filters=this.parentNode.parentNode;
- if(el('library-tools').open)el('library-tools').open=false;
+ showLibrarySettings(false);
  if(document.body.classList.contains('browse') && window.pageYOffset>0){
-  var start=window.pageYOffset+filters.parentNode.querySelector('.library-top').getBoundingClientRect().bottom;
+  var start=window.pageYOffset+filters.parentNode.querySelector('.library-top').getBoundingClientRect().bottom-headerHeight;
   if(window.pageYOffset>start)window.scrollTo(0,Math.max(0,start));
  }
  filterLibrary();
@@ -1764,7 +2032,7 @@ try{
 function placeUpdates(){
  var updates=el('updates');
  var available=!el('update-notice').hidden;
- var slot=el(!el('library-tools').open && available?'library-update':'update-slot');
+ var slot=el(settingsPanel.hidden && available?'library-update':'update-slot');
  if(updates.parentNode!==slot)slot.appendChild(updates);
 }
 function updateMessage(cs,en){
@@ -1859,7 +2127,7 @@ function requestLibrary(check,automatic){
    return;
   }
   busy(false);el('update-fallback').hidden=false;
-  if(!check)el('library-tools').open=true;
+  if(!check)showLibrarySettings(true);
   updateMessage('Aktuálnost nelze ověřit. Místní verze: '+libraryVersion+'. Zkontroluj připojení nebo otevři možnosti níže.',
    'Could not verify the latest version. Local version: '+libraryVersion+'. Check your connection or use the options below.');
  }
@@ -1938,8 +2206,7 @@ current=songs.find(function(song){return visible(song)&&songKey(song)===resolveS
 var startHome=current===noSong || (initialView!=='song' && initialView!=='play');
 loadSongSettings();
 list();render();
-document.body.classList.remove('preview-mode');
-el('file-preview').remove();
+document.body.classList.remove('preview-mode','android-start');
 showLibrary(startHome);
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 prepareHistory();

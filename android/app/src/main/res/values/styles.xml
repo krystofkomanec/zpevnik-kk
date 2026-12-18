@@ -1,0 +1,7 @@
+<resources>
+    <color name="launch_background">#193e32</color>
+    <style name="SongbookTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_background</item>
+    </style>
+</resources>

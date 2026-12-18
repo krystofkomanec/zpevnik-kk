@@ -2,8 +2,14 @@
 (() => {
   if (window.__kkNative) return;
   window.__kkNative = true;
-  let playing;
+  let playing, ready = false;
   function reportPlayMode() {
+    // The local song database may finish either before or after onPageFinished.
+    if (document.body.classList.contains('preview-mode')) return;
+    if (!ready) {
+      ready = true;
+      window.prompt('kk-ready', '');
+    }
     const next = document.body.classList.contains('playing');
     if (playing === next) return;
     playing = next;

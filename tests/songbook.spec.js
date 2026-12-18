@@ -92,6 +92,62 @@ test('Blues na cestu poslední shows its note in results, the song and play mode
   await expect(toggle).toBeHidden();
 });
 
+test('dismiss a song note permanently without hiding identical notes on other songs',async({page})=>{
+  await page.setViewportSize({width:360,height:740});
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  const search=page.locator('#search');
+  const item=page.locator('#list .item').filter({hasText:'Dlouho nejel žádnej vlak'}).first();
+  await search.fill('dlouho nejel');
+  await item.click();
+  const panel=page.locator('#song-note');
+  await expect(panel).toContainText('podle předchozí sloky');
+  await page.locator('#dismiss-note').click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#head-note')).toBeHidden();
+  await page.locator('#home-button').click();
+  await expect(item.locator('.note-icon')).toHaveCount(0);
+  await search.clear();
+  await expect(page.locator('#resume-title .note-icon')).toHaveCount(0);
+  await page.reload();
+  await search.fill('blues na cestu');
+  await expect(page.locator('#list .item').first().locator('.note-icon')).toBeVisible();
+  await search.fill('dlouho nejel');
+  await item.click();
+  await expect(panel).toBeHidden();
+  await page.locator('#play').click();
+  await expect(page.locator('#play-note')).toBeHidden();
+  await page.locator('#exit-play').click();
+  await page.locator('#song-settings-button').click();
+  await expect(page.locator('#show-note')).not.toBeChecked();
+  await page.locator('#show-note').check();
+  await expect(panel).toBeVisible();
+  await expect(page.locator('#head-note')).toBeVisible();
+  await expect(item.locator('.note-icon')).toHaveCount(1);
+});
+
+test('accepting a song note in Play preserves saved feedback and only hides the original wording',async({page})=>{
+  const errors=await openOffline(page);
+  const song={...englishSong,note:'Check placement'};
+  await install(page,[song]);
+  await page.locator('#score .line').first().press('Enter');
+  await page.locator('#report-form [type=submit]').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await page.locator('#play').click();
+  await page.locator('#play-note').click();
+  await page.locator('#dismiss-note').click();
+  await expect(page.locator('#play-note')).toBeHidden();
+  await expect(page.locator('#score .saved-note')).toBeVisible();
+  await page.locator('#exit-play').click();
+  await expect(page.locator('#list .item .issue-icon')).toHaveCount(1);
+  await expect(page.locator('#export-notes')).toContainText('(1)');
+  await install(page,[{...song,revision:3}],10001);
+  await expect(page.locator('#song-note')).toBeHidden();
+  await install(page,[{...song,revision:4,note:'New arrangement'}],10002);
+  await expect(page.locator('#song-note')).toContainText('New arrangement');
+  expect(errors).toEqual([]);
+});
+
 test('harmonica suggestion is optional per song and survives settings backup',async ({page})=>{
   const errors=await openOffline(page);
   await install(page,[{...englishSong,minor:9},{...czechSong,minor:9}]);
@@ -108,16 +164,20 @@ test('harmonica suggestion is optional per song and survives settings backup',as
   await expect(harp).toBeVisible();
   await page.locator('#list .item').filter({hasText:englishSong.title}).click();
   await expect(harp).toBeHidden();
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   const file=page.waitForEvent('download');
+  await expect(page.locator('#export-settings')).toHaveAccessibleDescription(/kapodastru.*harmoniky/);
+  await expect(page.locator('#import-settings')).toHaveAccessibleDescription(/přepíšou jen hodnoty/);
   await page.locator('#export-settings').click();
+  await expect(page.locator('#settings-status')).toContainText('Záloha nastavení je připravená');
   const data=JSON.parse(await fs.readFile(await (await file).path(),'utf8'));
   expect(data.songs['id:'+englishSong.id].harp).toBe(0);
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#song-settings-button').click();
   await checkbox.check();
   await expect(harp).toBeVisible();
   await upload(page,'#settings-file',data);
+  await expect(page.locator('#settings-status')).toContainText('Nastavení obnoveno');
   await expect(harp).toBeHidden();
   await expect(checkbox).not.toBeChecked();
   await install(page,[englishSong],10001);
@@ -165,7 +225,7 @@ test('export and confirmed cleanup only affect saved reports and restore song ma
   await expect(page.locator('#report-overlay')).toBeHidden();
   await page.locator('#home-button').click();
   await expect(page.locator('#list .issue-icon')).toHaveCount(1);
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   const download=page.waitForEvent('download');
   await page.locator('#export-notes').click();
   const file=await download;
@@ -182,7 +242,7 @@ test('export and confirmed cleanup only affect saved reports and restore song ma
   await expect(page.locator('#list .issue-icon,#resume-title .issue-icon,#score .reported')).toHaveCount(0);
   await expect(page.locator('#list .note-icon')).toHaveCount(1);
   expect(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)))).toEqual(before);
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#list .item').first().click();
   await expect(page.locator('#song-note')).toContainText('Solo');
   await expect(page.locator('#score .check-mark')).toHaveCount(1);
@@ -227,12 +287,22 @@ test('play-mode checks open feedback without turning a page and follow the revis
     await expect(page.locator('#page-count')).toContainText('1');
     const before = await page.locator('#page-count').textContent();
     await marker.tap();
-    await expect(page.locator('#report-check')).toBeVisible();
+    await expect(page.locator('#report-title')).toHaveText('Kontrola řádku');
+    await expect(page.locator('#report-check')).toHaveText('Jsou v opakování všechny potřebné akordy?');
+    await expect(page.locator('#check-accept')).toHaveAccessibleName('✓ Označit řádek jako správný');
+    await expect(page.locator('#check-accept')).toHaveAccessibleDescription(/Text ani akordy se nezmění.*zařízení.*exportu/);
     await expect(page.locator('#report-reference')).toContainText('[C]Hello [G]again');
     await expect(page.locator('#report-kind')).toHaveValue('missing-chord');
     await page.locator('#check-accept').tap();
     await expect(page.locator('#report-overlay')).toBeHidden();
     await expect(page.locator('.reported .check-mark')).toHaveCount(1);
+    await expect(marker).toHaveAccessibleName(/označený jako správný/);
+    await marker.tap();
+    await expect(page.locator('#check-confirmed')).toBeVisible();
+    await expect(page.locator('#check-accept')).toBeHidden();
+    await expect(page.locator('#report-text')).toHaveText('Hello again');
+    await page.locator('#report-cancel').tap();
+    await expect(page.locator('#report-overlay')).toBeHidden();
     expect(await page.locator('#page-count').textContent()).toBe(before);
     await page.locator('#exit-play').click();
     await expect(page.locator('#play')).toBeVisible();
@@ -250,6 +320,141 @@ test('play-mode checks open feedback without turning a page and follow the revis
     await expect(page.locator('#report-reference')).toBeHidden();
     expect(errors).toEqual([]);
   } finally { await page.close(); }
+});
+
+test('library counts distinct lines to check per revision and keeps local issues',async({page})=>{
+  const errors=await openOffline(page);
+  const song={...englishSong,cho:'[C]One\n[G]Two\n[F]Three\n[D]Four',review:{1:['word','gap'],2:['variant'],3:['notation'],4:['unknown']}};
+  await install(page,[song]);
+  const badge=page.locator('#list .review-count');
+  await expect(badge).toHaveAccessibleName('Řádky ke kontrole: 3');
+  await page.locator('#score .check-mark').first().click();
+  await page.locator('#check-accept').click();
+  await expect(badge).toHaveText('2× ?');
+  await page.locator('#song-settings-button').click();
+  await page.locator('#up').click();
+  await page.locator('#score .reported .check-mark').click();
+  await expect(page.locator('#check-confirmed')).toBeVisible();
+  await page.locator('#report-cancel').click();
+  const lines=page.locator('#score .line');
+  for(const index of [1,1,3]){
+    await lines.nth(index).press('Enter');
+    if(index===3){
+      await expect(page.locator('#check-choice')).toBeHidden();
+      await expect(page.locator('#report-title')).toHaveText('Připomínka k řádku');
+    }
+    await page.locator('#report-form [type=submit]').click();
+    await expect(page.locator('#report-overlay')).toBeHidden();
+  }
+  await expect(badge).toHaveText('3× ?');
+  await page.locator('#show-checks').evaluate(e=>e.click());
+  await expect(badge).toHaveText('2× ?');
+  await page.locator('#show-checks').evaluate(e=>e.click());
+  await install(page,[{...song,revision:3,review:{1:['word']}}],10001);
+  await expect(badge).toHaveCount(0);
+  await expect(page.locator('#list .issue-icon')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('identical checks share one marker and confirmation without merging other chords or issues',async({page})=>{
+  const errors=await openOffline(page);
+  const song={...englishSong,cho:'[C]One\n[D]One\n[C]One\n[C]One\n[C]One\n[C]One\n[C]One',
+    review:{1:['gap'],2:['gap'],3:['gap'],4:['word'],5:['variant:1'],6:['variant:3'],7:['variant:2']}};
+  await install(page,[song]);
+  const badge=page.locator('#list .review-count'),lines=page.locator('#score .line');
+  await expect(badge).toHaveText('5× ?');
+  await expect(page.locator('#score .check-mark')).toHaveCount(5);
+  await lines.nth(2).press('Enter');
+  await expect(page.locator('#check-group')).toHaveText('Shodné řádky: 1, 3');
+  await expect(page.locator('#report-kind-label')).toContainText('jen řádek 3');
+  await page.locator('#check-accept').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(page.locator('#score .reported')).toHaveCount(2);
+  await expect(badge).toHaveText('4× ?');
+  await expect(page.locator('#export-notes')).toContainText('(1)');
+  await page.locator('#song-settings-button').click();
+  await page.locator('#up').click();
+  await lines.first().locator('.check-mark').click();
+  await expect(page.locator('#check-confirmed')).toContainText('Všechny shodné');
+  await expect(page.locator('#check-accept')).toBeHidden();
+  await page.locator('#report-cancel').click();
+  await lines.nth(5).press('Enter');
+  await expect(page.locator('#check-group')).toHaveText('Shodné řádky: 5, 6');
+  await page.locator('#report-detail').fill('Only here');
+  await page.locator('#report-form [type=submit]').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(lines.nth(5).locator('.saved-note')).toBeVisible();
+  await expect(lines.nth(4).locator('.check-mark')).toBeHidden();
+  await lines.nth(5).locator('.saved-note').click();
+  await page.locator('#check-accept').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(lines.nth(5).locator('.saved-note')).toBeVisible();
+  await expect(badge).toHaveText('4× ?');
+  await install(page,[{...song,revision:3}],10001);
+  await expect(badge).toHaveText('5× ?');
+  await expect(page.locator('#score .reported')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Anděl groups repeated passages and restores an older confirmation on a later repeat',async({page})=>{
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#search').fill('andel');
+  const item=page.locator('#list .item').filter({hasText:'Karel Kryl'}).first();
+  await expect(item.locator('.review-count')).toHaveText('8× ?');
+  await item.click();
+  const markers=page.locator('#score .check-mark');
+  await expect(markers).toHaveCount(8);
+  await markers.first().click();
+  await expect(page.locator('#check-group')).toContainText('19, 58, 79, 99, 118');
+  await page.locator('#check-accept').click();
+  await expect(page.locator('#report-overlay')).toBeHidden();
+  await expect(page.locator('#score .reported')).toHaveCount(5);
+  await expect(item.locator('.review-count')).toHaveText('7× ?');
+  await page.evaluate(()=>{
+    const key=Object.keys(localStorage).find(k=>k.startsWith('zpevnik.line-note.'));
+    const old=JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key,JSON.stringify({...old,line:118}));
+  });
+  await page.reload();
+  await expect(page.locator('#score .reported')).toHaveCount(5);
+  await expect(page.locator('#score .reported .check-mark')).toHaveCount(1);
+  await expect(page.locator('#export-notes')).toContainText('(1)');
+});
+
+test('Želva keeps lyric phrases and entire short verses together as the screen changes',async({page})=>{
+  await page.setViewportSize({width:383,height:854});
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#search').fill('zelva');
+  await page.locator('#list .item').filter({hasText:'Olympic'}).first().click();
+  const headings=page.locator('#score .section'),lines=page.locator('#score .line');
+  await expect(headings).toHaveText(['1. sloka','2. sloka','Refrén','Solo','Refrén','3. sloka']);
+  // Font metrics vary across platforms. The longer verse may need two or
+  // three rows, but each row must start at a phrase boundary.
+  async function checkPhrases(){
+    await expect.poll(()=>lines.nth(2).locator('.continuation').evaluateAll(
+      words=>words.map(word=>word.lyric).join(' ')
+    )).toMatch(/^(na|co|až co)$/);
+    await expect(lines.first().locator('.continuation')).toContainText('po');
+    for(const [index,first,second] of [[0,'po','dně'],[2,'na','to,']]){
+      await expect.poll(()=>lines.nth(index).evaluate((row,[a,b])=>{
+        const words=Array.from(row.querySelectorAll('.word'));
+        const i=words.findIndex(w=>w.lyric===a);
+        return i>=0 && words[i+1]?.lyric===b && Math.abs(words[i].getBoundingClientRect().bottom-words[i+1].getBoundingClientRect().bottom)<1;
+      },[first,second])).toBe(true);
+    }
+  }
+  await checkPhrases();
+  await page.locator('#play').click();
+  await checkPhrases();
+  await expect(page.locator('#next-page')).toBeEnabled();
+  await page.locator('#next-page').click();
+  await expect(headings.nth(1)).toBeInViewport();
+  await page.setViewportSize({width:900,height:800});
+  await expect(lines.first().locator('.verse-break')).toHaveCount(0);
+  await page.setViewportSize({width:383,height:854});
+  await checkPhrases();
 });
 
 test('song dice respect filters and reset the next score without leaving play mode', async ({page}) => {
@@ -311,7 +516,7 @@ test('search, language filtering, and Czech transposition of both roots and bass
   await page.locator('#search').fill('test band');
   await expect(page.locator('#list .item')).toHaveCount(1);
   await page.locator('#search').clear();
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#language').selectOption('en');
   await expect(page.locator('#list .item')).toHaveText(['An English SongThe Test Band']);
   await expect(chordLabels(page)).toHaveText(['C', 'H', 'D#/G', 'Bm/F']);
@@ -355,7 +560,7 @@ test('migrates legacy storage, imports old backups, exports IDs and reloads pers
   await expect(page.locator('#pitch')).toHaveText('+4');
   await expect(page.locator('#score')).toHaveCSS('font-size', '30px');
 
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#export-settings').click();
   const download = await downloadPromise;
@@ -382,7 +587,7 @@ test('checks and installs newer libraries, keeps offline cache, and honors both 
     const checking = route.request().url().includes('version.json');
     await route.fulfill({json: checking ? {version: 10000} : library([englishSong, czechSong])});
   });
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#check-library').click();
   if (privateBuild) {
     await page.locator('#library-token').fill('offline-test-fixture');
@@ -395,7 +600,7 @@ test('checks and installs newer libraries, keeps offline cache, and honors both 
   await page.context().setOffline(true);
   await page.reload();
   await expect(page.locator('#list .item')).toHaveCount(2);
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#language').selectOption('en');
   await install(page, [czechSong], 10001);
   await expect(page.locator('#list .item')).toHaveCount(0);
@@ -749,11 +954,11 @@ test('offline sky follows local time, lunar phase, motion preferences and the sa
   await expect(page.locator('#random-song')).toHaveAccessibleName('Náhodná skladba');
   await expect(page.locator('#random-song')).toHaveText('');
   await expect(page.locator('#random-song svg circle')).toHaveCount(5);
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#show-sky').uncheck();
   await page.reload();
   await expect(page.locator('#sky')).toBeHidden();
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#show-sky').check();
   await expect(page.locator('#sky')).toBeVisible();
 });
@@ -769,7 +974,7 @@ test('same release with a different hash never advertises an update and status s
   });
   await page.goto(offlineFile);
   if(await page.evaluate(()=>window.privateRepository))return;
-  const gear=page.locator('#library-tools > summary');
+  const gear=page.locator('#library-settings');
   await gear.click();
   await expect(page.locator('#update-status')).toContainText('Zpěvník je aktuální');
   await gear.click();
@@ -786,7 +991,7 @@ test('offers the updated app independently of the song library', async ({page}) 
   const privateBuild=await page.evaluate(()=>window.privateRepository);
   await page.route(privateBuild?'https://api.github.com/repos/**':'https://krystofkomanec.github.io/zpevnik-kk/**',
     route=>route.fulfill({json:{...manifest,release:manifest.release+1,appBuild:'different'}}));
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#check-library').click();
   if(privateBuild){
     await page.locator('#library-token').fill('offline-test-fixture');
@@ -818,6 +1023,103 @@ test('arrangement defaults distinguish versions and yield to local song settings
   await page.locator('#beat-tempo').fill('140');
   await page.reload();
   await expect(page.locator('#beat-tempo')).toHaveValue('140');
+});
+
+test('settings switches support touch, keyboard and saved state',async({page})=>{
+  await page.setViewportSize({width:360,height:740});
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#library-settings').click();
+  await expect(page.locator('input[role=switch]')).toHaveCount(5);
+  const marker=page.getByRole('switch',{name:'Označit nejisté řádky otazníkem'});
+  await expect(marker).toBeChecked();
+  const box=await marker.boundingBox();
+  expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
+  await page.locator('.check-example').click();
+  await expect(marker).not.toBeChecked();
+  await marker.press('Space');
+  await expect(marker).toBeChecked();
+  await page.getByRole('switch',{name:'Obloha podle času'}).click();
+  await expect(page.locator('#sky')).toBeHidden();
+  await page.reload();
+  await page.locator('#library-settings').click();
+  await expect(page.locator('#show-sky')).not.toBeChecked();
+  await expect(marker).toBeChecked();
+  await page.locator('#show-sky').press('Escape');
+  await expect(page.locator('#library-settings')).toBeFocused();
+  await expect(page.locator('#library-tools')).toBeHidden();
+});
+
+test('build info distinguishes the installed APK, reader and library across updates',async({page})=>{
+  const html=await fs.readFile(path.join(__dirname,'..','index.html'),'utf8');
+  const manifest=JSON.parse(await fs.readFile(path.join(__dirname,'..','version.json'),'utf8'));
+  const base='https://appassets.androidplatform.net/index.html';
+  await page.setViewportSize({width:360,height:800});
+  await page.route(/^https?:/,route=>route.request().url().startsWith(base)?
+    route.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('id="count"','id="count" data-apk="1234"')}):route.abort());
+  await page.goto(base+'?apk=1234&version=1.0.4.1234');
+  await page.locator('#library-settings').click();
+  await expect(page.locator('#build-label')).toHaveText('APK 1234');
+  await expect(page.locator('#build-mismatch')).toBeHidden();
+  await page.locator('#build-info summary').click();
+  await expect(page.locator('#build-version')).toHaveText('1.0.4.1234');
+  await expect(page.locator('#build-id')).toHaveText(manifest.appBuild);
+  await expect(page.locator('#build-library')).toHaveText(String(manifest.version));
+  await page.locator('#show-sky').uncheck();
+  await install(page,[englishSong]);
+  await expect(page.locator('#build-library')).toHaveText('10000');
+  await page.goto(base+'?apk=1235&version=1.0.4.1235');
+  await page.locator('#library-settings').click();
+  await expect(page.locator('#show-sky')).not.toBeChecked();
+  await expect(page.locator('#count')).toContainText('APK 1235');
+  await expect(page.locator('#build-mismatch')).toBeVisible();
+  await page.locator('#build-info summary').click();
+  await expect(page.locator('#build-label')).toHaveText('APK 1235');
+  await expect(page.locator('#build-ui')).toHaveText('APK 1234');
+  await expect(page.locator('#build-library')).toHaveText('10000');
+  await page.locator('#language').selectOption('en');
+  await expect(page.locator('#build-info summary')).toContainText('Build info');
+  await expect(page.locator('#build-mismatch')).toContainText('different build numbers');
+});
+
+test('cold start never paints the static preview while personal songs load',async({browser})=>{
+  const html=await fs.readFile(path.join(__dirname,'..','index.html'),'utf8');
+  for(const native of [true,false]){
+    const page=await browser.newPage({viewport:{width:383,height:854},isMobile:true,hasTouch:true});
+    try{
+      const url=native?'https://appassets.androidplatform.net/index.html':offlineFile;
+      const packaged=html.replace('id="count"','id="count" data-apk="1234"');
+      await page.route(/^https?:/,route=>route.request().url()===url?
+        route.fulfill({contentType:'text/html; charset=utf-8',body:packaged}):route.abort());
+      await page.addInitScript(()=>{
+        localStorage.setItem('zpevnik.dark','1');
+        // Pause only the reader's database callback so the first frame is observable.
+        const open=IDBFactory.prototype.open;
+        IDBFactory.prototype.open=function(...args){
+          const request=open.apply(this,args);
+          if(args[0]==='kk-personal-library')request.addEventListener('success',event=>{
+            event.stopImmediatePropagation();
+            window.resumeLibrary=()=>request.onsuccess(event);
+          },{once:true});
+          return request;
+        };
+      });
+      await page.goto(url);
+      await page.waitForFunction(()=>!!window.resumeLibrary);
+      await expect(page.locator('#file-preview')).toHaveCount(0);
+      await expect(page.locator('body')).toHaveCSS('background-color',native?'rgb(25, 62, 50)':'rgb(23, 34, 29)');
+      await expect(page.locator('#library')).toBeHidden();
+      await page.evaluate(()=>window.resumeLibrary());
+      await expect(page.locator('#list .item').first()).toBeVisible();
+      await expect(page.locator('body')).toHaveCSS('background-color','rgb(23, 34, 29)');
+      await expect(page.locator('body')).not.toHaveClass(/android-start|preview-mode/);
+      await page.fill('#search','zelva');
+      await expect(page.locator('#count')).toHaveText(native?/ · APK 1234$/:/skladb\S*$/);
+      await page.locator('#library-settings').click();
+      await expect(page.locator('#build-label')).toHaveText(native?'APK 1234':'HTML');
+      await expect(page.locator('#build-mismatch')).toBeHidden();
+    }finally{await page.close()}
+  }
 });
 
 test.describe('offline file preview', () => {
@@ -917,6 +1219,14 @@ test('search highlights Czech results only, never the open song or its headings'
   expect(errors).toEqual([]);
 });
 
+test.describe('Android edge-to-edge library',()=>{
+  test.use({viewport:{width:412,height:915},hasTouch:true,isMobile:true,
+    userAgent:'Mozilla/5.0 (Linux; Android 15; Pixel 8; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'});
+  test('settings and Home keep mobile navigation stable',async({page})=>{
+    await require('./mobile-library').checkLibraryNavigation(page,offlineFile,65);
+  });
+});
+
 test('the title and lyric search stay separate from sorting on small screens',async ({page})=>{
   await page.route(/^https?:/,route=>route.abort());
   await page.goto(offlineFile);
@@ -924,8 +1234,9 @@ test('the title and lyric search stay separate from sorting on small screens',as
   for(const width of [320,390,680,800,1024]){
     await page.setViewportSize({width,height:844});
     const search=await page.locator('#search').boundingBox();
-    const tools=page.locator('#library-tools > summary');
-    const toggle=await tools.boundingBox();
+    const tools=page.locator('#library-settings');
+    const toggle=await page.locator('#random-song').boundingBox();
+    expect(Math.abs(toggle.y-search.y)).toBeLessThan(1);
     expect(toggle.x-search.x-search.width).toBeGreaterThanOrEqual(12);
     expect(toggle.x+toggle.width).toBeLessThanOrEqual(width);
     expect(search.height).toBeGreaterThanOrEqual(48);
@@ -971,7 +1282,8 @@ test('search stays reachable with the keyboard and returns to the selected song'
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#score .line').nth(1)).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog')).toHaveAccessibleName('Připomínka k řádku');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Kontrola řádku');
+  await expect(page.locator('#report-check')).toContainText('poslední D');
   await expect(page.locator('#report-title')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.locator('#report-cancel')).toBeFocused();
@@ -992,7 +1304,7 @@ test('narrow layouts reflow and playback leaves room for music in landscape',asy
   const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
   await expect(page.locator('#search')).toBeVisible();
   expect(await fits()).toBe(true);
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await expect(page.locator('#library-order')).toBeVisible();
   expect(await fits()).toBe(true);
   await page.locator('#search').fill('blowin');
@@ -1030,7 +1342,7 @@ test('Czech lyrics, artist and title searches ignore accents and exclude directi
   await search.clear();
   await page.locator('#random-song').click();
   await expect(page.locator('#title')).toHaveText(englishSong.title);
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#language').selectOption('en');
   await page.locator('#random-song').click();
   await expect(page.locator('#title')).toHaveText(englishSong.title);
@@ -1099,7 +1411,7 @@ test.describe('touch play and long libraries',()=>{
 test('invalid update metadata never replaces the working offline library',async({page})=>{
   const errors=await openOffline(page);
   await install(page,[englishSong]);
-  await page.locator('#library-tools > summary').click();
+  await page.locator('#library-settings').click();
   await page.locator('#library-order').selectOption('source');
   await upload(page,'#update-file',library([{...czechSong,sourceTimestamp:123}],10001));
   await expect(page.locator('#update-status')).toContainText('nepodařilo načíst');

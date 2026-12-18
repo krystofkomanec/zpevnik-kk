@@ -27,7 +27,8 @@ New-Item -ItemType Directory -Force -Path $dex,$classes | Out-Null
 if (!(Test-Path -LiteralPath $Html -PathType Leaf)) { throw "Missing standalone songbook at $Html" }
 $assets = Join-Path $build "assets"
 New-Item -ItemType Directory -Path $assets | Out-Null
-Copy-Item -LiteralPath $Html -Destination "$assets/index.html"
+. "$PSScriptRoot/reader.ps1"
+[IO.File]::WriteAllText("$assets/index.html",(Get-AndroidReaderHtml $Html -VersionCode $VersionCode),[Text.UTF8Encoding]::new($false))
 Copy-Item -LiteralPath "$src/platform.js" -Destination $assets
 
 $manifest=Join-Path $src 'AndroidManifest.xml'

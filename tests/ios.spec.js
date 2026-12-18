@@ -26,6 +26,10 @@ test.afterAll(() => server.close());
 test.use({userAgent:devices['iPhone 13'].userAgent, hasTouch:true, isMobile:true,
           viewport:{width:390,height:844}, deviceScaleFactor:1});
 
+test('iPhone settings and Home keep mobile navigation stable',async({page})=>{
+  await require('./mobile-library').checkLibraryNavigation(page,url,47);
+});
+
 test('iPhone can add the reader, share the web link and reopen offline', async ({page,context}) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {value:async data => {window.shared = data.url}});
@@ -36,7 +40,7 @@ test('iPhone can add the reader, share the web link and reopen offline', async (
   await expect(page.locator('#ios-install p').first()).toContainText('Přidat na plochu');
   const icon = await page.locator('link[rel=apple-touch-icon]').getAttribute('href');
   expect((await page.request.get(new URL(icon,url).href)).ok()).toBe(true);
-  await page.locator('#library-tools > summary').tap();
+  await page.locator('#library-settings').tap();
   await page.locator('#language').selectOption('en');
   await expect(page.locator('#ios-status')).toHaveText('Offline ready');
   await page.locator('#ios-share').tap();
@@ -122,6 +126,7 @@ test('add, correct, play and reopen a personal song while offline',async({page,c
   await page.goto(url);
   await expect(page.locator('#ios-status')).toHaveClass(/ready/);
   await context.setOffline(true);
+  await page.locator('#library-settings').tap();
   await page.locator('#add-song').tap();
   const body=page.locator('#draft-text');
   await page.locator('#draft-title').fill('Noc u řeky');
@@ -167,6 +172,7 @@ test('add, correct, play and reopen a personal song while offline',async({page,c
 test('file import, duplicate guard, catalog update and backup round trip',async({page,browser})=>{
   await page.goto(url);
   const file={name:'kk.cho',mimeType:'text/plain',buffer:Buffer.from('{title: Pod lípou}\n{artist: Naše kapela}\n{capo: 3}\n[Am]Svítej [F]dál\n')};
+  await page.locator('#library-settings').tap();
   await page.locator('#add-song').tap();
   await page.locator('#source-file').setInputFiles(file);
   await expect(page.locator('#draft-title')).toHaveValue('Pod lípou');
@@ -174,6 +180,7 @@ test('file import, duplicate guard, catalog update and backup round trip',async(
   await page.locator('#save-song').tap();
   await expect(page.locator('#cap')).toContainText('3.');
   await page.locator('#toggle').tap();
+  await page.locator('#library-settings').tap();
   await page.locator('#add-song').tap();
   await page.locator('#source-file').setInputFiles(file);
   await expect(page.locator('#draft-title')).toHaveValue('Pod lípou');
@@ -186,7 +193,7 @@ test('file import, duplicate guard, catalog update and backup round trip',async(
   await expect(page.locator('#count')).toContainText('2 skladby');
   await page.reload();
   await expect(page.locator('#count')).toContainText('2 skladby');
-  await page.locator('#library-tools > summary').tap();
+  await page.locator('#library-settings').tap();
   const pending=page.waitForEvent('download');
   await page.locator('#export-personal').tap();
   const backup=await pending;
@@ -195,7 +202,7 @@ test('file import, duplicate guard, catalog update and backup round trip',async(
   const fresh=await browser.newPage();
   try{
     await fresh.goto(url);
-    await fresh.locator('#library-tools > summary').click();
+    await fresh.locator('#library-settings').click();
     for(let i=0;i<2;i++){
       await fresh.locator('#personal-file').setInputFiles({name:'test.json',mimeType:'application/json',buffer:data});
       await expect(fresh.locator('#personal-result')).toContainText('Přidáno: '+(1-i));
@@ -209,6 +216,7 @@ test('file import, duplicate guard, catalog update and backup round trip',async(
 test('small screens, older Czech TXT encoding and hands-free scroll delay',async({page})=>{
   await page.goto(url);
   await page.setViewportSize({width:320,height:568});
+  await page.locator('#library-settings').tap();
   await page.locator('#add-song').tap();
   const data=Buffer.concat([Buffer.from('C       G\nP'),Buffer.from([0xf8,0xed]),Buffer.from('liv je tu\n'+('[C]Voda se [G]vraci\n').repeat(45))]);
   await page.locator('#source-file').setInputFiles({name:'KK - Priliv.txt',mimeType:'text/plain',buffer:data});

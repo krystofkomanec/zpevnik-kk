@@ -2,6 +2,8 @@ package cz.zpevnikkk.songbook;
 
 import android.app.*;
 import android.content.*;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
@@ -13,9 +15,27 @@ import java.nio.charset.StandardCharsets;
 public final class Songbook extends Activity {
     private static final int PICK = 10, SAVE = 11;
     private WebView book;
+    private LocalContent content;
     private ValueCallback<Uri[]> pending;
     private String document;
     private boolean held;
+    // Keep the system launch screen until the reader's first complete frame is available.
+    private boolean waitingForReader = true;
+    private final ViewTreeObserver.OnPreDrawListener firstDraw = () -> !waitingForReader;
+    private final Runnable unlockDraw = this::showReader;
+    private void showReader() {
+        if (!waitingForReader) return;
+        waitingForReader = false;
+        book.removeCallbacks(unlockDraw);
+        book.getViewTreeObserver().removeOnPreDrawListener(firstDraw);
+        book.invalidate();
+    }
+    private void readerReady() {
+        if (!waitingForReader || isDestroyed()) return;
+        book.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+            @Override public void onComplete(long requestId) { showReader(); }
+        });
+    }
     private final Runnable restoreBars = () -> {
         if (hasWindowFocus() && !isFinishing() && !isDestroyed()) fullscreen();
     };
@@ -33,7 +53,7 @@ public final class Songbook extends Activity {
         super.onCreate(state);
         fullscreen();
         book = new WebView(this);
-        book.setBackgroundColor(0xfffaf8f2);
+        book.setBackgroundColor(0xff193e32);
         setContentView(book);
         // Android 7 can leave both bars over the play controls after closing the IME.
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(flags -> {
@@ -47,9 +67,24 @@ public final class Songbook extends Activity {
         options.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         options.setGeolocationEnabled(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(book,false);
-        book.setWebViewClient(new LocalContent(getAssets()));
+        PackageInfo installed;
+        try {
+            installed = getPackageManager().getPackageInfo(getPackageName(), 0);
+        } catch (PackageManager.NameNotFoundException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+        content = new LocalContent(getAssets(), installed);
+        book.setWebViewClient(content);
         book.setWebChromeClient(new Chrome());
-        book.loadUrl(LocalContent.PAGE);
+        book.getViewTreeObserver().addOnPreDrawListener(firstDraw);
+        // Fail open if a broken or outdated WebView never returns a frame callback.
+        book.postDelayed(unlockDraw, 2000);
+        book.loadUrl(content.page);
+        SharedPreferences device = getSharedPreferences("device", 0);
+        if (device.getInt("lastShownBuild", 0) != installed.versionCode) {
+            toast("Zpěvník KK · APK " + installed.versionCode);
+            device.edit().putInt("lastShownBuild", installed.versionCode).apply();
+        }
         if (Startup.supported() && !getSharedPreferences("device",0).contains("startup")) preferences();
     }
     private void restoreFullscreenSoon() {
@@ -88,7 +123,12 @@ public final class Songbook extends Activity {
     }
     private final class Chrome extends WebChromeClient {
         @Override public boolean onJsPrompt(WebView view,String url,String message,String value,JsPromptResult result) {
-            if(!LocalContent.PAGE.equals(url)) { result.cancel(); return true; }
+            if(!content.page.equals(url)) { result.cancel(); return true; }
+            if("kk-ready".equals(message)) {
+                result.confirm("");
+                book.post(Songbook.this::readerReady);
+                return true;
+            }
             if("kk-play".equals(message)) {
                 book.setKeepScreenOn("1".equals(value));
                 restoreFullscreenSoon();
@@ -143,6 +183,7 @@ public final class Songbook extends Activity {
     @Override protected void onPause(){book.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();book.onResume();fullscreen();}
     @Override protected void onDestroy(){
+        showReader();
         book.removeCallbacks(restoreBars);
         if(pending!=null)pending.onReceiveValue(null);
         ((ViewGroup)book.getParent()).removeView(book);
