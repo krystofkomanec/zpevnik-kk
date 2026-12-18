@@ -430,18 +430,31 @@ test('Želva keeps lyric phrases and entire short verses together as the screen 
   await page.locator('#list .item').filter({hasText:'Olympic'}).first().click();
   const headings=page.locator('#score .section'),lines=page.locator('#score .line');
   await expect(headings).toHaveText(['1. sloka','2. sloka','Refrén','Solo','Refrén','3. sloka']);
-  const continuation=lines.nth(2).locator('.continuation');
-  await expect(continuation).toHaveText('na');
-  await expect(lines.first().locator('.continuation')).toContainText('po');
+  // Font metrics vary across platforms. The longer verse may need two or
+  // three rows, but each row must start at a phrase boundary.
+  async function checkPhrases(){
+    await expect.poll(()=>lines.nth(2).locator('.continuation').evaluateAll(
+      words=>words.map(word=>word.lyric).join(' ')
+    )).toMatch(/^(na|co|až co)$/);
+    await expect(lines.first().locator('.continuation')).toContainText('po');
+    for(const [index,first,second] of [[0,'po','dně'],[2,'na','to,']]){
+      await expect.poll(()=>lines.nth(index).evaluate((row,[a,b])=>{
+        const words=Array.from(row.querySelectorAll('.word'));
+        const i=words.findIndex(w=>w.lyric===a);
+        return i>=0 && words[i+1]?.lyric===b && Math.abs(words[i].getBoundingClientRect().bottom-words[i+1].getBoundingClientRect().bottom)<1;
+      },[first,second])).toBe(true);
+    }
+  }
+  await checkPhrases();
   await page.locator('#play').click();
-  await expect(continuation).toHaveText('na');
+  await checkPhrases();
   await expect(page.locator('#next-page')).toBeEnabled();
   await page.locator('#next-page').click();
   await expect(headings.nth(1)).toBeInViewport();
   await page.setViewportSize({width:900,height:800});
   await expect(lines.first().locator('.verse-break')).toHaveCount(0);
   await page.setViewportSize({width:383,height:854});
-  await expect(continuation).toHaveText('na');
+  await checkPhrases();
 });
 
 test('song dice respect filters and reset the next score without leaving play mode', async ({page}) => {
