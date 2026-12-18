@@ -1232,3 +1232,89 @@ body:not(.browse) #random-song { padding-inline: 5px; font-size: .79rem }
   #random-song { padding-inline: 5px; font-size: .79rem }
   #random-song svg { margin-right: 3px }
 }
+
+/* Personal library and song editor */
+.library-commands,.insert-strip,.save-strip,#chord-tools,#mine-controls,.editor-top,.editor-label {
+  display:flex; align-items:center; flex-wrap:wrap; gap:7px;
+}
+.library-commands { justify-content:flex-end; flex-wrap:nowrap }
+#add-song,#resume-draft,#mine-controls button,#trash-list button,#trash-song,#editor button {
+  min-height:44px; padding:7px 12px; border:1px solid var(--edge);
+  border-radius:9px; font:600 .88rem/1.2 system-ui,sans-serif; color:var(--accent); background:var(--surface);
+}
+#add-song,#editor .affirm,#mine-filter[aria-pressed=true]:not([hidden]) {
+  background:var(--accent); color:var(--paper); border-color:var(--accent);
+}
+#resume-draft { width:100%; margin-bottom:10px; background:var(--wash) }
+#mine-controls { margin:4px 0 8px }
+#trash-list button { width:100%; margin:4px 0; overflow-wrap:anywhere }
+#trash-song,#editor .remove { color:#a03e25 }
+.dark #trash-song,.dark #editor .remove { color:#ffb69e }
+#personal-alert,#personal-result,#editor-message { background:var(--wash); padding:10px; border-left:3px solid var(--rule); font-size:.92rem }
+#editor { max-width:1100px; margin:auto; padding:16px; padding-left:max(16px,env(safe-area-inset-left)); padding-right:max(16px,env(safe-area-inset-right)) }
+body.editing > header,body.editing > main { display:none }
+.editor-top { justify-content:space-between; margin-bottom:18px; padding-top:env(safe-area-inset-top) }
+#editor h1 { margin:0; font:600 1.65rem/1.1 Georgia,serif; color:var(--ink) }
+#editor input,#editor textarea,#editor select {
+  color:var(--ink); background:var(--surface); border:1px solid var(--edge);
+  padding:10px; min-height:44px; font:16px system-ui,sans-serif; min-width:0; border-radius:9px;
+}
+#editor label,.editor-label { font:600 .92rem/1.3 system-ui,sans-serif }
+.editor-fields,.editor-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.editor-fields input { display:block; width:100%; margin-top:5px }
+.editor-label { justify-content:space-between; min-height:46px; margin:9px 0 }
+#editor select { font-size:16px; max-width:66%; padding:6px; text-overflow:ellipsis }
+#editor textarea { display:block; width:100%; min-height:185px; height:33vh; resize:vertical; tab-size:4; font:16px/1.55 ui-monospace,Menlo,Consolas,monospace }
+.insert-strip { margin-top:8px }
+.editor-info { color:var(--muted); line-height:1.42; font-size:.87rem; margin:6px 0 12px }
+#draft-preview { background:var(--surface); border:1px solid var(--edge); border-radius:10px; min-height:130px; max-height:56vh; overflow:auto; overflow-wrap:anywhere; padding:14px; font:18px/1.5 ui-monospace,Menlo,Consolas,monospace }
+#draft-preview .lyrics-only { padding-top:0 }
+#draft-preview .line { margin-bottom:.55em }
+#draft-preview .section { margin:1em 0 }
+#draft-preview .ch { cursor:pointer; padding:2px 3px; color:var(--accent); background:var(--wash) }
+#draft-preview .chosen { background:var(--accent);color:var(--paper) }
+.editor-bottom { position:sticky; bottom:0; z-index:3; border-top:1px solid var(--edge); background:var(--paper); padding:10px 0; padding-bottom:max(10px,env(safe-area-inset-bottom)); margin-top:18px }
+.save-strip,#chord-tools { justify-content:flex-end }
+#discard-draft { margin-right:auto }
+#chord-tools input { width:82px }
+#chord-tools button { min-width:42px }
+#editor-message { margin:5px 0 8px }
+#editor button:disabled { opacity:.45 }
+body:not(.browse) #random-song span { display:none }
+body:not(.browse) #random-song svg { margin:0 }
+body:not(.browse) #add-song { padding-inline:6px }
+body:not(.browse) .library-commands button { min-width:40px }
+@media(max-width:600px){
+  #random-song span { display:none }
+  #random-song svg { margin:0 }
+  #random-song { min-width:44px }
+  .library-title h2 { font-size:1.28rem }
+  .editor-fields,.editor-columns { grid-template-columns:1fr; gap:10px }
+  #editor h1 { font-size:1.15rem }
+  #editor button,#add-song { font-size:.84rem; padding:6px 8px }
+  #editor textarea { height:25vh }
+  .editor-label { min-height:32px }
+  .editor-top { margin-bottom:12px }
+  #editor .editor-info { margin-bottom:4px }
+  #chord-tools { gap:4px }
+}
+@media(max-width:360px) {
+  #editor { padding:9px }
+  #editor button,#add-song { padding:5px 6px; font-size:.79rem }
+  #editor h1 { font-size:1rem }
+  .editor-label { font-size:.82rem }
+  .library-commands { gap:4px }
+}
+
+#play-controls #delay-label { min-height:34px; width:fit-content; cursor:pointer }
+#play-controls #scroll-delay { flex:none; width:19px; height:19px; margin:4px 3px }
+#scroll-countdown { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:4; background:var(--accent); color:var(--paper); border-radius:50%; width:88px; height:88px; text-align:center; font:600 52px/88px Georgia,serif }
+#editor-message { overflow-wrap:anywhere; max-height:18vh; overflow:auto }
+#editor .save-strip { align-items:stretch }
+#editor #draft-preview .ch:focus-visible { outline:2px solid var(--rule) }
+#resume-draft { overflow-wrap:anywhere }
+body:not(.browse) #library .library-title { flex-wrap:wrap }
+@media(max-height:460px) {
+  #editor .editor-bottom { position:static }
+  #draft-preview { max-height:70vh }
+}

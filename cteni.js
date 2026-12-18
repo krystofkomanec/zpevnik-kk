@@ -42,7 +42,7 @@ sortLibrary();
 order.onchange=function(){save('order',order.value);sortLibrary();el('list').scrollTop=0;list();rememberLibrary()};
 var english = get('language','cs') === 'en';
 function t(cs,en){return english ? en : cs}
-function visible(song){return !english || song.lyricsLanguage === 'en'}
+function visible(song){return song.personal || !english || song.lyricsLanguage === 'en'}
 function translatePage(){
  document.documentElement.lang=t('cs','en');
  document.title=t('Zpěvník KK','KK Songbook');
@@ -106,7 +106,9 @@ function backView(){
  else showLibrary(true);
 }
 window.addEventListener('popstate',function(event){
+ if(personal.back())return;
  var view=event.state && event.state.songbookView;
+ if(view==='editor'){history.back();return}
  if(event.state && Number.isInteger(event.state.reportLine)){
   var row=el('score').querySelector('[data-source-line="'+event.state.reportLine+'"]');
   if(row)openReport(row,true);
@@ -185,8 +187,8 @@ function songLyrics(song){
 var libraryRows=[],matches=[],listBox=el('list'),listWindow=el('list-window');
 var listFrame=0,firstShown=-1,lastShown=-1,hasLyrics=false;
 function list(){
- updateResume();
- libraryRows=songs.filter(visible).map(function(song){
+ personal.controls();updateResume();
+ libraryRows=songs.filter(visible).filter(personal.filter).map(function(song){
   var artist=artistLabel(song);
   return {song:song,artist:artist,search:fold(song.title+' '+artist)};
  });
@@ -195,7 +197,7 @@ function list(){
 function libraryButton(row){
  var song=row.song,button=make('button',undefined,'item');
  button.appendChild(make('span',song.title,'song-name'));
- button.appendChild(make('small',row.artist));
+ button.appendChild(make('small',song.personal?[t('Moje','Mine'),row.artist].filter(Boolean).join(' · '):row.artist));
  if(order.value!=='title')button.appendChild(make('small',formatLibraryDate(song)));
  button.dataset.file=song.file;
  button.title=song.title+' · '+row.artist;
@@ -620,7 +622,7 @@ function songLabel(value){
  var labels={'Text s akordy':'Lyrics and chords','Text bez akordů':'Lyrics only','Akordový doprovod':'Chord accompaniment','Refrén':'Chorus','Sloka':'Verse','Mezihra':'Interlude','PDF uvádí 3. pražec, původní název souboru uvádí 2.':'The PDF specifies fret 3; the original filename specifies fret 2.','Umístění doplněných akordů ve slokách je odvozené podle předchozí sloky.':'Added verse chord positions follow the preceding verse.'};
  return labels[value] || value.replace(/^(\d+)\. sloka$/i,'Verse $1');
 }
-function render(){var s=current,score=el('score'),ch=[];clear(score);el('title').textContent=s.title;el('artist').textContent=s.cho?artistLabel(s):s.artist;el('status').textContent=songLabel(s.note)||'';el('chords').textContent='';el('cap').textContent='';el('tools').style.display=s.cho?'flex':'none';score.style.fontSize=size+'px';el('play').hidden=!s.cho;
+function render(){personal.songControls();var s=current,score=el('score'),ch=[];clear(score);el('title').textContent=s.title;el('artist').textContent=s.cho?artistLabel(s):s.artist;el('status').textContent=songLabel(s.note)||'';el('chords').textContent='';el('cap').textContent='';el('tools').style.display=s.cho?'flex':'none';score.style.fontSize=size+'px';el('play').hidden=!s.cho;
  if(!s.cho){el('guitar').hidden=true;if(document.body.classList.contains('playing'))playMode(false)}
  var harmonicas=['C','','D','','E','F','','G','','A','','H'];
  var tuning=meta(s.cho||'','tuning');
@@ -677,7 +679,7 @@ function render(){var s=current,score=el('score'),ch=[];clear(score);el('title')
  });
  groupStanzas(score);schedulePages();markReports(score);chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
 }
-var settingKinds=['capo','pitch','zoom','tempo'],songAliases=new Map();
+var settingKinds=['capo','pitch','zoom','tempo','speed'],songAliases=new Map();
 function songKey(song){return song.id?'id:'+song.id:song.file}
 function resolveSongKey(key){return songAliases.get(key)||key}
 function indexSongSettings(){
@@ -747,6 +749,8 @@ function setPitch(value){
  shift=next;render();
 }
 function loadTempo(){
+ el('scroll-speed').value=get('speed.'+songKey(current),get('scroll-speed','25'));
+ updateSpeed();
  var written=Number(meta(current.cho||'','tempo'));
  var fallback=validSetting('tempo',written)?written:get('beat-tempo','90');
  el('beat-tempo').value=get('tempo.'+songKey(current),fallback);
@@ -859,14 +863,19 @@ function configureSlider(id,unit,onChange){
  }
  input.oninput=function(){
   update();
-  save(id==='beat-tempo'?'tempo.'+songKey(current):id,input.value);
+  save((id==='beat-tempo'?'tempo.':'speed.')+songKey(current),input.value);
  };
  update();
  return update;
 }
-configureSlider('scroll-speed','px/s');
+var updateSpeed=configureSlider('scroll-speed','px/s');
 var updateTempo=configureSlider('beat-tempo','BPM',function(bpm){el('beat').style.setProperty('--beat-period',(60000/bpm)+'ms')});
+var countTimer=0;
+el('scroll-delay').checked=get('scroll-delay','0')==='1';
+el('scroll-delay').onchange=function(){save('scroll-delay',this.checked?'1':'0')};
 function setAutoScroll(on){
+ clearInterval(countTimer);countTimer=0;
+ el('scroll-countdown').hidden=true;
  cancelAnimationFrame(scrollFrame);
  previousTick=0;scrollRemainder=0;resumeAfter=0;
  scrollFrame=on?requestAnimationFrame(scrollTick):0;
@@ -897,7 +906,21 @@ function setMetronome(on){
  el('metronome').setAttribute('aria-pressed',String(on));
  el('beat').hidden=!on;
 }
-el('auto-scroll').onclick=function(){setAutoScroll(!scrollFrame)};
+el('auto-scroll').onclick=function(){
+ if(scrollFrame || countTimer){setAutoScroll(false);return}
+ if(!el('scroll-delay').checked){setAutoScroll(true);return}
+ var seconds=3,badge=el('scroll-countdown');
+ badge.hidden=false;badge.textContent=seconds;
+ el('auto-scroll').setAttribute('aria-pressed','true');
+ countTimer=setInterval(function(){
+  seconds--;
+  if(!seconds)setAutoScroll(true);
+  else badge.textContent=seconds;
+ },1000);
+};
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden && countTimer)setAutoScroll(false);
+});
 el('metronome').onclick=function(){setMetronome(el('beat').hidden)};
 el('play-controls-toggle').onclick=function(){
  var controls=el('play-controls');
@@ -1055,13 +1078,13 @@ function settingsMessage(message){
  var status=el('settings-status');status.hidden=false;status.textContent=message;
 }
 function validSetting(kind,n){
- return typeof n==='number' && Math.floor(n)===n && (kind==='tempo'?n>=30 && n<=240:kind==='zoom'?n>=14 && n<=40:n<=12 && n>=(kind==='pitch'?-12:0));
+ return typeof n==='number' && Math.floor(n)===n && (kind==='speed'?n>=5 && n<=100:kind==='tempo'?n>=30 && n<=240:kind==='zoom'?n>=14 && n<=40:n<=12 && n>=(kind==='pitch'?-12:0));
 }
 el('export-settings').onclick=function(){
  try{
   var entries=Object.create(null);
   for(var i=0;i<localStorage.length;i++){
-   var key=localStorage.key(i),match=/^zpevnik\.(capo|pitch|zoom|tempo)\.(.+)$/.exec(key);
+   var key=localStorage.key(i),match=/^zpevnik\.(capo|pitch|zoom|tempo|speed)\.(.+)$/.exec(key);
    if(!match)continue;
    var raw=localStorage.getItem(key),n=Number(raw);
    if(raw!==String(n)||!validSetting(match[1],n))throw Error();
@@ -1174,6 +1197,7 @@ scoreBox.addEventListener('touchmove',function(e){var p=e.touches[0];if(Math.abs
 scoreBox.oncontextmenu=function(e){var r=reportRow(e.target);if(r){e.preventDefault();cancelHold();if(!selectedLine)openReport(r)}};
 scoreBox.onkeydown=function(e){if(e.key==='Enter'){var r=reportRow(e.target);if(r){e.preventDefault();openReport(r)}}};
 document.addEventListener('keydown',function(e){
+ if(!el('editor').hidden){if(e.key==='Escape'){e.preventDefault();personal.escape()}return}
  if(selectedLine){
   if(e.key==='Escape'){closeReport();return}
   if(e.key==='Tab'){
@@ -1219,6 +1243,7 @@ scoreBox.addEventListener('touchend',endPinch);
 scoreBox.addEventListener('touchcancel',endPinch);
 el('small').onclick=function(){resize(-2)};el('big').onclick=function(){resize(2)};
 el('up').onclick=function(){setPitch(shift+1)};el('down').onclick=function(){setPitch(shift-1)};el('pitch').onclick=function(){setPitch(0)};
+/* include:personal.js */
 var cacheKey='zpevnik.library.v1';
 function validateLibrary(data){
  if(!data || data.schema!==1 || !Number.isSafeInteger(data.version) || data.version<1 ||
@@ -1248,7 +1273,7 @@ function useLibrary(data){
   return Object.assign({},song,{id:previous.id,legacyFiles:previous.legacyFiles});
  });
  catalog=data.catalog;libraryVersion=data.version;
- sortLibrary();indexSongSettings();
+ personal.merge();
 }
 try{
  var stored=JSON.parse(localStorage.getItem(cacheKey));
@@ -1392,9 +1417,11 @@ if(isAppleTouch && hosted){
   el('ios-refresh').onclick=function(){location.reload()};
  }
 }
-indexSongSettings();translatePage();theme();
+personal.load().then(function(){
+translatePage();theme();
 el('search').value=libraryView.query;
 var initialView=history.state && history.state.songbookView;
+if(initialView==='editor'){initialView='library';history.replaceState({songbookView:'library'},'')}
 current=songs.find(function(song){return visible(song)&&songKey(song)===resolveSongKey(libraryView.file)}) || noSong;
 var startHome=current===noSong || (initialView!=='song' && initialView!=='play');
 loadSongSettings();
@@ -1409,6 +1436,7 @@ if(!startHome && history.state && Number.isInteger(history.state.reportLine)){
  openReport(el('score').querySelector('[data-source-line="'+history.state.reportLine+'"]'),true);
 }
 checkOnce();
+});
 if(hosted && 'serviceWorker' in navigator && location.hostname!=='appassets.androidplatform.net'){
  var cacheName='kk-songbook-offline-v1',cacheUrl=new URL('./index.html',location.href).href;
  function offlineReady(ready){

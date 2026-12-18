@@ -13,7 +13,16 @@ In **Play mode**, tap the left or right third of the score to turn pages, use au
 - **Android or computer:** Download the offline file and open it in your browser. The songs are included.
 - The public reader checks the version once when opened online. Searches stay on the device. It never polls for updates. For new songs, choose **Library tools → Check for updates**. To update a downloaded copy of the app itself, download the offline file again.
 
-## Add a song or report a correction
+## Add your own songs
+
+1. Choose **Add song** and paste lyrics or use **Import file** for a single TXT, CRD or ChordPro file (.cho, .chopro, .chordpro). Text input supports UTF-8 and older Windows-1250 files. Keep spaces when pasting chords above words. Inline chord notation such as `[Am]Hello` also works.
+2. Check title, artist and the Czech or international input convention. Tap a chord in Preview to change it, remove it or move it a character at a time. Use **+ Chord** at the cursor to insert one. Back keeps the draft in this tab.
+3. Choose **Save & play**. Tap the outer thirds of the score to turn pages. In Playback, the optional three-second countdown leaves time to pick up the guitar. Scroll speed is saved per song.
+4. **My songs** filters the library. **Edit a copy** preserves a built-in arrangement. Personal songs have **Edit** and **Song settings → Move to Trash**. Restore them from Library tools.
+
+Personal songs stay in this browser profile or Android installation, separate from shared catalog updates. Back them up with **Library tools → Back up my songs** before clearing browser data or uninstalling. Restore the JSON file with **Restore my songs**. Existing IDs including those in Trash are skipped. The song backup excludes Trash, song settings and reports. Export settings and reports separately. No account or upload is needed.
+
+## Contribute to the shared catalog or report a correction
 
 Upload one PDF per song to the [song inbox](https://github.com/krystofkomanec/zpevnik-kk/upload/main/inbox), named `Artist - Title.pdf`. Contributors with write access can upload directly. Other GitHub users can add a PDF to their fork and open a pull request. After it is merged and converted, the song appears in the next library update.
 
