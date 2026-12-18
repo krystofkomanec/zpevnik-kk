@@ -1,6 +1,24 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="72dp" android:height="72dp" android:viewportWidth="108" android:viewportHeight="108">
- <path android:fillColor="#173D33" android:pathData="M26,6H82Q102,6 102,26V82Q102,102 82,102H26Q6,102 6,82V26Q6,6 26,6Z"/>
- <path android:fillColor="#FCF6DE" android:pathData="M19,38Q36,34 51,43V81Q36,72 19,76Z M57,43Q72,34 89,38V76Q72,72 57,81Z"/>
- <path android:fillColor="#173D33" android:pathData="M27,47L44,50V53L27,50Z M27,56L44,59V62L27,59Z M27,65L44,68V71L27,68Z M72,46L82,43V49L76,51V61C76,69 63,70 63,64Q63,58 72,59Z"/>
- <path android:fillColor="#ECB868" android:pathData="M37,24L54,29L71,24V29L54,34L37,29Z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp" android:height="72dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#173D33"
+        android:pathData="M28,3 H80 Q105,3 105,28 V80 Q105,105 80,105 H28 Q3,105 3,80 V28 Q3,3 28,3 Z"/>
+    <!-- A steep gable, chimney and four-pane window. -->
+    <path android:fillColor="#FFF3D6"
+        android:pathData="M23,46 V29 Q23,27 25,27 H31 Q33,27 33,29 V38 Z M22,51 L45,31 L68,51 V78 H22 Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FFF3D6"
+        android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M16,47 L45,22 L70,44"/>
+    <path android:fillColor="#173D33"
+        android:pathData="M32,51 H39 V58 H32 Z M42,51 H49 V58 H42 Z M32,61 H39 V68 H32 Z M42,61 H49 V68 H42 Z"/>
+    <!-- One tilted acoustic guitar in front of the cottage. -->
+    <group android:pivotX="66" android:pivotY="70" android:rotation="27">
+        <path android:fillColor="#F9B851" android:strokeColor="#173D33" android:strokeWidth="6"
+            android:strokeLineJoin="round"
+            android:pathData="M60,54 L62,36 L60,32 V22 H72 V32 L70,36 L72,54 C80,56 81,62 78,67 C76,71 83,73 83,81 C83,97 49,97 49,81 C49,73 56,71 54,67 C51,62 52,56 60,54 Z"/>
+        <path android:fillColor="#F9B851"
+            android:pathData="M63,57 V35 L61,32 V23 H71 V32 L69,35 V57 C76,58 78,62 75,67 C72,72 80,74 80,81 C80,94 52,94 52,81 C52,74 60,72 57,67 C54,62 56,58 63,57 Z"/>
+        <path android:fillColor="#173D33"
+            android:pathData="M66,63 A5.5,5.5 0,1 0,66,74 A5.5,5.5 0,1 0,66,63 M59,79 H73 V82.5 H59 Z"/>
+    </group>
 </vector>
