@@ -22,13 +22,14 @@ test('screen stays awake only during play and JSON exports go to the picker', as
   const messages = [];
   let playing = false, listener, observe, prevented = false;
   const link = {dataset:{}};
+  const share = {target:'_blank'};
   const context = {
     window: {prompt: (...args) => messages.push(args)},
     document: {
       body: {classList: {contains: name => name === 'playing' && playing}},
       documentElement: {lang:'en'},
       addEventListener: (type, cb) => {if (type === 'click') listener = cb;},
-      getElementById: id => id === 'update-app' ? link : null
+      getElementById: id => id === 'update-app' ? link : id === 'share-songbook' ? share : null
     },
     MutationObserver: class {
       constructor(cb) { observe = cb; }
@@ -40,6 +41,7 @@ test('screen stays awake only during play and JSON exports go to the picker', as
     }
   };
   vm.runInNewContext(adapter, context);
+  assert.equal(share.target, '_self');
   assert.equal(link.href, 'https://github.com/krystofkomanec/zpevnik-kk/releases');
   playing = true;
   observe();
@@ -57,4 +59,15 @@ test('screen stays awake only during play and JSON exports go to the picker', as
     ['kk-play', '0'], ['kk-play', '1'], ['kk-play', '0'],
     ['kk-export:songbook-settings.json', '{"songs":[]}']
   ]);
+});
+
+test('the QR destination is an exact allowed external link on Android', () => {
+  const match = page.match(/<a id="share-songbook" href="([^"]+)"/);
+  assert.ok(match);
+  const repo = 'https://github.com/krystofkomanec/zpevnik-kk/';
+  const asset = 'releases/latest/download/zpevnik-kk.html';
+  assert.equal(match[1], repo + asset);
+  const policy = read('app/src/main/java/cz/zpevnikkk/songbook/LocalContent.java');
+  assert.ok(policy.includes('url.equals(REPO + "' + asset + '")'));
+  assert.ok(policy.includes('request.isForMainFrame() && request.hasGesture()'));
 });

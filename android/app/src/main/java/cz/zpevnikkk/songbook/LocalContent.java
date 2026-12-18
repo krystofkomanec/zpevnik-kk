@@ -37,6 +37,7 @@ final class LocalContent extends WebViewClient {
         if (PAGE.equals(url)) return false;
         if (request.isForMainFrame() && request.hasGesture() &&
             (url.equals(REPO + "upload/main/inbox") || url.equals(REPO + "releases") ||
+             url.equals(REPO + "releases/latest/download/zpevnik-kk.html") ||
              url.equals(REPO + "releases/latest/download/library.json"))) {
             try {
                 w.getContext().startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
