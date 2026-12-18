@@ -1080,7 +1080,7 @@ body:not(.browse) #toggle .bars::after { transform: rotate(-45deg) }
 body.browse #toggle, body.browse article { display: none }
 body.browse main { display: block }
 body.browse aside { margin: auto; width: 100%; max-width: 62rem; border: 0 }
-body.browse #list { max-height: none }
+body.browse #list { max-height: none; overflow: visible }
 #resume-song { display: none }
 body.browse #resume-song:not([hidden]) {
   display: block; width: 100%; text-align: left; margin-bottom: 14px; padding: 12px 16px;
@@ -1089,13 +1089,13 @@ body.browse #resume-song:not([hidden]) {
 #resume-song small, #resume-song span { display: block; color: var(--muted) }
 #resume-song strong { display: block; margin: 3px 0; font: 600 1.25rem Georgia,serif }
 @media(min-width: 850px) {
-  body.browse #list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 16px }
+  body.browse #list-window { --columns: 3; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 16px }
 }
 
 /* Touch tablets, including Chromium versions without CSS Grid or flex gap. */
 @media (pointer:coarse) and (min-width: 680px) {
   body.browse aside { padding: 18px 22px }
-  body.browse #list { display: flex; flex-wrap: wrap; gap: 0; margin: 0 -6px }
+  body.browse #list-window { --columns: 2; display: flex; flex-wrap: wrap; gap: 0; margin: 0 -6px }
   body.browse .item { width: calc(50% - 12px); margin: 0 6px; min-width: 0; word-wrap: break-word }
   #search, #library-order, .song-actions button, #play-bar button, #play-controls button,
   #page-nav button, .setting-row button, #capo-fret, #toggle, #theme, #language {
@@ -1108,6 +1108,7 @@ body.browse #resume-song:not([hidden]) {
   .playing #score { min-width: 0; padding: 8px 22px }
 }
 @media (pointer:coarse) and (min-width: 950px) {
+  body.browse #list-window { --columns: 3 }
   body.browse .item { width: calc(33.333% - 12px) }
 }
 @supports not (gap: 1px) {
@@ -1197,4 +1198,37 @@ body.preview-mode > header, body.preview-mode > main { display: none }
   #play-controls { padding-inline: 6px }
   #play-controls label { gap: 3px }
   #play-controls output { min-width: 0 }
+}
+
+.library-title { gap: 6px }
+.library-title #count { margin-top: 2px }
+.library-title > div { min-width: 0 }
+#random-song, #ios-refresh, #update-notice {
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 600 .85rem system-ui,sans-serif; min-height: 44px;
+  color: var(--accent); border: 1px solid var(--edge); padding: 6px 10px;
+}
+#random-song svg { margin-right: 7px }
+#random-song:disabled { opacity: .45; cursor: default }
+#update-notice { width: 100%; background: var(--wash); margin: 4px 0 }
+#ios-access { align-items: center; margin-bottom: 6px }
+#ios-refresh { border: 0; text-decoration: underline; padding: 4px }
+#ios-message { flex-basis: 100%; padding: 4px 0 8px }
+#list-window { overflow-anchor: none; --columns: 1 }
+#list-window .item {
+  min-width: 0; padding: 5px 10px; overflow: hidden;
+  height: var(--row-height); text-overflow: ellipsis;
+}
+.item .song-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; max-height: 2.5em; overflow-wrap: anywhere;
+}
+.item small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px }
+.item .lyric-match { color: var(--accent); font-style: italic }
+body:not(.browse) .library-title h2 { font-size: 1.25rem }
+body:not(.browse) #random-song { padding-inline: 5px; font-size: .79rem }
+@media (max-width: 380px) {
+  .library-title h2 { font-size: 1.28rem }
+  #random-song { padding-inline: 5px; font-size: .79rem }
+  #random-song svg { margin-right: 3px }
 }

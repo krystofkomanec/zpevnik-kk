@@ -2,14 +2,16 @@
 
 [Open the songbook](https://krystofkomanec.github.io/zpevnik-kk/) · [Download for offline use](https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.html)
 
-Search by title or artist to see lyrics, chords and guitar fingerings. In **Play mode**, turn pages, use auto-scroll or follow the visual metronome. Each song remembers your text size, transposition and capo on this device.
+Search titles, artists and lyrics offline. You can type Czech without accents. Matches in titles and artists come first, followed by lyric snippets. **Random song** picks from the filtered list.
+
+In **Play mode**, tap the left or right third of the score to turn pages, use auto-scroll or follow the visual metronome. Each song remembers your text size, transposition and capo on this device.
 
 ## Offline use and updates
 
-- **iPhone or iPad:** [Open the songbook in Safari](https://krystofkomanec.github.io/zpevnik-kk/) and choose **Share → Add to Home Screen**. Enable **Open as Web App** if offered. Launch the new icon once while connected and wait for **Offline ready**. Library tools can share the web link. Downloaded HTML also includes a basic reader for file previews that disable scripts.
+- **iPhone or iPad:** [Open the songbook in Safari](https://krystofkomanec.github.io/zpevnik-kk/) and choose **Share → Add to Home Screen**. Enable **Open as Web App** if offered. Launch the new icon once while connected and wait for **Offline ready**. Tap **Refresh** to restore the saved copy while online. Library tools can share the web link. Downloaded HTML also includes a basic reader for file previews that disable scripts.
 - **Android app:** [Download Zpěvník KK for Android](https://github.com/krystofkomanec/zpevnik-kk/releases/latest/download/zpevnik-kk.apk) for fullscreen offline use. See [installation and startup instructions](android/README.md).
 - **Android or computer:** Download the offline file and open it in your browser. The songs are included.
-- For new songs, choose **Library tools → Check for updates**. To update a downloaded copy of the app itself, download the offline file again.
+- The public reader checks the version once when opened online. Searches stay on the device. It never polls for updates. For new songs, choose **Library tools → Check for updates**. To update a downloaded copy of the app itself, download the offline file again.
 
 ## Add a song or report a correction
 

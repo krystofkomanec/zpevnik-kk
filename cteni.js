@@ -84,7 +84,9 @@ function showLibrary(open){
  document.body.classList.toggle('browse',open);
  el('toggle').setAttribute('aria-expanded',String(open));
  if(open)el('list').scrollTop=libraryView.top||0;
+ drawLibrary();
  window.scrollTo(0,open?libraryView.page||0:songScroll);
+ scheduleLibrary();
 }
 function pushView(view){
  try{history.pushState({songbookView:view},'')}catch(ignore){}
@@ -158,8 +160,30 @@ function updateResume(){
  el('resume-artist').textContent=artistLabel(recent);
  button.onclick=function(){openSong(recent)};
 }
-// Rebuild only for new data, language or order. Typing reuses the rows.
-var libraryRows=[];
+// Keep the full text local. Build the lyric index lazily, once per song version.
+var lyricsBySong=new WeakMap();
+function searchable(value){
+ return fold(value).replace(/['’]/g,'').replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim();
+}
+function songLyrics(song){
+ if(lyricsBySong.has(song))return lyricsBySong.get(song);
+ var inTab=false,lines=[];
+ song.cho.split(/\r?\n/).forEach(function(line){
+  var d=directive(line);
+  if(d){
+   if(/^(start_of_tab|sot)$/.test(d[1]))inTab=true;
+   if(/^(end_of_tab|eot)$/.test(d[1]))inTab=false;
+   return;
+  }
+  if(!inTab && !/^\s*#/.test(line))lines.push(line.replace(/\[[^\]]*\]/g,''));
+ });
+ var text=lines.join(' ').replace(/\s+/g,' ').trim();
+ var result={text:text,key:searchable(text)};
+ lyricsBySong.set(song,result);
+ return result;
+}
+var libraryRows=[],matches=[],listBox=el('list'),listWindow=el('list-window');
+var listFrame=0,firstShown=-1,lastShown=-1,hasLyrics=false;
 function list(){
  updateResume();
  libraryRows=songs.filter(visible).map(function(song){
@@ -169,33 +193,98 @@ function list(){
  filterLibrary();
 }
 function libraryButton(row){
- var song=row.song,button=make('button',song.title,'item');
+ var song=row.song,button=make('button',undefined,'item');
+ button.appendChild(make('span',song.title,'song-name'));
  button.appendChild(make('small',row.artist));
  if(order.value!=='title')button.appendChild(make('small',formatLibraryDate(song)));
  button.dataset.file=song.file;
+ button.title=song.title+' · '+row.artist;
  button.onclick=function(){openSong(song,button)};
  return button;
 }
+// Keep a small cache across searches, but do not retain hundreds of detached buttons.
+var buttonCache=new Map();
+function rowButton(row){
+ var button=buttonCache.get(row);
+ if(!button)button=libraryButton(row);
+ buttonCache.delete(row);
+ buttonCache.set(row,button);
+ if(buttonCache.size>96)buttonCache.delete(buttonCache.keys().next().value);
+ var snippet=button.querySelector('.lyric-match');
+ if(row.snippet){
+  if(!snippet){snippet=make('small',undefined,'lyric-match');button.appendChild(snippet)}
+  snippet.textContent=row.snippet;
+ }else if(snippet)snippet.remove();
+ button.setAttribute('aria-current',String(row.song===current));
+ return button;
+}
+function drawLibrary(){
+ listFrame=0;
+ var browsing=document.body.classList.contains('browse');
+ if(!listBox.offsetWidth)return;
+ var style=getComputedStyle(listWindow);
+ var columns=Number(style.getPropertyValue('--columns'))||1;
+ var height=Math.ceil(parseFloat(style.fontSize)*(4.75+(order.value==='title'?0:1.25)+(hasLyrics?1.25:0)));
+ var top=browsing?-listBox.getBoundingClientRect().top:listBox.scrollTop;
+ var viewport=browsing?innerHeight:listBox.clientHeight;
+ var total=Math.ceil(matches.length/columns);
+ var start=Math.max(0,Math.min(total-1,Math.floor(top/height)-3));
+ var end=Math.min(total,Math.max(start+1,Math.ceil((top+viewport)/height)+3));
+ var first=start*columns,last=Math.min(matches.length,end*columns);
+ var geometry=columns+'-'+height;
+ if(first===firstShown && last===lastShown && listWindow.dataset.geometry===geometry)return;
+ listWindow.dataset.geometry=geometry;
+ listWindow.style.setProperty('--row-height',height+'px');
+ listWindow.style.paddingTop=start*height+'px';
+ listWindow.style.paddingBottom=(total-end)*height+'px';
+ // Leave overlapping buttons in place during a scroll, including the focused row.
+ while(listWindow.firstChild && firstShown<first){listWindow.removeChild(listWindow.firstChild);firstShown++}
+ while(listWindow.lastChild && lastShown>last){listWindow.removeChild(listWindow.lastChild);lastShown--}
+ if(!listWindow.firstChild)firstShown=lastShown=first;
+ for(var i=firstShown-1;i>=first;i--)listWindow.insertBefore(rowButton(matches[i]),listWindow.firstChild);
+ for(var j=lastShown;j<last;j++)listWindow.appendChild(rowButton(matches[j]));
+ firstShown=first;lastShown=last;
+}
+function scheduleLibrary(){
+ if(!listFrame)listFrame=requestAnimationFrame(drawLibrary);
+}
+window.addEventListener('scroll',scheduleLibrary,{passive:true});
+window.addEventListener('resize',scheduleLibrary);
+listBox.addEventListener('scroll',scheduleLibrary,{passive:true});
+el('library-tools').addEventListener('toggle',scheduleLibrary);
+if(window.ResizeObserver)new ResizeObserver(scheduleLibrary).observe(el('library'));
 function filterLibrary(){
- var box=el('list'),top=box.scrollTop;
- var query=fold(el('search').value.trim());
- var rows=document.createDocumentFragment(),count=0;
- box.textContent='';
+ var query=fold(el('search').value.trim()),phrase=searchable(query);
+ var titles=[],lyrics=[];
  libraryRows.forEach(function(row){
-  if(row.search.indexOf(query)<0)return;
-  if(!row.button)row.button=libraryButton(row);
-  var active=String(row.song===current);
-  if(row.button.getAttribute('aria-current')!==active)row.button.setAttribute('aria-current',active);
-  rows.appendChild(row.button);
-  count++;
+  row.snippet='';
+  if(row.search.indexOf(query)>=0){titles.push(row);return}
+  if(!phrase)return;
+  var lyric=songLyrics(row.song),index=lyric.key.indexOf(phrase);
+  if(index<0)return;
+  var start=Math.max(0,index-12);
+  row.snippet=(start?'…':'')+lyric.text.slice(start,start+90);
+  lyrics.push(row);
  });
- box.appendChild(rows);
- box.scrollTop=top;
+ hasLyrics=lyrics.length>0;
+ matches=titles.concat(lyrics);
+ var count=matches.length;
  var noun=count===1?' skladba':(count>=2&&count<=4?' skladby':' skladeb');
  el('count').textContent=count+t(noun,count===1?' song':' songs');
+ el('random-song').disabled=!count;
  el('empty-search').hidden=count!==0;
  el('clear-search').hidden=!query;
+ listBox.scrollTop=0;
+ listWindow.textContent='';
+ firstShown=lastShown=-1;
+ drawLibrary();
+ scheduleLibrary();
 }
+el('random-song').onclick=function(){
+ if(!matches.length)return;
+ var choices=matches.length===1?matches:matches.filter(function(row){return row.song!==current});
+ openSong(choices[Math.floor(Math.random()*choices.length)].song);
+};
 el('clear-search').onclick=function(){
  el('search').value='';
  filterLibrary();
@@ -211,11 +300,11 @@ function openSong(s,button){
  songScroll=0;current=s;loadSongSettings();
  var active=el('list').querySelector('[aria-current="true"]');
  if(active)active.setAttribute('aria-current','false');
- if(!button)button=Array.from(el('list').children).find(function(row){return row.dataset.file===s.file});
+ if(!button)button=Array.from(listWindow.children).find(function(row){return row.dataset.file===s.file});
  if(button)button.setAttribute('aria-current','true');
  save('last-opened',songKey(s));updateResume();
  document.body.classList.remove('browse');
- el('toggle').setAttribute('aria-expanded','false');render();window.scrollTo(0,0);rememberLibrary();
+ el('toggle').setAttribute('aria-expanded','false');render();window.scrollTo(0,0);scheduleLibrary();rememberLibrary();
 }
 function note(n,lang){
  var m=/^([A-H])(is|es|s(?!us)|#|b|♭|♯)?$/.exec(n);if(!m)return null;
@@ -1044,6 +1133,41 @@ function startHold(e){
  holdTimer=setTimeout(function(){openReport(r)},550);
 }
 var scoreBox=el('score');
+// The outer thirds of the score turn pages. Leave the centre and controls alone.
+var tapStart=null,lastTouch=0;
+function beginPageTap(e){
+ tapStart=null;
+ if(!document.body.classList.contains('playing') || selectedLine ||
+    e.target.closest('button,a,input,select,textarea,summary,details,[contenteditable=true]'))return;
+ if(e.touches ? e.touches.length!==1 : (e.button!==0 || Date.now()-lastTouch<700))return;
+ var p=e.touches?e.touches[0]:e;
+ tapStart={x:p.clientX,y:p.clientY,top:scoreBox.scrollTop,time:Date.now()};
+}
+function cancelPageTap(){tapStart=null}
+function movedPageTap(p){
+ return Math.abs(p.clientX-tapStart.x)+Math.abs(p.clientY-tapStart.y)>12;
+}
+function endPageTap(e){
+ if(e.changedTouches)lastTouch=Date.now();
+ if(!tapStart)return;
+ var p=e.changedTouches?e.changedTouches[0]:e;
+ var valid=Date.now()-tapStart.time<400 && !movedPageTap(p) &&
+  Math.abs(scoreBox.scrollTop-tapStart.top)<3 && !selectedLine && !pinch;
+ cancelPageTap();
+ if(!valid || !document.body.classList.contains('playing') || !window.getSelection().isCollapsed)return;
+ var rect=scoreBox.getBoundingClientRect(),x=(p.clientX-rect.left)/rect.width;
+ if(x<1/3 || x>2/3)turnPage(x<1/3?-1:1);
+}
+scoreBox.addEventListener('touchstart',beginPageTap,{passive:true});
+scoreBox.addEventListener('touchmove',function(e){
+ if(tapStart && (e.touches.length!==1 || movedPageTap(e.touches[0])))cancelPageTap();
+},{passive:true});
+scoreBox.addEventListener('touchcancel',cancelPageTap);
+scoreBox.addEventListener('touchend',endPageTap);
+scoreBox.addEventListener('mousedown',beginPageTap);
+scoreBox.addEventListener('mouseup',endPageTap);
+scoreBox.addEventListener('mouseleave',cancelPageTap);
+
 scoreBox.addEventListener('touchstart',startHold);
 scoreBox.addEventListener('touchmove',function(e){var p=e.touches[0];if(Math.abs(p.clientX-holdX)+Math.abs(p.clientY-holdY)>12)cancelHold()});
 ['touchend','touchcancel'].forEach(function(type){scoreBox.addEventListener(type,cancelHold)});
@@ -1097,15 +1221,20 @@ el('small').onclick=function(){resize(-2)};el('big').onclick=function(){resize(2
 el('up').onclick=function(){setPitch(shift+1)};el('down').onclick=function(){setPitch(shift-1)};el('pitch').onclick=function(){setPitch(0)};
 var cacheKey='zpevnik.library.v1';
 function validateLibrary(data){
- if(!data || data.schema!==1 || typeof data.version!=='number' || data.version<1 ||
-    data.version%1!==0 || !Array.isArray(data.songs) || !Array.isArray(data.catalog))throw Error('format');
+ if(!data || data.schema!==1 || !Number.isSafeInteger(data.version) || data.version<1 ||
+    !Array.isArray(data.songs) || !data.songs.length || !Array.isArray(data.catalog))throw Error('format');
  if(!data.songs.every(function(s){return s && typeof s.title==='string' && typeof s.artist==='string' &&
     typeof s.file==='string' && s.file.length>0 &&
+    ['sourceDate','sourceTimestamp','addedAt','lang','lyricsLanguage'].every(function(key){
+     return s[key]===undefined || typeof s[key]==='string';
+    }) &&
+    (s.tabImages===undefined || (s.tabImages && typeof s.tabImages==='object' &&
+     Object.keys(s.tabImages).every(function(key){return typeof s.tabImages[key]==='string'}))) &&
     (s.id===undefined || (typeof s.id==='string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(s.id))) &&
     (s.legacyFiles===undefined || (Array.isArray(s.legacyFiles) &&
      s.legacyFiles.every(function(file){return typeof file==='string' && file.length>0}))) && typeof s.cho==='string' && s.cho.length>0 &&
     (!s.changes || (Array.isArray(s.changes) && s.changes.every(function(c){
-     return c && typeof c.author==='string' && typeof c.revision==='number' && isFinite(Date.parse(c.date));
+     return c && typeof c.author==='string' && typeof c.revision==='number' && typeof c.date==='string' && isFinite(Date.parse(c.date));
     })))}) ||
     new Set(data.songs.map(songKey)).size!==data.songs.length ||
     new Set(data.songs.map(function(s){return s.file})).size!==data.songs.length ||
@@ -1130,6 +1259,8 @@ function updateMessage(cs,en){
 }
 function installLibrary(data){
  validateLibrary(data);
+ if(startupCheck){startupCheck.abort();startupCheck=null}
+ el('update-notice').hidden=el('update-app').hidden;
  el('update-library').hidden=true;
  if(data.version<=libraryVersion){
   el('update-fallback').hidden=true;
@@ -1151,7 +1282,19 @@ el('private-update').onclick=function(){
 };
 el('check-library').onclick=function(){requestLibrary(true)};
 el('update-library').onclick=function(){requestLibrary(false)};
-function requestLibrary(check){
+el('update-notice').onclick=function(){
+ el('library-tools').open=true;
+ el('update-status').scrollIntoView({block:'center'});
+};
+var startupCheck=null;
+if(!privateRepository)el('private-access').hidden=true;
+function checkOnce(){
+ if(privateRepository || navigator.onLine===false)return;
+ requestLibrary(true,true);
+}
+function requestLibrary(check,automatic){
+ if(startupCheck){startupCheck.abort();startupCheck=null}
+
  lastWasCheck=check;
  function accessRequired(cs,en){
   el('update-fallback').hidden=false;
@@ -1166,17 +1309,21 @@ function requestLibrary(check){
  function busy(value){
   el('check-library').disabled=value;el('update-library').disabled=value;el('private-update').disabled=value;
  }
- busy(true);
- if(check)el('update-library').hidden=true;
- updateMessage(check?'Kontroluji verzi knihovny…':'Stahuji skladby…',check?'Checking library version…':'Downloading songs…');
+ if(!automatic){
+  busy(true);
+  if(check)el('update-library').hidden=true;
+  updateMessage(check?'Kontroluji verzi knihovny…':'Stahuji skladby…',check?'Checking library version…':'Downloading songs…');
+ }
  var request=new XMLHttpRequest();
+ if(automatic)startupCheck=request;
  function failed(){
+  if(automatic){startupCheck=null;return}
   busy(false);el('update-fallback').hidden=false;
   updateMessage('Aktuálnost nelze ověřit. Místní verze: '+libraryVersion+'. Zkontroluj připojení nebo otevři možnosti níže.',
    'Could not verify the latest version. Local version: '+libraryVersion+'. Check your connection or use the options below.');
  }
  request.onload=function(){
-  busy(false);
+  if(automatic)startupCheck=null;else busy(false);
   if(sessionToken && [401,403,404].indexOf(request.status)>=0){
    sessionToken='';
    accessRequired('GitHub přístup odmítl. Ověř, že token má pro tento repozitář oprávnění Contents: Read.',
@@ -1187,15 +1334,18 @@ function requestLibrary(check){
   try{
    var data=JSON.parse(request.responseText);
    if(!check){installLibrary(data);return}
-   if(typeof data.version!=='number'||data.version<1||data.version%1!==0)throw Error('version');
+   if(!Number.isSafeInteger(data.version)||data.version<1)throw Error('version');
    var differentApp=typeof data.appBuild==='string' && data.appBuild!==appBuild;
-   el('update-app').hidden=!differentApp;
    var newer=data.version>libraryVersion;
+   if(automatic && !newer && !differentApp)return;
+   el('update-notice').hidden=!newer && !differentApp;
+   el('update-app').hidden=!differentApp || (isAppleTouch && hosted);
    el('update-library').hidden=!newer;el('update-fallback').hidden=true;
    var versions=t('Místní verze ','Local version ')+libraryVersion+t(' · GitHub ',' · GitHub ')+data.version;
    updateMessage((newer?'Je dostupná aktualizace. ':'Data jsou aktuální. ')+versions,
     (newer?'Update available. ':'Library is up to date. ')+versions);
-   if(differentApp)el('update-status').textContent+=t(' Je k dispozici jiné vydání aplikace.',' A different app build is available.');
+   if(differentApp && isAppleTouch && hosted)el('update-status').textContent+=t(' Klepni na Obnovit.',' Tap Refresh.');
+   else if(differentApp)el('update-status').textContent+=t(' Je k dispozici jiné vydání aplikace.',' A different app build is available.');
   }catch(error){failed()}
  };
  request.onerror=request.ontimeout=failed;
@@ -1206,7 +1356,8 @@ function requestLibrary(check){
   request.setRequestHeader('Accept','application/vnd.github.raw+json');
   request.setRequestHeader('Authorization','Bearer '+sessionToken);
  }
- request.timeout=20000;request.send();
+ request.timeout=automatic?6000:20000;
+ try{request.send()}catch(error){failed()}
 }
 el('update-file').onchange=function(){
  var input=this,file=input.files[0];if(!file)return;
@@ -1236,7 +1387,10 @@ if(isAppleTouch && hosted){
    if(error.name!=='AbortError')window.prompt(t('Odkaz na zpěvník','Songbook link'),new URL('./',location.href).href);
   });
  };
- if(!('serviceWorker' in navigator))iosStatus(false);
+ if(!('serviceWorker' in navigator)){
+  iosStatus(false);
+  el('ios-refresh').onclick=function(){location.reload()};
+ }
 }
 indexSongSettings();translatePage();theme();
 el('search').value=libraryView.query;
@@ -1254,22 +1408,70 @@ if(!startHome && initialView==='play')playMode(true);
 if(!startHome && history.state && Number.isInteger(history.state.reportLine)){
  openReport(el('score').querySelector('[data-source-line="'+history.state.reportLine+'"]'),true);
 }
+checkOnce();
 if(hosted && 'serviceWorker' in navigator && location.hostname!=='appassets.androidplatform.net'){
- // Check the cache itself so a failed first install never claims offline readiness.
+ var cacheName='kk-songbook-offline-v1',cacheUrl=new URL('./index.html',location.href).href;
+ function offlineReady(ready){
+  el('offline-ready').hidden=isAppleTouch || !ready;
+  if(isAppleTouch)iosStatus(ready);
+ }
  function checkOffline(){
-  return caches.match(new URL('./index.html',location.href).href,{cacheName:'kk-songbook-offline-v1'}).then(function(saved){
-   var ready=!!(saved && saved.ok);
-   el('offline-ready').hidden=isAppleTouch || !ready;
-   if(isAppleTouch)iosStatus(ready);
+  return Promise.resolve().then(function(){
+   return caches.match(cacheUrl,{cacheName:cacheName});
+  }).then(function(saved){
+   return !!(saved && saved.ok);
+  }).catch(function(){return false});
+ }
+ function readyWorker(){
+  return navigator.serviceWorker.register('./sw.js').then(function(registration){
+   if(registration.active)return registration;
+   return new Promise(function(resolve,reject){
+    var worker=registration.installing || registration.waiting;
+    if(worker)worker.addEventListener('statechange',function(){
+     if(worker.state==='redundant')reject(Error('Install failed'));
+    });
+    navigator.serviceWorker.ready.then(resolve,reject);
+   });
   });
  }
- navigator.serviceWorker.register('./sw.js').then(function(registration){
-  if(registration.installing)registration.installing.addEventListener('statechange',function(){
-   if(this.state==='redundant' && isAppleTouch)iosStatus(false);
+ function withDeadline(promise){
+  return new Promise(function(resolve,reject){
+   var timer=setTimeout(function(){reject(Error('Timed out'))},15000);
+   promise.then(function(value){clearTimeout(timer);resolve(value)},function(error){clearTimeout(timer);reject(error)});
   });
-  return navigator.serviceWorker.ready;
- }).then(checkOffline).catch(function(){
-  checkOffline().catch(function(){if(isAppleTouch)iosStatus(false)});
+ }
+ function iosMessage(cs,en){
+  var message=el('ios-message');
+  message.dataset.cs=cs;message.dataset.en=en;
+  message.textContent=t(cs,en);message.hidden=false;
+ }
+ var refreshButton=el('ios-refresh');
+ function refreshReader(){
+  if(refreshButton.disabled)return;
+  refreshButton.disabled=true;
+  iosMessage('Obnovuji zpěvník…','Refreshing songbook…');
+  var channel=new MessageChannel();
+  withDeadline(readyWorker().then(function(registration){
+   return new Promise(function(resolve,reject){
+    channel.port1.onmessage=function(event){if(event.data.ok)resolve(event.data);else reject(Error('Refresh failed'))};
+    registration.active.postMessage('refresh-songbook',[channel.port2]);
+   });
+  })).then(function(info){
+   offlineReady(true);
+   if(info.build!==appBuild || info.version>libraryVersion){location.reload();return}
+   iosMessage('Offline kopie je aktuální.','Offline copy is up to date.');
+  }).catch(function(){
+   return checkOffline().then(function(ready){
+    offlineReady(ready);
+    if(ready)iosMessage('Obnovení se nezdařilo. Uložená kopie zůstává dostupná.','Refresh failed. Your saved copy is still available.');
+    else iosMessage('Zkontroluj připojení a volné místo. Pak klepni na Obnovit.','Check your connection and free space, then tap Refresh.');
+   });
+  }).then(function(){channel.port1.close();refreshButton.disabled=false});
+ }
+ refreshButton.onclick=refreshReader;
+ withDeadline(readyWorker()).then(checkOffline,checkOffline).then(function(ready){
+  offlineReady(ready);
+  if(isAppleTouch && !ready && navigator.onLine!==false)refreshReader();
  });
 }
 })();

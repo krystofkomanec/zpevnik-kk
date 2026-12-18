@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-let server, url;
+let server, url, incomplete=false;
 const assets = new Map([
   ['index.html', 'text/html; charset=utf-8'],
   ['sw.js', 'application/javascript'],
@@ -14,6 +14,7 @@ test.beforeAll(async () => {
   server = http.createServer(async (req, res) => {
     const file = req.url.split('?')[0].replace(/^\/zpevnik-kk\//, '') || 'index.html';
     if (!assets.has(file)) return res.writeHead(404).end();
+    if(incomplete && file==='index.html')return res.writeHead(200,{'Content-Type':'text/html'}).end('<html>Incomplete');
     const dir = file === 'index.html' ? '..' : '../app';
     const data = await fs.readFile(path.join(__dirname, dir, file));
     res.writeHead(200, {'Content-Type':assets.get(file)}).end(data);
@@ -84,4 +85,33 @@ test('Home Screen mode keeps the score awake and releases the lock on exit', asy
   }
   await page.locator('#exit-play').tap();
   await expect.poll(() => page.evaluate(() => window.held)).toBe(false);
+});
+
+test('Refresh restores an evicted copy and keeps it when connectivity drops',async({page,context})=>{
+  await page.goto(url);
+  await expect(page.locator('#ios-status')).toHaveClass(/ready/);
+  await page.evaluate(()=>caches.delete('kk-songbook-offline-v1'));
+  await page.locator('#ios-refresh').tap();
+  await expect(page.locator('#ios-message')).toContainText('aktuální');
+  await context.setOffline(true);
+  await page.locator('#ios-refresh').tap();
+  await expect(page.locator('#ios-message')).toContainText('zůstává dostupná');
+  await page.reload();
+  await expect(page.locator('#ios-status')).toHaveClass(/ready/);
+  await expect(page.locator('#random-song')).toBeVisible();
+});
+
+test('an incomplete download cannot displace the cached reader',async({page,context})=>{
+  await page.goto(url);
+  await expect(page.locator('#ios-status')).toHaveClass(/ready/);
+  incomplete=true;
+  try {
+    await page.locator('#ios-refresh').tap();
+    await expect(page.locator('#ios-message')).toContainText('zůstává dostupná');
+    await page.reload();
+    await expect(page.locator('#list .item').first()).toBeVisible();
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('#ios-status')).toHaveClass(/ready/);
+  } finally {incomplete=false}
 });

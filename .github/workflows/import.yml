@@ -15,9 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          persist-credentials: false
           fetch-depth: 0
       - name: Install PDF and OCR tools
         run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils tesseract-ocr-eng tesseract-ocr-ces
@@ -30,13 +31,13 @@ jobs:
         run: python3 tools/build.py
       - name: Check arrangements
         run: python3 tools/check_arrangements.py
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: npm
       - name: Verify the built reader before publishing
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npx playwright install --with-deps chromium
           npm test
       - name: Check Android integration and install build tools
@@ -50,13 +51,15 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: ./android/release.ps1
       - name: Save converted songs
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- ARRANGEMENT-CHECKS.md ChordPro tools/imports.json library.json version.json README.md knihovna.js index.html
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh the offline song library'
-            git push origin HEAD:main
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
           fi
       - name: Publish downloadable files
         env:
@@ -70,7 +73,7 @@ jobs:
         run: |
           mkdir web
           cp index.html app/sw.js app/apple-touch-icon.png app/manifest.webmanifest web/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: web
   deploy:
@@ -84,4 +87,4 @@ jobs:
       url: ${{ steps.site.outputs.page_url }}
     steps:
       - id: site
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

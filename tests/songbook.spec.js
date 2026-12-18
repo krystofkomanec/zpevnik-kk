@@ -56,7 +56,8 @@ function chordLabels(page) {
 test('search, language filtering, and Czech transposition of both roots and basses', async ({page}) => {
   const errors = await openOffline(page);
   const builtCount = JSON.parse(await fs.readFile(path.join(__dirname, '..', 'version.json'), 'utf8')).count;
-  await expect(page.locator('#list .item')).toHaveCount(builtCount);
+  await expect(page.locator('#count')).toContainText(String(builtCount));
+  expect(await page.locator('#list .item').count()).toBeLessThan(40);
   await install(page, [englishSong, czechSong]);
   await expect(chordLabels(page)).toHaveText(['H', 'B', 'D/F#', 'Am/E']);
   await page.locator('#song-settings-button').click();
@@ -401,7 +402,10 @@ test('tablet Back returns to the song and then the same library position', async
   await openOffline(page);
   await page.locator('#toggle').click();
   await page.locator('#search').fill('a');
-  const row=page.locator('#list .item').nth(30);
+  await page.evaluate(()=>window.scrollTo(0,document.querySelector('#list').offsetTop+28*document.querySelector('.item').offsetHeight));
+  await expect.poll(()=>page.locator('#list-window').evaluate(node=>parseInt(node.style.paddingTop))).toBeGreaterThan(0);
+  const file=await page.locator('#list .item').nth(5).getAttribute('data-file');
+  const row=page.locator('#list .item[data-file="'+file+'"]');
   await row.scrollIntoViewIfNeeded();
   const position=await page.evaluate(()=>scrollY);
   await row.click();
@@ -575,4 +579,99 @@ test.describe('older 16:10 Android tablet', () => {
     expect(await page.locator('#score').evaluate(score => score.scrollWidth<=score.clientWidth)).toBe(true);
     expect(errors).toEqual([]);
   });
+});
+
+test('Czech lyrics, artist and title searches ignore accents and exclude directives and tabs',async ({page})=>{
+  await openOffline(page);
+  await install(page,[englishSong,{...czechSong,cho:
+    '{comment: signingtest}\n# signingtest\n{start_of_tab}\nsigningtest\n{end_of_tab}\n[H]Prv[G]ní, druhý\n[Am]třetí\n'}]);
+  const search=page.locator('#search');
+  for(const query of ['prilis zlutoucky kun','ceska kapela','prvni druhy treti','PRVNÍ DRUHY']){
+    await search.fill(query);
+    await expect(page.locator('#list .item')).toHaveCount(1);
+    await expect(page.locator('#list .item')).toContainText(czechSong.title);
+  }
+  await expect(page.locator('.lyric-match')).toContainText('První, druhý třetí');
+  await search.fill('signingtest');
+  await expect(page.locator('#random-song')).toBeDisabled();
+  await search.fill('druhy treti');
+  await page.locator('#random-song').click();
+  await expect(page.locator('#title')).toHaveText(czechSong.title);
+  await search.clear();
+  await page.locator('#random-song').click();
+  await expect(page.locator('#title')).toHaveText(englishSong.title);
+  await page.locator('#language').click();
+  await page.locator('#random-song').click();
+  await expect(page.locator('#title')).toHaveText(englishSong.title);
+});
+
+test('one automatic version request on online open, no automatic song downloads',async ({page,context})=>{
+  let requests=[];
+  await page.route(/^https?:/,route=>{
+    requests.push(route.request().url());
+    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{version:99999}});
+  });
+  await page.goto(offlineFile);
+  if(await page.evaluate(()=>window.privateRepository)){
+    expect(requests).toEqual([]);
+    return;
+  }
+  await expect(page.locator('#update-notice')).toBeVisible();
+  await page.locator('#update-notice').click();
+  await expect(page.locator('#update-library')).toBeVisible();
+  await page.locator('#random-song').click();
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toContain('/version.json?');
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('#update-notice')).toBeHidden();
+  expect(requests).toHaveLength(1);
+});
+
+test.describe('touch play and long libraries',()=>{
+  test.use({viewport:{width:390,height:700},isMobile:true,hasTouch:true});
+  test('window covers the end of the library, then search starts at the top',async({page})=>{
+    await page.context().setOffline(true);
+    await page.goto(offlineFile);
+    await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+    const last=await page.evaluate(()=>songs[songs.length-1].file);
+    await expect(page.locator('#list .item').last()).toHaveAttribute('data-file',last);
+    await expect(page.locator('#list .item').last()).toBeInViewport();
+    expect(await page.locator('#list .item').count()).toBeLessThan(25);
+    await page.locator('#search').fill('500 mil');
+    await expect(page.locator('#list .item').first()).toBeInViewport();
+  });
+  test('outer score thirds turn just one page while centre taps and swipes do not',async({page})=>{
+    await openOffline(page);
+    await page.locator('#play').tap();
+    const box=await page.locator('#score').boundingBox();
+    const tap=x=>page.touchscreen.tap(box.x+x*box.width,box.y+box.height*.52);
+    const count=page.locator('#page-count');
+    await expect(page.locator('#next-page')).toBeEnabled();
+    await tap(.9);
+    await expect(count).toHaveText(/^Strana 2 z /);
+    await tap(.5);
+    await expect(count).toHaveText(/^Strana 2 z /);
+    await tap(.1);
+    await expect(count).toHaveText(/^Strana 1 z /);
+    await page.locator('#score').evaluate(score=>{
+      for(const [type,y] of [['touchstart',120],['touchmove',160],['touchend',120]]){
+        const touch=new Touch({identifier:1,target:score,clientX:340,clientY:y});
+        score.dispatchEvent(new TouchEvent(type,{bubbles:true,touches:type==='touchend'?[]:[touch],changedTouches:[touch]}));
+      }
+    });
+    await expect(count).toHaveText(/^Strana 1 z /);
+  });
+});
+
+test('invalid update metadata never replaces the working offline library',async({page})=>{
+  const errors=await openOffline(page);
+  await install(page,[englishSong]);
+  await page.locator('#library-order').selectOption('source');
+  await upload(page,'#update-file',library([{...czechSong,sourceTimestamp:123}],10001));
+  await expect(page.locator('#update-status')).toContainText('nepodařilo načíst');
+  await page.reload();
+  await expect(page.locator('#list .item')).toContainText(englishSong.title);
+  expect(errors).toEqual([]);
 });
