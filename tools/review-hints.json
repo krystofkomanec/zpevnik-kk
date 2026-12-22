@@ -6,7 +6,7 @@
     }
   },
   "All Time Low - Therapy.cho": {
-    "hash": "0099d7a23d7d309737218c546ac9435a6cc608c571f0839274626c7c914f17d9",
+    "hash": "c643e1095ed572b4d41fbe1dcb47afb0b4d620c7d75012904fb7fe485bd8a0cc",
     "lines": {
       "17": "plain"
     }
@@ -21,14 +21,14 @@
     }
   },
   "Biffy Clyro - God And Satan.cho": {
-    "hash": "88f37befc6120676ba47aaaf31f380d58c08415967bf72b78483f333dc5597d4",
+    "hash": "ba8fdea4f7d73e81817c46caff2b033dd6ae94445d53a4d30d7b4b9a5e095903",
     "lines": {
       "5": "notation",
       "12": "ocr",
       "18": "ocr",
       "25": "ocr",
       "31": "ocr",
-      "70": "notation"
+      "74": "notation"
     }
   },
   "Bob Dylan - Blowin’ in the Wind.cho": {
@@ -67,7 +67,7 @@
     }
   },
   "Cage the Elephant - Cigarette Daydreams.cho": {
-    "hash": "bd3d398a379001202aae3fe0c7d42aec26b89876487dda33c814bdecb9dc2799",
+    "hash": "532201f921aa02208d97789cdd9765e84eee5ee739c19544fec94f653f601bd2",
     "lines": {
       "12": "gap"
     }
@@ -290,20 +290,20 @@
     }
   },
   "Glass Animals - Heat Waves.cho": {
-    "hash": "e534873ba5e7e43e0f0dac85dd406fd8f2df49bc6355700c7faccfc3dad7ae57",
+    "hash": "d124c8fe9f72e493cb2c6f69037c2e29a61874bb4430b61a28f0e1e93615bf2e",
     "lines": {
-      "56": "notation",
-      "77": "notation",
-      "79": "notation"
+      "57": "notation",
+      "79": "notation",
+      "81": "notation"
     }
   },
   "Glen Hansard & Markéta Irglová - Falling Slowly.cho": {
-    "hash": "3612996c939100af75af4dcd834aa0bd09ddf6655ff26299e6629a62c16ec972",
+    "hash": "0629f6ff64f274d6116b20d2b198424a01a7897c9ee1d87cc4e8109e9127befc",
     "lines": {
       "9": "placement",
       "20": "placement",
       "30": "placement",
-      "45": "harmony"
+      "46": "harmony"
     }
   },
   "Goo Goo Dolls - Iris.cho": {
@@ -535,13 +535,13 @@
     }
   },
   "Jelen - Jelen.cho": {
-    "hash": "04654b1ab11cbd7869b624b650574d2da6efed69f77cf82ce947fc2bf9e21dc6",
+    "hash": "05b45fc06db5b3e314ece59cd3cfcb317247bab85f80eace1b6ce75cc1ea91e6",
     "lines": {
       "6": "placement",
       "8": "placement",
       "10": "placement",
-      "18": "harmony",
-      "34": "harmony"
+      "19": "harmony",
+      "36": "harmony"
     }
   },
   "Jelen - Magdaléna.cho": {
@@ -693,9 +693,9 @@
     }
   },
   "Kryštof - Ženy.cho": {
-    "hash": "23d09e9315feaf2b48d281d7a0f707c1643745d69e83be34b6826a536cd99726",
+    "hash": "4532a26b221395f001d71f9630e3bc33db655c729811016ab82b3a1149757ad3",
     "lines": {
-      "18": "variant"
+      "22": "variant"
     }
   },
   "Lou Reed - Perfect Day.cho": {
@@ -909,7 +909,7 @@
     }
   },
   "Mňága & Žďorp - Na stanici polární.cho": {
-    "hash": "05c8014ed4f66c86ca4f3a200f17ebcb71e8014c3a2253afee040c2b2aed8658",
+    "hash": "194044c01546a2cde7233d699841f28edc7c19871dd93e1204aa475fa80a942b",
     "lines": {
       "24": "harmony",
       "32": "harmony"
@@ -971,7 +971,7 @@
     }
   },
   "Nirvana - Where Did You Sleep Last Night (Acoustic).cho": {
-    "hash": "4f13c38388f2e3be37e6647ffe5e11cf74464566222e37b65c8578de5e0cc325",
+    "hash": "8487205fed87389855c1f1bd5e39c04ca20389ea8f7012682e16757b7fb46334",
     "lines": {
       "34": "notation"
     }
@@ -1074,7 +1074,7 @@
     }
   },
   "Passenger - Let Her Go.cho": {
-    "hash": "5e207bfb025cd83c5d22824cc0db50b9f6be1ac1db1d199e3336f29a1d63369d",
+    "hash": "3b620d7152fc2a5dc26fdd9d5281344642478d5978e5e4c6f5d64a7a861ee205",
     "lines": {
       "14": "plain"
     }
@@ -1106,7 +1106,7 @@
     }
   },
   "Pink Floyd - Comfortably Numb.cho": {
-    "hash": "d02c94a9320f6d3614ebd3403e111e98bb5a81c459a01ce182a551b50bbb2277",
+    "hash": "0b680ef5cfc092ed9c08d948b4ca9a76b5b9792860a82a85b38c301efaa7e1c7",
     "lines": {
       "32": "gap",
       "42": "ocr",
@@ -1245,23 +1245,23 @@
     }
   },
   "Simple Plan - Welcome To My Life.cho": {
-    "hash": "229cf38c46cce0a7c95cd1865d68dc962e8ca699ad20764cf81d32db26dc9fcf",
+    "hash": "e729888f320dcc28643986d76568974801ed28768ad17dfea6ae2ac346faca10",
     "lines": {
       "56": "placement"
     }
   },
   "Skillet - Lucy.cho": {
-    "hash": "4e8ef3442184e3462df774431995e58f5277d550553ba34e955ab6518e5f0c0b",
+    "hash": "cc0b68c169ad11139b2e33508f28c992a2d677fc0406176617a114b6bb15030e",
     "lines": {
-      "35": "ocr"
+      "36": "ocr"
     }
   },
   "Spirituál kvintet - Batalion.cho": {
-    "hash": "b969b580b0499924fd04169fe80cb850f383aa9d238e309aff755bafe7f73b19",
+    "hash": "4b17cd3890209c1e3fcc8aa20123fceed24933ef5809099507310897202c1aa1",
     "lines": {
       "10": "placement",
       "24": "placement",
-      "32": "placement"
+      "33": "placement"
     }
   },
   "Spirituál kvintet - Bim bam.cho": {
@@ -1701,13 +1701,13 @@
     }
   },
   "Traband - O malém rytíři.cho": {
-    "hash": "65bb189a796d91d5b94905e8707bdb916fd3737dc7e4d25b26e81c540d00e22e",
+    "hash": "0071838cd0eb337545dc88eaf0b835f6ec913371aada4d62f8881b99cbaa40f7",
     "lines": {
-      "16": "placement",
-      "22": "placement",
-      "28": "placement",
-      "34": "placement",
-      "40": "placement"
+      "17": "placement",
+      "24": "placement",
+      "31": "placement",
+      "38": "placement",
+      "45": "placement"
     }
   },
   "Traband - Panenka Bárbí & Málborou men.cho": {
@@ -2255,10 +2255,10 @@
     }
   },
   "twenty one pilots - Heathens.cho": {
-    "hash": "63be9023931322994f1c641792d4941400f8e290da33258ef1172ad3c51bbfbf",
+    "hash": "753bbb2c1eaf2702eb1748f3cdbc535f03a3f9abbf5a8017d6d1013b6a540c88",
     "lines": {
-      "40": "plain",
-      "41": "plain"
+      "41": "plain",
+      "42": "plain"
     }
   },
   "Čechomor - Gorale.cho": {
@@ -2308,6 +2308,18 @@
     "lines": {
       "45": "placement",
       "59": "placement"
+    }
+  },
+  "Keane - Dirt.cho": {
+    "hash": "b8f586582d85e1b460f154fa8d464a58d3b40ce92110874096a906b7a54838d5",
+    "lines": {
+      "56": "ocr"
+    }
+  },
+  "Simple Plan - Perfect Acoustic.cho": {
+    "hash": "5088b9a34a7fe5ab86a15c3445f1e1202152b90eb369bd7668f0429d7f1ff270",
+    "lines": {
+      "72": "variant"
     }
   }
 }

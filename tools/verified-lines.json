@@ -21,6 +21,9 @@
   "Karel Kryl - Anděl.cho": {
     "transition:0c4633f401460319e9bf44858e51a45906f1826cc1645c91bfa2abff2d464fdc": "The four-chord link moved under II. Both verses have the same spelling of jsme. The garbled Bmi cluster has been replaced with the C Ami G7 C ending."
   },
+  "Kryštof - Ženy.cho": {
+    "transition:71562c13d3ef500deb4067746d6305c49a16756f211d305dfe012d0eb5580b0b": "Labeled verse boundaries around instrumental charts. The grids now fall under named sections instead of the unnamed opening. All rows except headings and blank lines are identical and in the same order."
+  },
   "Lady Gaga & Bradley Cooper - Shallow.cho": {
     "5b0f6dcbc40937f272c671ce67e03378649daccc1fd68e3c181a7db0456adcdd": "The bridge sustains one sung vowel across these chords."
   },
@@ -32,6 +35,9 @@
   },
   "Lufťáci - Nebeskej dostih.cho": {
     "transition:eb546c80830b8434f7960a75cf8384ec354ff934dd00c573031622bee6140acd": "The repeated text after the cadence consisted of malformed chord names and an OCR copyright sign. Converted them to bracketed chords."
+  },
+  "MIG 21 - Hurá!.cho": {
+    "transition:43a47c6267160a33399504d337e27cf2cf3c17465c7cbaa94b18efc62ae3d103": "Labeled verse boundaries around instrumental charts. The grids now fall under named sections instead of the unnamed opening. All rows except headings and blank lines are identical and in the same order."
   },
   "Michal Braxatoris - Na Bíledni.cho": {
     "transition:ecdf3a857a2d7f3cfc3402238470c497dbe9de97cfa8c3ad5a0a2d613f1f213d": "The Hmi D A E and D A E grids are distributed inline through the verses and refrains."

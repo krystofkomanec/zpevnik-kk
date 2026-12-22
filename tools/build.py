@@ -324,7 +324,7 @@ def build():
     payload.write_text(dump(dict(schema=1,version=version,songs=songs,catalog=catalog))+'\n')
     assets = ROOT / 'app'
     fingerprint = hashlib.sha256()
-    for asset in ('songbook.html', 'songbook.css', 'share.png', 'sw.js', 'personal.js'):
+    for asset in ('songbook.html', 'songbook.css', 'share.png', 'sw.js', 'personal.js', 'weather.js'):
         fingerprint.update((assets / asset).read_bytes())
     fingerprint.update((ROOT / 'cteni.js').read_bytes())
     app_build = fingerprint.hexdigest()[:16]
@@ -345,7 +345,9 @@ def build():
         'share_png': base64.b64encode((assets / 'share.png').read_bytes()).decode('ascii'),
         'library': library_script,
         'preview_library': preview_library(songs),
-        'reader': (ROOT / 'cteni.js').read_text().replace('/* include:personal.js */', (assets / 'personal.js').read_text()),
+        'reader': (ROOT / 'cteni.js').read_text()
+            .replace('/* include:personal.js */', (assets / 'personal.js').read_text())
+            .replace('/* include:weather.js */', (assets / 'weather.js').read_text()),
     }
     template = (assets / 'songbook.html').read_text()
     page.write_text(re.sub(r'\{\{(\w+)\}\}', lambda match: parts[match[1]], template))

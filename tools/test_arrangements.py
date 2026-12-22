@@ -46,6 +46,19 @@ class ConversionTests(unittest.TestCase):
 
     def test_trailing_chords_keep_their_order(self):
         self.assertEqual(align([(10,30,"word")], [(45,"A"),(60,"G")]), "word[A][G]")
+        self.assertEqual(align([(10,30,"word")],
+                               [(10,"D"),(30,"Am"),(42,"Em"),(57,"D"),(60,"C"),(68,"D")]),
+                         "[D]word[Am][Em][D][C][D]")
+
+    def test_isolated_chord_permutation_is_a_question_not_an_automatic_correction(self):
+        phrase = '[C]Another ending'
+        first, last = phrase + '[Am][G]', phrase + '[G][Am]'
+        def prompts(*rows):
+            return ck.reader_checks('\n\n'.join(rows), {}, {})
+        self.assertEqual(prompts(first, first, last), {'5': ['variant:1']})
+        self.assertFalse(prompts(first, last))
+        self.assertFalse(prompts(first, last, first, last))
+        self.assertFalse(prompts(first, first, first))
 
     def test_counted_chords_keep_their_printed_anchors(self):
         chords = chord_row([(10, 16, "E5"), (40, 46, "C5"), (50, 60, "(2)")])

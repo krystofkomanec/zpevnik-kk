@@ -23,6 +23,8 @@
   // Use the WebView navigation callback, since this app has no popup windows.
   const share = document.getElementById('share-songbook');
   if (share) share.target = '_self';
+  const weather = document.getElementById('weather-source');
+  if (weather) weather.target = '_self';
 
   // A new HTML download cannot replace a signed Android application.
   const link = document.getElementById('update-app');

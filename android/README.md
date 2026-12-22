@@ -31,7 +31,7 @@ If your SDK uses another folder name, pass the name under `platforms`, for examp
 
 `Songbook.java` handles lifecycle, Back and Android document pickers. `Startup.java` handles the opt-in boot event without a background service. `LocalContent.java` serves the packaged page under a stable HTTPS origin, blocks file access and limits update requests to the repository's version and library endpoints. Selected GitHub links open in the external browser. `platform.js` adapts Play mode and JSON exports without editing the generated HTML.
 
-The only requested permissions are internet access and boot completion. There is no storage permission or app analytics SDK. The app uses the device WebView, so the APK cannot supply browser security fixes on obsolete Android releases.
+The app uses internet access and boot completion. Only the local reader can request approximate location, when you tap **Use my location once**. Choosing a town requires no location permission. Weather requests are limited to Open-Meteo's place search and forecast endpoints. There is no background location, storage permission or app analytics SDK. The app uses the device WebView, so the APK cannot supply browser security fixes on obsolete Android releases.
 
 ## Signing and distribution
 
