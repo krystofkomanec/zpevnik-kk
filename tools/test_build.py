@@ -67,6 +67,26 @@ class BuildTests(unittest.TestCase):
             build.build()
         return json.loads((self.root / 'library.json').read_text()), message.getvalue()
 
+    def test_questions_survive_rebuild_and_stale_or_orphaned_hints_fail(self):
+        source = self.root / 'ChordPro/Song.cho'
+        source.write_text(ORIGINAL)
+        hints = self.root / 'tools/review-hints.json'
+        hints.write_text(json.dumps({'Song.cho': {
+            'hash': build.digest_text(ORIGINAL), 'lines': {'3': 'placement'}}}))
+        self.commit()
+        payload, _ = self.build()
+        self.assertEqual(payload['songs'][0]['review'], {'3': ['placement']})
+        self.assertEqual(self.build()[0], payload)
+        source.write_text(source.read_text().replace('[C]', '[D]'))
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'stale'):
+            self.build()
+        source.rename(source.with_name('Moved.cho'))
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'orphaned'):
+            self.build()
+        self.assertEqual(json.loads((self.root / 'library.json').read_text()), payload)
+
     def test_legacy_metadata_rename_revisions_addition_deletion_and_repeat(self):
         original = self.root / 'ChordPro/Original.cho'
         original.write_text(ORIGINAL)

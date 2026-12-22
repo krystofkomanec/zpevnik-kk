@@ -1,21 +1,29 @@
 # Kontrola doprovodu ve všech 602 skladbách
 
-Srovnání vydání 48 (knihovna 23) a místní knihovny 24. Změnil se zápis 224 skladeb. Názvy, interpreti, pořadí a identifikátory zůstaly zachované.
+Srovnání vydání 48 (knihovna 23) a místní knihovny 24. Změnil se zápis 229 skladeb. Názvy, interpreti, pořadí a identifikátory zůstaly zachované.
 
 | Co kontrolujeme | Knihovna 23 | Knihovna 24 |
 |---|---:|---:|
 | Skladby zcela bez akordů | 2 | 0 |
 | Výslovně označené víceřádkové sloky a refrény bez doprovodu | 0 | 0 |
+| Prázdné nebo zkrácené začátky slok a refrénů | 18 ve 13 skladbách | 0 |
 | Pasáže k prověření podle rozšířené kontroly | 354 ve 166 skladbách | 11 v 10 skladbách |
-| Řádky k prověření podle pravidel příslušné verze v ARRANGEMENT-CHECKS.md | 541 ve 233 skladbách | 100 v 61 skladbách |
+| Řádky k prověření podle pravidel příslušné verze v ARRANGEMENT-CHECKS.md | 541 ve 233 skladbách | 99 v 61 skladbách |
 
 Původní údaj o nulovém počtu prázdných slok zahrnoval jen výslovně označené delší části. Rozšířená kontrola běžela nad oběma knihovnami. Hledá i krátké pojmenované části, odstavce bez nadpisu a souvislé úseky alespoň tří řádků. Zohledňuje samostatné rozpisy akordů, pauzy a mluvené úseky. Každý nález může znamenat také držený akord nebo pokyn pro hráče.
 
+## Proč předchozí kontroly nestačily
+
+- Kontrola nejprve odstranila krátké řádky a interpunkci. Zápisy jako „. . .“, „(2x)“ a „*:“ pak neměla s čím porovnat. Teď kontroluje i samotný začátek oddílu. Refrény v písních Medvídek, Báječná ženská a Californication jsou rozepsané podle původního zápisu v téže skladbě.
+- Report jen vypisoval nálezy. Před sestavením APK se nyní porovnává počet akordů, doprovod u stejných řádků i výskyty opakovaných dvojic řádků s posledním vydáním. Nevyřešená mezera musí mít výslovnou poznámku k ověření nebo doloženou výjimku. Ztracené značky, překryvy a ořezy při kontrole rozložení zastaví vydání.
+- Změna jediného znaku mohla vyřadit všechny ruční otázky ke skladbě. Sestavení teď ohlásí zastaralé přiřazení a zastaví se. Nová místní potvrzení bez osobní poznámky přežijí posun řádku, pokud se shodují text včetně akordů, okolní řádky, druh otázky a případná předloha. Starší potvrzení bez těchto údajů a vlastní poznámky zůstávají u původní revize.
+- Regresní test smaže v paměti jeden akord z každé skladby. V 600 skladbách zkouší doprovod přímo v textu, u dalších dvou samostatný rozpis. Samostatné testy hlídají i přesun akordu na jiný řádek při nezměněném součtu a vypuštění opakovaného refrénu.
+
 ## Co ověřit při hraní
 
-U shodných opakování se doprovod přenesl podle odpovídající pasáže. Kde se text, délka nebo rytmus liší, jde místy o odhad. Ve 170 z 224 upravených skladeb zůstala alespoň jedna otázka na harmonii nebo přesné umístění akordu. Hudební správnost všech návrhů vyžaduje kontrolu při hraní.
+U shodných opakování se doprovod přenesl podle odpovídající pasáže. Kde se text, délka nebo rytmus liší, jde místy o odhad. Ve 170 z 229 upravených skladeb zůstala alespoň jedna otázka na harmonii nebo přesné umístění akordu. Hudební správnost všech návrhů vyžaduje kontrolu při hraní.
 
-V celé knihovně se před započtením osobních potvrzení zobrazuje 845 skupin otázek ve 311 skladbách. Zpěvník slučuje opakované výskyty a zahrnuje i ruční poznámky, nejisté akordy, převod textu a rozestupy. Počty z tabulky se proto nesčítají. Konkrétní řádky automatické kontroly uvádí [přehled nálezů](ARRANGEMENT-CHECKS.md).
+V celé knihovně se před započtením osobních potvrzení zobrazuje 853 skupin otázek ve 313 skladbách. Zpěvník slučuje opakované výskyty a zahrnuje i ruční poznámky, nejisté akordy, převod textu a rozestupy. Počty z tabulky se proto nesčítají. Konkrétní řádky automatické kontroly uvádí [přehled nálezů](ARRANGEMENT-CHECKS.md).
 
 ### Všech 11 pasáží z rozšířené kontroly
 
@@ -43,4 +51,4 @@ První řádek tabulky je vysvětlení hmatu. Zbylých deset pasáží v devíti
 
 ## Opakování kontroly
 
-Z kořene projektu spusťte `python tools/check_arrangements.py` pro přehled zdrojových nálezů. Po sestavení pomocí `python tools/build.py` lze ověřit rozložení příkazem `node tools/check_layout.cjs`. Rozložení je kontrolováno pro šířky 390 a 800 pixelů. Kontrola vzhledu nedokáže posoudit správnost harmonie.
+Z kořene projektu spusťte `python tools/check_arrangements.py` pro přehled zdrojových nálezů. Po sestavení pomocí `python tools/build.py` spusťte `python tools/check_release.py` pro srovnání s posledním vydáním a `python -m unittest discover -s tools` pro regresní testy. Rozložení ověříte příkazem `node tools/check_layout.cjs`. Rozložení je kontrolováno pro šířky 390 a 800 pixelů. Kontrola vzhledu nedokáže posoudit správnost harmonie.

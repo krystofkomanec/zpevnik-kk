@@ -1,5 +1,9 @@
 # Arrangement checks
 
+Reader questions before grouping repeated lines: 937 rows in 313 arrangements.
+Empty or abbreviated verse and chorus openings: 0.
+The release check also compares chord changes and repeated passages to the previous published library.
+
 Multi-line verses and choruses without accompaniment: 0 in 0 arrangements.
 Counts explicit section headings only. Separate chord charts and explicit rests are allowed.
 
@@ -7,13 +11,13 @@ Additional coverage scan: 11 passages in 10 arrangements.
 Checks short named sections, unlabelled paragraphs and runs of three or more lines. These are review candidates, including possible instructions and sustained chords.
 
 Checked 602 arrangements. Review 61 of them against the source sheets.
-Candidate lines: 100
+Candidate lines: 99
 
 This list covers source rules. The reader also shows score-specific questions and rendered spacing issues from `tools/review-hints.json`.
 
 A line can trigger more than one check. Repeated passages may deliberately change harmony, and a chord grid may apply to several verses. Verify the source before changing any song.
 
-Run `python3 tools/check_arrangements.py` to refresh this list. Run `node tools/check_layout.cjs` after building the HTML to measure the rendered score separately.
+Run `python3 tools/check_arrangements.py` to refresh this list. After building, run `python3 tools/check_release.py` to check for regressions and `node tools/check_layout.cjs` after building the HTML to measure the rendered score separately.
 
 ## Notation and conversion (0)
 
@@ -62,7 +66,7 @@ Run `python3 tools/check_arrangements.py` to refresh this list. Run `node tools/
 - [Čechomor - Tady jsem doma, line 18](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/%C4%8Cechomor%20-%20Tady%20jsem%20doma.cho#L18) — Long trailing chord run on a lyric line
 - [Čechomor - Tady jsem doma, line 34](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/%C4%8Cechomor%20-%20Tady%20jsem%20doma.cho#L34) — Long trailing chord run on a lyric line
 
-## Compare accompaniment with the source (59)
+## Compare accompaniment with the source (58)
 
 - [+44 - No, It Isn’t, line 36](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/%2B44%20-%20No%2C%20It%20Isn%E2%80%99t.cho#L36) — Check missing accompaniment in a stanza
 - [Alex Clare - Too Close, line 28](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Alex%20Clare%20-%20Too%20Close.cho#L28) — Repeated lyric has fewer chord changes (compare line 52)
@@ -89,8 +93,6 @@ Run `python3 tools/check_arrangements.py` to refresh this list. Run `node tools/
 - [No Doubt - Don’t Speak, line 28](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/No%20Doubt%20-%20Don%E2%80%99t%20Speak.cho#L28) — Different harmony in an otherwise repeated passage (compare line 24)
 - [No Doubt - Don’t Speak, line 71](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/No%20Doubt%20-%20Don%E2%80%99t%20Speak.cho#L71) — Repeated lyric has fewer chord changes (compare line 24)
 - [Oasis - Champagne Supernova, line 90](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Oasis%20-%20Champagne%20Supernova.cho#L90) — Different harmony in an otherwise repeated passage (compare line 11)
-- [Oasis - Don’t Go Away, line 51](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Oasis%20-%20Don%E2%80%99t%20Go%20Away.cho#L51) — Repeated lyric has fewer chord changes (compare line 19)
-- [Oasis - Don’t Go Away, line 55](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Oasis%20-%20Don%E2%80%99t%20Go%20Away.cho#L55) — Repeated lyric has fewer chord changes (compare line 19)
 - [Oasis - Stop Crying Your Heart Out, line 36](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Oasis%20-%20Stop%20Crying%20Your%20Heart%20Out.cho#L36) — Different harmony in an otherwise repeated passage (compare line 17)
 - [Ozzy Osbourne - Mama, I’m Coming Home, line 38](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Ozzy%20Osbourne%20-%20Mama%2C%20I%E2%80%99m%20Coming%20Home.cho#L38) — Different harmony in an otherwise repeated passage (compare line 63)
 - [Passenger - Let Her Go, line 18](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Passenger%20-%20Let%20Her%20Go.cho#L18) — Repeated lyric has fewer chord changes (compare line 62)
@@ -122,6 +124,7 @@ Run `python3 tools/check_arrangements.py` to refresh this list. Run `node tools/
 - [Traband - Ve stejném okamžiku, line 35](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Ve%20stejn%C3%A9m%20okam%C5%BEiku.cho#L35) — Check missing accompaniment in a stanza
 - [Traband - Vetřelec, line 55](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Vet%C5%99elec.cho#L55) — Check missing accompaniment in a stanza (compare line 5)
 - [Traband - Vetřelec, line 58](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Vet%C5%99elec.cho#L58) — Check missing accompaniment in a stanza (compare line 8)
+- [Zdeněk Svěrák, Jaroslav Uhlíř - Ani k stáru, line 19](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Zden%C4%9Bk%20Sv%C4%9Br%C3%A1k%2C%20Jaroslav%20Uhl%C3%AD%C5%99%20-%20Ani%20k%20st%C3%A1ru.cho#L19) — Repeated lyric has fewer chord changes (compare line 18)
 - [twenty one pilots - Heathens, line 53](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/twenty%20one%20pilots%20-%20Heathens.cho#L53) — Different harmony in an otherwise repeated passage (compare line 7)
 
 ## Verified against the supplied sheets

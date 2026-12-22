@@ -311,7 +311,7 @@ test('play-mode checks open feedback without turning a page and follow the revis
     expect(item).toMatchObject({line:3, type:'as-written', id:song.id, revision:2, checks:['repeat:2']});
     await page.locator('#show-checks').evaluate(e=>e.click());
     await expect(marker).toBeHidden();
-    await install(page,[{...song,revision:3}],10001);
+    await install(page,[{...song,revision:3,cho:song.cho.replace('[G]again','[D]again')}],10001);
     await expect(page.locator('.reported')).toHaveCount(0);
     await expect(marker).toBeHidden();
     await page.locator('#show-checks').evaluate(e=>e.click());
@@ -390,9 +390,32 @@ test('identical checks share one marker and confirmation without merging other c
   await expect(page.locator('#report-overlay')).toBeHidden();
   await expect(lines.nth(5).locator('.saved-note')).toBeVisible();
   await expect(badge).toHaveText('4× ?');
-  await install(page,[{...song,revision:3}],10001);
+  await install(page,[{...song,revision:3,cho:song.cho.replaceAll('[C]One','[F]One')}],10001);
   await expect(badge).toHaveText('5× ?');
   await expect(page.locator('#score .reported')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('unchanged confirmations follow a moved line while edits to its check reopen it',async({page})=>{
+  const errors=await openOffline(page);
+  const song={...englishSong,cho:'[C]Intro\n[D]Before\n[G]Sing\n[A]After\n[C]Outro',
+    review:{1:['gap'],3:['variant:1'],5:['placement']}};
+  await install(page,[song]);
+  const badge=page.locator('#list .review-count');
+  await page.locator('#score .check-mark').nth(1).click();
+  await page.locator('#check-accept').click();
+  await expect(badge).toHaveText('2× ?');
+  const moved={...song,revision:3,cho:'[A]Start\n'+song.cho,
+    review:{2:['gap'],4:['variant:2'],6:['placement']}};
+  await install(page,[moved],10001);
+  await expect(badge).toHaveText('2× ?');
+  await expect(page.locator('#score .reported')).toHaveText('GSing');
+  await install(page,[{...moved,review:{...moved.review,4:['placement']}}],10002);
+  await expect(badge).toHaveText('3× ?');
+  await expect(page.locator('#score .reported')).toHaveCount(0);
+  await install(page,[{...moved,revision:4,cho:moved.cho.replace('[D]Before','[H]Before')}],10003);
+  await expect(badge).toHaveText('3× ?');
+  await expect(page.locator('#export-notes')).toContainText('(1)');
   expect(errors).toEqual([]);
 });
 

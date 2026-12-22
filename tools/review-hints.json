@@ -1,4 +1,10 @@
 {
+  "+44 - No, It Isn’t.cho": {
+    "hash": "1a9a88d470650889dded12651521e7857d129bd1dc78e14bee1c5b30c9da9d1f",
+    "lines": {
+      "36": "missing"
+    }
+  },
   "All Time Low - Therapy.cho": {
     "hash": "0099d7a23d7d309737218c546ac9435a6cc608c571f0839274626c7c914f17d9",
     "lines": {
@@ -9,6 +15,7 @@
     "hash": "fb2d9a5771335fbda651bcb76eb48ba8c78aeb759be141ad5a4a54586c4b5549",
     "lines": {
       "17": "harmony",
+      "32": "missing",
       "37": "harmony",
       "44": "harmony"
     }
@@ -1392,6 +1399,12 @@
       "26": "notation"
     }
   },
+  "Traband - A loď pluje.cho": {
+    "hash": "3d17d84e387deee3a1a4eef18ce64f63886f2470dc274171f7585328f21fa0e0",
+    "lines": {
+      "11": "missing"
+    }
+  },
   "Traband - Adam & Luna.cho": {
     "hash": "3f511f9605c49fa83ff91be2a7e45ad332efdac2a4bb90e488de1a3961f2f982",
     "lines": {
@@ -1454,6 +1467,7 @@
       "7": "harmony",
       "10": "harmony",
       "14": "harmony",
+      "24": "missing",
       "28": "harmony"
     }
   },
@@ -1618,7 +1632,8 @@
     "hash": "a1972ea5b7d5c72365a91fe06bef0f939733142216ea264fa1eb162c7e3adaff",
     "lines": {
       "33": "placement",
-      "39": "placement"
+      "39": "placement",
+      "41": "missing"
     }
   },
   "Traband - Muž, který sázel stromy.cho": {
@@ -1699,7 +1714,9 @@
     "lines": {
       "5": "harmony",
       "14": "harmony",
-      "21": "harmony"
+      "21": "harmony",
+      "32": "missing",
+      "41": "missing"
     }
   },
   "Traband - Partyzán.cho": {
@@ -1707,6 +1724,7 @@
     "lines": {
       "10": "placement",
       "15": "placement",
+      "16": "missing",
       "28": "harmony",
       "31": "harmony",
       "34": "harmony",
@@ -1855,6 +1873,7 @@
   "Traband - Ve stejném okamžiku.cho": {
     "hash": "15dc0aa5980f2ba9c0dfef0d6d7b916a960ff92d53bb6b22f5042eb9e966ce1e",
     "lines": {
+      "5": "missing",
       "9": "harmony",
       "12": "harmony",
       "20": "harmony",
@@ -2240,6 +2259,8 @@
     "hash": "c50bdd4c02e831ec9b33e4fcf779bdc49175cbc3d2e4078bdde7332c6d8ab999",
     "lines": {
       "41": "harmony",
+      "42": "harmony",
+      "44": "harmony",
       "50": "harmony"
     }
   },
