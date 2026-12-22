@@ -38,6 +38,8 @@ To report a correction, long-press or right-click the affected line. Use **Libra
 
 ### Check a catalog change
 
+For chord timing, missing accompaniment, repeat variants and spacing, start with the [reviewer's guide in Czech](REVIEW-AKORDU.md). It documents past attempts, reproducible blind spots and how to record uncertain passages for players.
+
 Run `python -m unittest discover -s tools`, then `python tools/build.py`. Run `python tools/check_release.py` against the latest ancestor release tag, or supply `--base <revision>` to choose another Git baseline. After installing Playwright and Chromium, run `node tools/check_layout.cjs` to check every score. Both CI workflows run these checks. The [arrangement report](ARRANGEMENT-CHECKS.md) also lists advisory findings.
 
 - If a score has manual questions, check each numbered row in `tools/review-hints.json` after editing it. Move relevant questions, retire resolved ones and use the SHA-256 of the UTF-8 score returned by `build.read_arrangement` for the updated hash. Keep the ID directive outside the hash.
