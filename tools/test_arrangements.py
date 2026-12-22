@@ -7,6 +7,15 @@ from import_pdf import align, chord_row, reading_order
 
 
 class ConversionTests(unittest.TestCase):
+    def test_section_coverage_keeps_charts_local_to_their_section(self):
+        rows = ['[D]Intro', '{comment: 2. sloka}', 'First line', '', 'Second line',
+                '{comment: Refrén}', '[G] [D]', 'One', 'Two',
+                '{comment: Chorus}', '[*2×]', 'Three', 'Four']
+        self.assertEqual(list(ck.chordless_sections(rows)), [2, 10])
+        rows[2] = '[N.C.] One'
+        rows[-1] = 'Last [Am]line'
+        self.assertEqual(list(ck.chordless_sections(rows)), [])
+
     def test_isolated_refrain_cues_are_not_complete_choruses(self):
         for cue in ('R:', '2x Refrén', '2× Ref.', 'CHORUS', 'Refrén 2×'):
             with self.subTest(cue=cue):

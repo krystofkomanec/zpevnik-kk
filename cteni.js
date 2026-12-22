@@ -988,7 +988,10 @@ chartDialog.addEventListener('click',function(event){
 function songLabel(value){
  if(!english || !value)return value;
  var labels={'Text s akordy':'Lyrics and chords','Text bez akordů':'Lyrics only','Akordový doprovod':'Chord accompaniment','Refrén':'Chorus','Sloka':'Verse','Mezihra':'Interlude','PDF uvádí 3. pražec, původní název souboru uvádí 2.':'The PDF specifies fret 3; the original filename specifies fret 2.','Umístění doplněných akordů ve slokách je odvozené podle předchozí sloky.':'Added verse chord positions follow the preceding verse.'};
- return labels[value] || value.replace(/^(\d+)\. sloka$/i,'Verse $1');
+ var sections={'Závěr':'Ending','Sólo':'Solo','Sólo · banjo':'Banjo solo','Sólo · flétna':'Flute solo',
+  'Recitativ':'Spoken','Recitativ · doprovod sloky':'Spoken · verse accompaniment','Recitativ · Krof':'Spoken · Krof',
+  'Připojený úryvek · ověřit původ':'Appended fragment · check origin'};
+ return labels[value] || sections[value] || value.replace(/^(\d+)\. sloka$/i,'Verse $1');
 }
 function render(){updateDice();personal.songControls();var s=current,score=el('score'),ch=[];clear(score);el('status').textContent='';renderSongNote(s);el('chords').textContent='';el('cap').textContent='';el('tools').style.display=s.cho?'flex':'none';el('text-size').value=size;score.style.fontSize=size+'px';el('play').hidden=!s.cho;
  el('title').textContent=s.title;
@@ -1511,6 +1514,7 @@ checksToggle.onchange=function(){
 };
 function reviewPrompt(code){
  switch(code){
+  case 'fragment':return ['section-break',t('Patří tento úryvek ke skladbě? Ověř také doprovod podle připojených akordů.', 'Does this fragment belong to this song? Check the accompaniment against the attached chord chart too.')];
   case 'placement':return ['move-chord',t('Sedí nástupy doplněných akordů v této části?', 'Do the added chord changes line up in this section?')];
   case 'harmony':return ['wrong-chord',t('Sedí upravený doprovod při hraní?', 'Do the revised chords sound right when played?')];
   case 'keychange':return ['wrong-chord',t('Vrací se doprovod po změně tóniny už tady do F?', 'Does the accompaniment return to F here after the key change?')];

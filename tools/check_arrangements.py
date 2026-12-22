@@ -551,15 +551,38 @@ def reader_checks(text, verified, extra):
     return {str(n): codes for n, codes in sorted(checks.items())}
 
 
+def chordless_sections(rows):
+    """Find complete named verses and choruses with multiple lines but no chart.
+
+    Unlike a run of bare lyrics, a section can span several blank lines and
+    contain a separate chord grid. Count playable symbols only, not repeats.
+    """
+    start = None
+    for n, raw in enumerate([*rows, '{end}'], 1):
+        row = raw.strip()
+        if row.startswith('{'):
+            if start and lyrics >= 2 and not accompanied:
+                yield start
+            start = n if section_kind(row) in ('verse', 'chorus') else None
+            lyrics, accompanied = 0, False
+        elif start and row and not row.startswith('#'):
+            if rest_cue(row) or any(SYMBOL.fullmatch(ch) for ch in MARK.findall(row)):
+                accompanied = True
+            if len(folded(row)) >= 3:
+                lyrics += 1
+
+
 def main():
     entries = defaultdict(list)
     confirmed = []
     flagged = set()
+    uncovered = []
     reviews = json.loads((ROOT / 'tools/verified-lines.json').read_text(encoding='utf-8'))
     paths = sorted((ROOT / 'ChordPro').glob('*.cho'), key=lambda p: p.name)
     for path in paths:
         text = path.read_text(encoding='utf-8')
         rows = text.splitlines()
+        uncovered.extend((path.name, n) for n in chordless_sections(rows))
         for number, message in issues(text):
             name = path.stem.replace('[', r'\[').replace(']', r'\]')
             url = 'https://github.com/krystofkomanec/zpevnik-kk/blob/main/'+quote('ChordPro/'+path.name)
@@ -573,6 +596,9 @@ def main():
                 entries[priority(message)].append(f'{link} — {message}')
     lines = [
         '# Arrangement checks', '',
+        f'Multi-line verses and choruses without accompaniment: {len(uncovered)} in {len({f for f, _ in uncovered})} arrangements.',
+        'Counts explicit section headings only. Separate chord charts and explicit rests are allowed.', '',
+        *(f'- {name}, line {n}' for name, n in uncovered),
         f'Checked {len(paths)} arrangements. Review {len({f for f, _ in flagged})} of them against the source sheets.',
         f'Candidate lines: {len(flagged)}', '',
         'This list covers source rules. The reader also shows score-specific questions and rendered spacing issues from `tools/review-hints.json`.', '',
