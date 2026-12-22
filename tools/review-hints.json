@@ -100,6 +100,12 @@
       "23": "variant"
     }
   },
+  "Cigarettes After Sex - K.cho": {
+    "hash": "3573004223e32b7dba6f64795126eef7cecd5ec256b03a6b1d5f19b7c8cb8f67",
+    "lines": {
+      "5": "fragment"
+    }
+  },
   "Daniel Landa - Touha.cho": {
     "hash": "a38a864d0898635f55dbcb48178a1d1e21b94c06a6df8701f5dd7802ae60a71a",
     "lines": {
@@ -197,7 +203,7 @@
     }
   },
   "Elán - Ak nie si moja.cho": {
-    "hash": "8c30aaf46827cd0684cdf2762de95bcaf95d763edc4b46fc931a925976383026",
+    "hash": "3700c67fbd177db3f3b2c0c6b415990a4b8bccde4fc3490e63a5df5800c509da",
     "lines": {
       "11": "placement"
     }
@@ -706,10 +712,10 @@
     }
   },
   "Lucie - Medvídek.cho": {
-    "hash": "9c731e70475c633f89f08ad6ecac659c1ea6f5e76b7d8e8d4e7357e66f774c03",
+    "hash": "99d627815bf8099dc3c817c09b0bdc7f7d544f65c10e826d424833d212ce0bc8",
     "lines": {
       "20": "harmony",
-      "32": "placement"
+      "35": "placement"
     }
   },
   "Lufťáci - Buřtík v srdci.cho": {
@@ -998,6 +1004,12 @@
       "67": "notation"
     }
   },
+  "Olympic - Dej mi víc své lásky (kapo 2).cho": {
+    "hash": "b437d0c5e2e46b99015b4ff4bca3cfc4cdb579e3d97965f657798a0270311d52",
+    "lines": {
+      "37": "section"
+    }
+  },
   "Olympic - Dědečkův duch.cho": {
     "hash": "32bf131c15b08138641c8c7b6492342fda05b249d2108b03b32be046c2d78b10",
     "lines": {
@@ -1024,11 +1036,11 @@
     }
   },
   "Olympic - Zrcadlo.cho": {
-    "hash": "5156a56af5092379fd93ffd48d7bbc19360658f2244ac1eb8981d977cf7aa2f9",
+    "hash": "132fdcc44172d36e75faa3317677dadff10f419a0b1b8bec96c0a79a0cc319ad",
     "lines": {
       "13": "harmony",
-      "24": "harmony",
-      "26": "placement"
+      "25": "harmony",
+      "27": "placement"
     }
   },
   "Our Last Night - Sunrise.cho": {
@@ -1154,14 +1166,15 @@
     }
   },
   "Red Hot Chili Peppers - Californication.cho": {
-    "hash": "7239b096377138323927e612917080d3ca973a742bda7693a2fa314bf69601ae",
+    "hash": "9eb50f488a7bf493ac6ae66e22b5491cd44dc5fe987def538f71274f8ab08aaf",
     "lines": {
       "13": "placement",
       "33": "placement",
       "41": "placement",
       "48": "placement",
-      "63": "placement",
-      "72": "placement"
+      "66": "placement",
+      "73": "placement",
+      "75": "placement"
     }
   },
   "Red Hot Chili Peppers - Under The Bridge.cho": {
@@ -1272,10 +1285,10 @@
     }
   },
   "Spirituál kvintet - Starý příběh.cho": {
-    "hash": "066b7c8ca1b6f9dfbcde0b71acdbb680de0ceb729fc6ecc8f5ef7fe006a8b223",
+    "hash": "81f5b49496a222023e402678ed9d0b709f165db2841913b090b9b77375acf450",
     "lines": {
-      "38": "section",
-      "49": "section"
+      "35": "section",
+      "47": "section"
     }
   },
   "Spirituál kvintet - V jeslích dítě spinká.cho": {
@@ -2186,11 +2199,11 @@
     }
   },
   "Zdeněk Svěrák, Jaroslav Uhlíř - Ani k stáru.cho": {
-    "hash": "8853db43aa2a8473903f1f982b317b732ae5b051a4c67a1da40c31965d62a587",
+    "hash": "cc486a4d12f7b5c474fad7c3cfc96c5f791bbfe1f27505b85ccda7f549d55f7d",
     "lines": {
       "10": "placement",
       "30": "placement",
-      "33": "placement"
+      "33": "section"
     }
   },
   "Záviš - Cukrářská.cho": {
@@ -2206,6 +2219,14 @@
       "41": "plain"
     }
   },
+  "Čechomor - Gorale.cho": {
+    "hash": "09a816c0451448c3a59cfe54fd66286f1c089108e75839bae191a32155d74a0f",
+    "lines": {
+      "12": "section",
+      "18": "section",
+      "24": "section"
+    }
+  },
   "Čechomor - Proměny.cho": {
     "hash": "9f045a8351ecd78280bebb9f3a432b681752147804bb3292efb86b1b8f383063",
     "lines": {
@@ -2218,6 +2239,7 @@
   "Čechomor - Tady jsem doma.cho": {
     "hash": "c50bdd4c02e831ec9b33e4fcf779bdc49175cbc3d2e4078bdde7332c6d8ab999",
     "lines": {
+      "41": "harmony",
       "50": "harmony"
     }
   },
@@ -2230,6 +2252,7 @@
   "Čtvrt na smrt - Startovní čáry.cho": {
     "hash": "71d92153a832f3f0bef75014b3809bcbfa88f605b8849a01991ccbc9eec7352f",
     "lines": {
+      "11": "fragment",
       "18": "harmony",
       "37": "placement",
       "41": "harmony",
