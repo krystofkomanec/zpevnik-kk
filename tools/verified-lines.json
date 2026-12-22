@@ -33,6 +33,9 @@
   "Lufťáci - Nebeskej dostih.cho": {
     "transition:eb546c80830b8434f7960a75cf8384ec354ff934dd00c573031622bee6140acd": "The repeated text after the cadence consisted of malformed chord names and an OCR copyright sign. Converted them to bracketed chords."
   },
+  "MIG 21 - Hurá!.cho": {
+    "transition:c9236d4810f01eb0eeea8974b2eb3c063691257b0df291a1c831d1ee657a2d25": "Labeled the three Hurá! refrains. The chord grids now fall under named sections instead of the unnamed opening. All non-blank rows except the three added headings are byte-identical and in the same order."
+  },
   "Michal Braxatoris - Na Bíledni.cho": {
     "transition:ecdf3a857a2d7f3cfc3402238470c497dbe9de97cfa8c3ad5a0a2d613f1f213d": "The Hmi D A E and D A E grids are distributed inline through the verses and refrains."
   },

@@ -314,6 +314,26 @@ def folded(row):
     return ''.join(c for c in unicodedata.normalize('NFD', lyric_key(row)) if c.isalpha())
 
 
+def trailing_chords(row):
+    """Multiple changes after the last sung letters, excluding standalone grids."""
+    if row.lstrip().startswith(('{', '#')):
+        return ()
+    marks = list(MARK.finditer(row))
+    if len(marks) < 2 or not folded(row):
+        return ()
+    end = len(row)
+    suffix = []
+    for mark in reversed(marks):
+        gap = row[mark.end():end]
+        if '|' in gap or any(c.isalpha() for c in gap):
+            break
+        symbol = mark[1]
+        if not COUNT.fullmatch(symbol):
+            suffix.append(symbol)
+        end = mark.start()
+    return tuple(reversed(suffix)) if len(suffix) >= 2 else ()
+
+
 def stanzas(rows):
     """Keep labelled verses intact across blank lines, even in mixed-format songs."""
     kind, block = '', []
@@ -451,8 +471,11 @@ def structural_issues(rows, existing):
             ref = next(r for r, t in refs if t == common)
             if not tags:
                 flag(n, REPEAT, ref)
+            # A permutation preserves both count and chord inventory. Ask about
+            # a single outlier, never rewrite a potentially intentional ending.
             elif (len(key) >= 9 and count >= 2 and len(tags) == len(common) and len(tags) >= 2
-                  and sum(a != b for a, b in zip(tags, common)) == 1
+                  and (sum(a != b for a, b in zip(tags, common)) == 1
+                       or (tags != common and sorted(tags) == sorted(common)))
                   and sum(t == tags for _, t in refs) == 1
                   and not any(NO_PLAY.search(chord) or chord == 'N.C' for chord in tags + common)
                   and n != previous+1):

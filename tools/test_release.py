@@ -12,6 +12,21 @@ def errors(text, old=None, manual=None, review=None, verified=None):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_pdf_endings_in_catalog_order_including_already_correct_repeats(self):
+        # Check the shipped sources independently of the importer. Unchanged
+        # PDFs are skipped on subsequent builds. Ignore blank-line changes.
+        cases = {
+            'Led Zeppelin - Stairway to Heaven.cho': [
+                'Em D C D', 'D C D', 'Em D C D', 'D C D',
+                'Am Em D C D', 'Em D C D', 'C G Am', 'G Am'],
+            'Metallica - Nothing Else Matters.cho': ['C A', 'C A'],
+        }
+        for file, expected in cases.items():
+            with self.subTest(file=file):
+                _, text = build.read_arrangement(ck.ROOT / 'ChordPro' / file)
+                endings = [ck.trailing_chords(row) for row in text.splitlines()]
+                self.assertEqual([' '.join(t) for t in endings if t], expected)
+
     def test_chord_before_heading_and_ocr_inside_the_score(self):
         for bad in ('[Ami]{comment: Refrén}', 'text {soc}', '{comment: Intro}[G]',
                     'Cítm7', 'KKKK EK KKK EEK EK EEK KKK KKK KARR RE'):
