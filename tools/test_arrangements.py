@@ -59,6 +59,21 @@ class ConversionTests(unittest.TestCase):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_passage_scan_includes_short_paragraphs_and_partial_sections(self):
+        rows = ['[D]Intro', '', 'Hej', 'Hou', '', '{comment: Verse}',
+                '[C]First', 'Second', 'Third', 'Fourth',
+                '', 'Fifth', '', '{comment: Chorus}', 'Again...']
+        self.assertEqual(list(ck.bare_passages(rows)), [(3, 4), (8, 10), (12, 12), (15, 15)])
+        self.assertIn('missing', ck.reader_checks('\n'.join(rows), {}, {})['3'])
+
+    def test_passage_scan_respects_charts_tabs_and_spoken_sections(self):
+        rows = ['{comment: Rap}', '[Am]Words', 'One', 'Two', 'Three', '',
+                'More words', 'Still spoken', '{comment: Sloka}', '[G] [D]',
+                'First', 'Second', 'Third', '{sot}', 'Strings', 'More strings', '{eot}',
+                '{comment: Refrén}', 'Back to singing']
+        self.assertEqual(list(ck.bare_passages(rows)), [(19, 19)])
+        self.assertEqual(ck.reader_checks('\n'.join(rows), {}, {}), {'19': ['missing']})
+
     def test_reader_hints_respect_verification_and_content_changes(self):
         text = 'sing[C][D]ing'
         signature = ck.review_signature([text], 1, ck.SPACING)
@@ -165,7 +180,8 @@ class ReviewTests(unittest.TestCase):
 
     def test_section_headings_and_images(self):
         self.assertIn((1, ck.EMPTY), issues("{comment: 1. sloka}\n\n{comment: Refrén}"))
-        self.assertFalse(issues('{comment: Intro}\n{image: src="tabs/x.png"}\n{comment: Verse}'))
+        self.assertFalse(issues('{comment: Verse}\n{image: src="tabs/x.png"}'))
+        self.assertIn((3, ck.EMPTY), issues('{comment: Intro}\n{image: src="tabs/x.png"}\n{comment: Verse}'))
 
     def test_advisory_signals_leave_import_validation_unchanged(self):
         self.assertIsNone(ck.notation_issue("a[G][D]gain"))

@@ -284,7 +284,10 @@ function reviewGroups(song){
   }).sort();
   var signature=JSON.stringify([lines[line-1],checks]);
   if(!groups.has(signature))groups.set(signature,[]);
-  groups.get(signature).push({line:line,codes:codes});
+  // Only for local confirmations. Keep the reference text and nearby score
+  // so an unrelated edit can move a line without accepting a changed passage.
+  var context=JSON.stringify([signature,lines[line-2],lines[line]]);
+  groups.get(signature).push({line:line,codes:codes,context:context});
  });
  var result=Array.from(groups.values());
  reviewCache.set(song,result);
@@ -1514,6 +1517,7 @@ checksToggle.onchange=function(){
 };
 function reviewPrompt(code){
  switch(code){
+  case 'hold':return ['wrong-chord',t('Zde je navržené držení předchozího akordu. Sedí při hraní až do další změny?', 'This passage suggests holding the previous chord. Does it work until the next change?')];
   case 'fragment':return ['section-break',t('Patří tento úryvek ke skladbě? Ověř také doprovod podle připojených akordů.', 'Does this fragment belong to this song? Check the accompaniment against the attached chord chart too.')];
   case 'placement':return ['move-chord',t('Sedí nástupy doplněných akordů v této části?', 'Do the added chord changes line up in this section?')];
   case 'harmony':return ['wrong-chord',t('Sedí upravený doprovod při hraní?', 'Do the revised chords sound right when played?')];
@@ -1551,6 +1555,7 @@ function markChecks(score){
    if(!row)return;
    row.classList.add('check-line');
    row.reviewCodes=item.codes;
+   row.reviewContext=item.context;
    row.checkPeers=peers;
    peers.push(row);
   });
@@ -1646,6 +1651,8 @@ el('report-form').onsubmit=function(event){
 function saveReport(kind){
  if(!selectedLine)return;
  var record=selectedLine;record.type=kind;if(shift)record.displayShift=shift;var detail=el('report-detail').value.trim();if(detail)record.detail=detail;record.created=new Date().toISOString();
+ if(kind==='as-written' && !detail)record.reviewContext=triggerRow.reviewContext;
+ else delete record.reviewContext;
  try{localStorage.setItem(notePrefix+Date.now()+'.'+Math.random().toString(36).slice(2),JSON.stringify(record))}
  catch(error){el('report-error').textContent=t('Připomínku se nepodařilo uložit.','Could not save this report.');return}
  flagReported(triggerRow,record);closeReport();reportCount();
@@ -1716,10 +1723,28 @@ function markReportedLine(row,record){
   mark.setAttribute('aria-label',mark.title);
  }
 }
+function reportSong(record){
+ return record.id?'id:'+record.id:resolveSongKey(record.file);
+}
+function matchReport(record,song){
+ if(!song || reportSong(record)!==songKey(song))return null;
+ var revision=song.revision||1;
+ // Legacy line numbers and personal notes belong only to their source revision.
+ if(record.type!=='as-written' || record.detail || !record.reviewContext)
+  return (record.revision||1)===revision?record:null;
+ if((record.revision||1)>revision)return null;
+ var groups=reviewGroups(song);
+ for(var i=0;i<groups.length;i++){
+  var item=groups[i].find(function(entry){return entry.context===record.reviewContext});
+  if(item)return Object.assign({},record,{revision:revision,line:item.line});
+ }
+ return null;
+}
 function markReports(score){
  try{
-  reports().forEach(function(r){
-   if((r.id?'id:'+r.id:resolveSongKey(r.file))!==songKey(current) || (r.revision||1)!==(current.revision||1) || !Number.isInteger(r.line))return;
+  reports().forEach(function(record){
+   var r=matchReport(record,current);
+   if(!r)return;
    var row=score.querySelector('[data-source-line="'+(r.line-1)+'"]');
    if(row)flagReported(row,r);
   });
@@ -1728,14 +1753,18 @@ function markReports(score){
 // Keep saved issues visible even if a line was also confirmed or has an audit prompt.
 var lineReports=new Map();
 function reportKey(item){
- return JSON.stringify([item.id?'id:'+item.id:resolveSongKey(item.file),item.revision||1]);
+ return JSON.stringify([reportSong(item),item.revision||1]);
 }
 function reportCount(){
  var button=el('export-notes');
  lineReports.clear();
  try{
   var items=reports();
-  items.forEach(function(r){
+  var bySong=new Map();
+  if(items.length)songs.forEach(function(s){bySong.set(songKey(s),s)});
+  items.forEach(function(record){
+   var r=matchReport(record,bySong.get(reportSong(record)));
+   if(!r)return;
    var key=reportKey(r),state=lineReports.get(key);
    if(!state){
     state={issues:new Set(),confirmed:new Set(),hasNotes:false};

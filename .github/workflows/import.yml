@@ -31,7 +31,9 @@ jobs:
           REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
         run: python3 tools/build.py
       - name: Check arrangements
-        run: python3 tools/check_arrangements.py
+        run: |
+          python3 tools/check_arrangements.py
+          python3 tools/check_release.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
@@ -41,6 +43,7 @@ jobs:
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
           npm test
+          node tools/check_layout.cjs
       - name: Check Android integration and install build tools
         run: |
           node --test android/contract.test.js

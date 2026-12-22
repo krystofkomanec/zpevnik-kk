@@ -113,6 +113,7 @@ function measure(start) {
 
 async function run() {
   fs.mkdirSync(output, { recursive: true });
+  const failures = [];
   const browser = await chromium.launch();
   try {
     for (const [width, height] of [[800, 1280], [390, 844]]) {
@@ -138,6 +139,12 @@ async function run() {
       assert.deepEqual(errors, []);
       const file = path.join(output, 'layout' + width + '.json');
       fs.writeFileSync(file, JSON.stringify(data));
+      for (const song of data) {
+        for (const key of ['lost', 'collisions', 'clipped', 'splits']) {
+          if (song[key].length) failures.push([width, song.file, key, song[key]]);
+        }
+        if (song.overflow > 1) failures.push([width, song.file, 'overflow', song.overflow]);
+      }
       const total = field => data.reduce((n, d) => n + (d[field].length ?? d[field]), 0);
       console.log(width, data.length, 'songs,', total('pages'), 'pages,', total('lost'), 'marker mismatches,',
         total('collisions'), 'box overlaps,', total('clipped'), 'clipped lines,', total('splits'), 'page cuts.', file);
@@ -146,6 +153,7 @@ async function run() {
   } finally {
     await browser.close();
   }
+  assert.equal(failures.length, 0, 'Layout regressions: ' + JSON.stringify(failures.slice(0, 20)));
 }
 
 run().catch(err => { console.error(err); process.exitCode = 1; });

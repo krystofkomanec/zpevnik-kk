@@ -6,7 +6,7 @@ Search titles, artists and lyrics offline. The gear beside search opens sorting 
 
 In **Play mode**, tap the left or right third of the score to turn pages, use auto-scroll or follow the visual metronome. Each song remembers your text size, transposition and capo on this device.
 
-A **?** beside a line marks a possible chord, spacing or import issue. Tap it to compare the passage, confirm **Plays correctly as written** or save a correction. A check mark means you recorded feedback on this device for that revision. Long-press other lines to report them. Under **Backups and reports** you can hide the prompts or export your decisions as JSON. Feedback stays local until you share it.
+A **?** beside a line marks a possible chord, spacing or import issue. Tap it to compare the passage, confirm **Plays correctly as written** or save a correction. New confirmations without comments follow an unchanged line and its context across updates. Personal notes and older confirmations stay with their original revision. Long-press other lines to report them. Under **Backups and reports** you can hide the prompts or export your decisions as JSON. Feedback stays local until you share it.
 
 ## Offline use and updates
 
@@ -29,6 +29,14 @@ Personal songs stay in this browser profile or Android installation, separate fr
 Upload one PDF per song to the [song inbox](https://github.com/krystofkomanec/zpevnik-kk/upload/main/inbox), named `Artist - Title.pdf`. Contributors with write access can upload directly. Other GitHub users can add a PDF to their fork and open a pull request. After it is merged and converted, the song appears in the next library update.
 
 To report a correction, long-press or right-click the affected line. Use **Library tools → Export reports** to share your notes.
+
+### Check a catalog change
+
+Run `python -m unittest discover -s tools`, then `python tools/build.py`. Run `python tools/check_release.py` against the latest ancestor release tag, or supply `--base <revision>` to choose another Git baseline. After installing Playwright and Chromium, run `node tools/check_layout.cjs` to check every score. Both CI workflows run these checks. The [arrangement report](ARRANGEMENT-CHECKS.md) also lists advisory findings.
+
+- If a score has manual questions, check each numbered row in `tools/review-hints.json` after editing it. Move relevant questions, retire resolved ones and use the SHA-256 of the UTF-8 score returned by `build.read_arrangement` for the updated hash. Keep the ID directive outside the hash.
+- Use `missing` for a deliberately unresolved passage, `section` for an ambiguous repeat cue and `placement` or `harmony` for redistributed changes that need checking while playing.
+- For an intentional simplification, inspect the source diff and put the reported `transition:` key with a short explanation under the filename in `tools/verified-lines.json`. This applies only to that exact pair of scores. Other checks still run.
 
 ## Library
 

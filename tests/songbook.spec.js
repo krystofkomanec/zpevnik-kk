@@ -311,7 +311,7 @@ test('play-mode checks open feedback without turning a page and follow the revis
     expect(item).toMatchObject({line:3, type:'as-written', id:song.id, revision:2, checks:['repeat:2']});
     await page.locator('#show-checks').evaluate(e=>e.click());
     await expect(marker).toBeHidden();
-    await install(page,[{...song,revision:3}],10001);
+    await install(page,[{...song,revision:3,cho:song.cho.replace('[G]again','[D]again')}],10001);
     await expect(page.locator('.reported')).toHaveCount(0);
     await expect(marker).toBeHidden();
     await page.locator('#show-checks').evaluate(e=>e.click());
@@ -390,19 +390,87 @@ test('identical checks share one marker and confirmation without merging other c
   await expect(page.locator('#report-overlay')).toBeHidden();
   await expect(lines.nth(5).locator('.saved-note')).toBeVisible();
   await expect(badge).toHaveText('4× ?');
-  await install(page,[{...song,revision:3}],10001);
+  await install(page,[{...song,revision:3,cho:song.cho.replaceAll('[C]One','[F]One')}],10001);
   await expect(badge).toHaveText('5× ?');
   await expect(page.locator('#score .reported')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('Anděl groups repeated passages and restores an older confirmation on a later repeat',async({page})=>{
+test('unchanged confirmations follow a moved line while edits to its check reopen it',async({page})=>{
+  const errors=await openOffline(page);
+  const song={...englishSong,cho:'[C]Intro\n[D]Before\n[G]Sing\n[A]After\n[C]Outro',
+    review:{1:['gap'],3:['variant:1'],5:['placement']}};
+  await install(page,[song]);
+  const badge=page.locator('#list .review-count');
+  await page.locator('#score .check-mark').nth(1).click();
+  await page.locator('#check-accept').click();
+  await expect(badge).toHaveText('2× ?');
+  const moved={...song,revision:3,cho:'[A]Start\n'+song.cho,
+    review:{2:['gap'],4:['variant:2'],6:['placement']}};
+  await install(page,[moved],10001);
+  await expect(badge).toHaveText('2× ?');
+  await expect(page.locator('#score .reported')).toHaveText('GSing');
+  await install(page,[{...moved,review:{...moved.review,4:['placement']}}],10002);
+  await expect(badge).toHaveText('3× ?');
+  await expect(page.locator('#score .reported')).toHaveCount(0);
+  await install(page,[{...moved,revision:4,cho:moved.cho.replace('[D]Before','[H]Before')}],10003);
+  await expect(badge).toHaveText('3× ?');
+  await expect(page.locator('#export-notes')).toContainText('(1)');
+  expect(errors).toEqual([]);
+});
+
+test('Californication plays international B minor as Czech H minor and transposes to C minor',async({page})=>{
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#search').fill('californication');
+  await page.locator('#list .item').first().click();
+  const chords=chordLabels(page);
+  await expect(chords.filter({hasText:/^Hm$/})).toHaveCount(2);
+  await expect(chords.filter({hasText:/^Bm$/})).toHaveCount(0);
+  await page.locator('#song-settings-button').click();
+  await page.locator('#up').click();
+  await expect(chords.filter({hasText:/^Cm$/})).toHaveCount(2);
+});
+
+test('Tichý muž shows the accompaniment and a check on both reported rap lines',async({page})=>{
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#search').fill('tichy muz');
+  await page.locator('#list .item').filter({hasText:'Traband'}).first().click();
+  for(const n of [13,22]){
+    const row=page.locator('#score [data-source-line="'+(n-1)+'"]');
+    await expect(row.locator('.ch')).toHaveText('Ami');
+    await row.locator('.check-mark').click();
+    await expect(page.locator('#report-check')).toContainText('držení předchozího akordu');
+    await page.locator('#report-cancel').click();
+  }
+});
+
+test('Anděl groups the same added chords in both versions of a verse',async({page})=>{
   await page.route(/^https?:/,route=>route.abort());
   await page.goto(offlineFile);
   await page.locator('#search').fill('andel');
   const item=page.locator('#list .item').filter({hasText:'Karel Kryl'}).first();
-  await expect(item.locator('.review-count')).toHaveText('8× ?');
+  await expect(item.locator('.review-count')).toHaveText('5× ?');
   await item.click();
+  const markers=page.locator('#score .check-mark');
+  await expect(markers).toHaveCount(5);
+  await markers.first().click();
+  await expect(page.locator('#check-group')).toContainText('23, 84');
+  await page.locator('#check-accept').click();
+  await expect(page.locator('#score .reported')).toHaveCount(2);
+  await expect(item.locator('.review-count')).toHaveText('4× ?');
+});
+
+test('five repeated passages restore an older confirmation on a later repeat',async({page})=>{
+  await openOffline(page);
+  // Keep the five original line numbers independent of future song revisions.
+  const repeated=[19,58,79,99,118];
+  const cho=Array.from({length:118},(_,i)=>repeated.includes(i+1)?'[C]One [G]two':'[D]Line '+(i+1)).join('\n');
+  const review=Object.fromEntries([...repeated,20,21,22,23,24,25,26].map(n=>[n,['gap']]));
+  await install(page,[{...englishSong,cho,review}]);
+  const item=page.locator('#list .item').first();
+  await expect(item.locator('.review-count')).toHaveText('8× ?');
   const markers=page.locator('#score .check-mark');
   await expect(markers).toHaveCount(8);
   await markers.first().click();

@@ -2,7 +2,6 @@
 {subtitle: Acoustic}
 {artist: Nirvana}
 
-{comment: Intro}
 
 {comment: Verse}
 My [E]girl, my girl, don't [A]lie to [G]me
@@ -53,10 +52,8 @@ I'm [B]going where the cold wind [E]blows
 In the [E]pines, the pines
 The [A]sun, the [G]shine
 I'll [B]shiver the whole night [E]through
-KREKEKKR RR ZÁK KKK Á K KE KK KER KK ERR EK ERR RKEEK
-h Hammer on
-b Bend
-x Dead note
-KK KK KKK KKK KK EKER KKK KK KEK EK KKK EKER RE EK
+{comment: h Hammer on}
+{comment: b Bend}
+{comment: x Dead note}
 {language: en}
 {x-arrangement-id: 7b2b8723-445e-5934-ac80-01bafb20d543}

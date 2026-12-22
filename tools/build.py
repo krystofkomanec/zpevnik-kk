@@ -262,6 +262,11 @@ def build():
         song['lyricsLanguage'] = language
         if not prior or file in provenance:
             song['lang'] = chord_notation(cho, language)
+        notation = directive('x-chord-notation')
+        if notation:
+            if notation not in ('cz', 'en'):
+                raise ValueError(f'{file}: x-chord-notation must be cz or en')
+            song['lang'] = notation
         if prior and prior['file'] != file:
             song['legacyFiles'] = list(dict.fromkeys([*prior.get('legacyFiles', []), prior['file']]))
         tab_files = re.findall(r'^\{image: src="(tabs/[a-z0-9-]+\.png)"\}$', cho, re.M)
@@ -281,6 +286,9 @@ def build():
                 song['addedAt'] = added
         song.update(revision=revision, changes=changes)
         # Review prompts travel with library updates, without changing musical revisions.
+        if file in hints and hints[file].get('hash') != digest_text(cho):
+            raise ValueError(f'{file}: stale tools/review-hints.json. Check the line numbers and '
+                             'update the score hash or retire resolved questions before building.')
         checks = reader_checks(cho, verified.get(file, {}), hints.get(file, {}))
         if checks:
             song['review'] = checks
@@ -290,6 +298,9 @@ def build():
             by_prior_file[prior['file']] = song
         else:
             new.append(song)
+    orphaned = hints.keys() - arrangements.keys()
+    if orphaned:
+        raise ValueError(f'Rename or retire orphaned review hints: {sorted(orphaned)}')
     songs = [by_prior_file[file] for file in previous if file in by_prior_file] + new
     songs_by_file = {s['file']: s for s in songs}
     for entry in state.values():

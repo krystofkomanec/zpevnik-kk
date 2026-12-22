@@ -2,14 +2,65 @@
   "Anna K. - Nebe.cho": {
     "8e0bceb87c86a0b6341aaa75581d5d20dd1e6ce568ddf844a0cc567e35c3e4cc": "The source sustains one vowel across chord changes."
   },
+  "Biffy Clyro - God And Satan.cho": {
+    "transition:fffd6927c197be2319180a4c820e593c31d1f4c9371d34f65a8ab624df259f94": "Restored reading order across PDF columns. The detached G is now part of the arrangement with the intro on its own lines."
+  },
+  "Bratři Ryvolové - Odjíždím.cho": {
+    "transition:6b4648ee4fc8d28cdbd24d304f5a4f4d9e02e11136ff08ec9309b179c55ff881": "The repeated title and ellipsis were shorthand for the refrain, which is now written out."
+  },
+  "David Stypka - Čaruj.cho": {
+    "transition:d5eeb220212f3c5e8eec384151a79bc1087ec53ac3c53cac25a93ac9fc9693a6": "Reassembled interleaved columns and chord diagram labels. The isolated A and E were beside the D5b diagram. The sung chorus now has inline chords."
+  },
+  "Greenhorns - John Hardy.cho": {
+    "transition:7547bc1f7d4de4635f225e49c201c18f7731403835225dcf3c3fed84aee01ded": "Attached the Emi G D G parenthesized changes directly to the repeated ending."
+  },
   "Kamelot - Amulet.cho": {
     "d6f7c65307227b52e916cee226cdada23035200b95ab56c9e4854ba6b64b5baf": "Confirmed during play. Keep the adjacent C and Cmaj7 in this word.",
     "7163feaa4b8ca686e6b95ad8e3c1a6c4e635654cb7d08bb0c38b2f0e9315a3b2": "Confirmed during play. Keep the adjacent C and Cmaj7 in this word."
   },
+  "Karel Kryl - Anděl.cho": {
+    "transition:0c4633f401460319e9bf44858e51a45906f1826cc1645c91bfa2abff2d464fdc": "The four-chord link moved under II. Both verses have the same spelling of jsme. The garbled Bmi cluster has been replaced with the C Ami G7 C ending."
+  },
   "Lady Gaga & Bradley Cooper - Shallow.cho": {
     "5b0f6dcbc40937f272c671ce67e03378649daccc1fd68e3c181a7db0456adcdd": "The bridge sustains one sung vowel across these chords."
   },
+  "Lucie - Chci zas v tobě spát.cho": {
+    "transition:73b789dc0d37c38f8fc58deb7513b296384535671c29d5b6bf6952b7f6094ae8": "Two identical five-chord turnarounds remain, now separated by expanded chorus headings."
+  },
+  "Lufťáci - Konec.cho": {
+    "transition:dcbdd59b81f1fba22544c7f4cf2df51590dfca54e68e91819a252503f31ea06d": "Two raw Em D runs with an OCR symbol became C Em D charts. The sung lines remain."
+  },
+  "Lufťáci - Nebeskej dostih.cho": {
+    "transition:eb546c80830b8434f7960a75cf8384ec354ff934dd00c573031622bee6140acd": "The repeated text after the cadence consisted of malformed chord names and an OCR copyright sign. Converted them to bracketed chords."
+  },
+  "Michal Braxatoris - Na Bíledni.cho": {
+    "transition:ecdf3a857a2d7f3cfc3402238470c497dbe9de97cfa8c3ad5a0a2d613f1f213d": "The Hmi D A E and D A E grids are distributed inline through the verses and refrains."
+  },
+  "Michal Tučný - Tam u nebeských bran.cho": {
+    "transition:c315fbe7ce5dd300b9f50b46b23bdc743941516bd673c472306c3734d6c15295": "The G D A7 D turnaround remains intact after the expanded final chorus."
+  },
+  "Neuvedený interpret - Song Jirky Káry.cho": {
+    "transition:d735f9d058cfde719b3ef99ed976898670d63acb1b6e9ab0058e2136430dd466": "Moved both grids onto the corresponding verse and chorus lyrics and made the raw Chorus label a directive."
+  },
+  "Oasis - Stop Crying Your Heart Out.cho": {
+    "09302e813dbe803a6c244222dfa0ab600be1d6c0c865ae72626d8fa653f835f2": "The two lines describe an alternate electric guitar arrangement."
+  },
+  "Oasis - Wonderwall.cho": {
+    "transition:23d5467e6510268b9ee77e2d1bb38ef27c1d77f99cf264b4ed3a650a99f449d8": "Converted unbracketed chord fragments between the repeated bridge lyrics into chord grids."
+  },
+  "Sheryl Crow - If It Makes You Happy.cho": {
+    "b573518257b6b428d7b83fcc23e3e90aebdaefb050b0df79b07d3d139076d4a7": "Fingering instructions for C*, outside the sung text."
+  },
+  "Spirituál kvintet - Starý příběh.cho": {
+    "transition:b78d1f0a8270d7cd50578e51234197c950229881cea61edc9e3e5b3319d1bd8c": "The exact nine chord symbols on each grid are now on the sung response replacing each star cue."
+  },
   "Traband - Paní z koloniálu.cho": {
-    "0bce7182d7e409a8d5730249fe8c7224f6058ed8ac1741c42777881a210bd574": "The source deliberately prints the shopping request as one continuous word."
+    "d7253b3aeeca249e31dab0cee44b49fbf9a61db48a9304a9a4b420c723add6b8": "The source deliberately prints the shopping request as one continuous word."
+  },
+  "Traband - Pět prstů.cho": {
+    "transition:02a9d17ef64726c8959addb1843bd0c79fef7d62595c640b6f5b25dc3e6ee423": "All nine changes in the standalone D Cmi sequence are now inline in their original order."
+  },
+  "Vypsaná fixa - Iluze.cho": {
+    "transition:f5097576bbd06190c8bcf49d44ba0ad4dde4e5387339f042c1cc87bffe6951fa": "The Ais Dis G C Dis pattern is repeated inline. The C Dis interlude remains a separate chart."
   }
 }

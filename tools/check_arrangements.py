@@ -49,6 +49,7 @@ SYMBOL = re.compile(
     r"(?:maj|min|mi|m(?!i|aj)|dim|aug|sus|add|no|omit|alt|[0-9+#b♯♭°øΔ(),-])*"
     r"(?:/(?:[A-H](?:is|es|s|[#b♯♭])?|\d+))?\*?)")
 NO_PLAY = re.compile(r'\b(?:a\s*cap+p?ella|spoken|recitativ|bez akordů|no chords)\b|N\.C\.', re.I)
+SPOKEN_SECTION = re.compile(r'\{(?:comment|c):\s*(?:rap|recitativ|spoken)\s*\}', re.I)
 
 
 def rest_cue(row):
@@ -57,11 +58,14 @@ def rest_cue(row):
 
 
 BROKEN = 'Unmatched or nested chord brackets'
+INLINE_DIRECTIVE = 'ChordPro directive embedded in a lyric or chord line'
+OCR_CHORD = 'Damaged standalone chord or OCR debris'
 PACKED = 'Multiple chords in one bracket. The reader may drop them'
 INVALID = 'Non-chord text or damaged chord symbol in brackets'
 RAW = 'Likely chord notation left as ordinary text'
 HEADER = 'Possible PDF watermark or site footer'
 REPEAT = 'Repeated lyric lacks chords'
+REPEAT_MIN = 7  # Exclude very short calls and echoes such as "Hey you".
 PARTIAL = 'Repeated lyric has fewer chord changes'
 RUN = 'Long lyric passage without chord markers'
 SPACING = 'Consecutive chords may split a sung word or create a large gap'
@@ -74,7 +78,8 @@ PADDED = 'Large whitespace run next to lyrics'
 EMPTY = 'Section heading without content before the next heading'
 CUE = 'Refrain cue without the sung lines'
 REFRAIN_CUE = re.compile(
-    r'(?:\d+\s*[x×]\s*)?(?:R:|Ref\.|Refrén|Refrain|Chorus)(?:\s*\d+\s*[x×])?', re.I)
+    r'(?:\d+\s*[x×]\s*)?(?:R:|Rf:|Ref[.:]|Refrén|Refrain|Chorus)(?:\s*\d+\s*[x×])?', re.I)
+PLACEHOLDER = re.compile(r'(?:\.{2,}|\.\s+\.\s*\.|…)|(?:\*:\s*|\(?\s*(?:\d+\s*[x×]|[x×]\s*\d+)\s*\)?)$', re.I)
 HEADING = re.compile(
     r'\{(?:comment|c):\s*(?:\d+\.\s*)?(?:sloka|refrén|verse|chorus|bridge|intro|outro)(?:\s+\d+)?\s*\}', re.I)
 NO_CHORDS = 'No chord markers anywhere in this arrangement'
@@ -86,6 +91,13 @@ def lyric_key(line):
 
 def line_signals(row):
     """Check structure separately from errors requiring musical judgement."""
+    if re.search(r'\{\s*(?:[\w-]+\s*:|(?:[se]o[tvcb]|start_of_\w+|end_of_\w+)\s*\})', row, re.I):
+        yield INLINE_DIRECTIVE
+    tokens = row.split()
+    if (re.fullmatch(r'\s*[A-H][^\W\d_]*[^\x00-\x7f][a-z]*m(?:aj)?\d+\s*', row)
+            or (len(tokens) >= 8 and all(re.fullmatch('[A-Z]{2,5}', t) for t in tokens)
+                and len(set(''.join(tokens))) <= 4 and len(set(tokens)) >= 4)):
+        yield OCR_CHORD
     if DEBRIS.search(row) or re.search(r'\(akordy a text\)|\b\d{1,2}\.\s*20\d\d .+ - ', row, re.I):
         yield HEADER
     if re.search(r'©|[^\W\d_]5[^\W\d_]|\b5[ei]\b|\b(?:p es|k íž\w*|b íšk\w*)\b', TAG.sub('', row)):
@@ -168,9 +180,11 @@ def extended_issues(rows):
         if tab or row.lstrip().startswith('#'):
             continue
         if value.startswith('{'):
+            if not re.fullmatch(r'\{[^{}]*\}', value):
+                findings.add((n, INLINE_DIRECTIVE))
             if not value.endswith('}'):
                 findings.add((n, 'Incomplete ChordPro directive'))
-            silent = bool(NO_PLAY.search(value))
+            silent = bool(SPOKEN_SECTION.fullmatch(value) or NO_PLAY.search(value))
             grid = False
             if block:
                 blocks.append(block)
@@ -225,8 +239,9 @@ def extended_issues(rows):
         for n, ch in group:
             if not ch:
                 candidates[n] = (ref, count, len(common))
-            elif count >= 2 and len(ch) < len(common) and len(common) >= 3:
+            elif count >= 2 and count > sequences[ch] and len(ch) < len(common) and len(common) >= 3:
                 # A subsequence is more specific than merely a shorter arrangement.
+                # Equally frequent endings have no majority reference.
                 seq = iter(common)
                 if all(c in seq for c in ch):
                     findings.add((n, f'{PARTIAL} (compare line {ref})'))
@@ -249,9 +264,9 @@ VARIANT = 'Different harmony in an otherwise repeated passage'
 STANZA = 'Check missing accompaniment in a stanza'
 OCR = 'Possible transcription error in lyrics'
 SECTION = re.compile(
-    r'\{(?:comment|c):\s*(?:\d+[.)]\s*)?'
+    r'\{(?:comment|c):\s*(?:(?:\d+[.)]|poslední)\s*)?'
     r'(sloka|verse|refrén|refrain|chorus|pre[- ]?chorus|post[- ]?chorus|bridge)'
-    r'(?:\s*\d+)?\s*\}', re.I)
+    r'(?:\s*(?:\d+\s*[×x]?|[IVX]+))?(?:\s*·[^}]*)?\s*\}', re.I)
 
 
 def section_kind(row):
@@ -267,6 +282,33 @@ def section_kind(row):
     return ''
 
 
+def section_omissions(rows):
+    """Inspect the start of the section before stripping punctuation or short rows.
+
+    An ellipsis can hide a whole refrain even if a chorded ending or a solo
+    follows it. A chart, a tab or a rest can legitimately open a section.
+    """
+    heading = None
+    tab = False
+    for n, raw in enumerate(rows + ['{end}'], 1):
+        row = raw.strip()
+        if not row or row.startswith('#'):
+            continue
+        if tab:
+            tab = row not in ('{eot}', '{end_of_tab}')
+            continue
+        tab = row in ('{sot}', '{start_of_tab}')
+        if heading:
+            if re.match(r'^\{(?:comment|c):\s*\(', row, re.I):
+                continue  # Parenthetical performance instructions.
+            if PLACEHOLDER.match(row):
+                yield n, CUE
+            elif (row.startswith('{') and not tab and not row.startswith('{image:')
+                  and not re.search(r'(?i)bez akordů|a cap+p?ella|no chords|N\.C\.', row)):
+                yield heading, EMPTY
+        heading = n if section_kind(row) in ('verse', 'chorus') else None
+
+
 def folded(row):
     # Compare sung letters, ignoring punctuation, OCR spaces and diacritics.
     return ''.join(c for c in unicodedata.normalize('NFD', lyric_key(row)) if c.isalpha())
@@ -275,7 +317,7 @@ def folded(row):
 def stanzas(rows):
     """Keep labelled verses intact across blank lines, even in mixed-format songs."""
     kind, block = '', []
-    tab = quiet = note = False
+    tab = quiet = note = spoken = False
     grid = False
     for n, raw in enumerate(rows + ['{end}'], 1):
         row = raw.strip()
@@ -291,7 +333,11 @@ def stanzas(rows):
             if block:
                 yield kind, block
             kind, block = section_kind(row), []
-            quiet, grid = bool(NO_PLAY.search(row)), False
+            # A recitation can span several paragraphs and start on a chord.
+            # The next directive, including a sung chorus, ends its scope.
+            if row:
+                spoken = bool(SPOKEN_SECTION.fullmatch(row))
+            quiet, grid = spoken or bool(NO_PLAY.search(row)), False
             tab = row in ('{start_of_tab}', '{sot}')
             continue
         if not row:
@@ -315,7 +361,38 @@ def stanzas(rows):
         block.append((n, key, tags, quiet or grid or rest_cue(row)))
         grid = False
         if tags:
-            quiet = tags[-1] in ('N.C.', 'N.C')
+            quiet = spoken or tags[-1] in ('N.C.', 'N.C')
+
+
+def bare_passages(rows):
+    """Audit visible lyric blocks independently of heading and verse length.
+
+    Check blank-separated paragraphs even within a named verse. A separate
+    chart immediately before the text or a stated rest counts as coverage.
+    A chord on the first lyric does not cover an arbitrary number of lines.
+    """
+    for kind, group in stanzas(rows):
+        paragraphs = [[]]
+        for item in group:
+            part = paragraphs[-1]
+            if part and any(not r.strip() for r in rows[part[-1][0]:item[0]-1]):
+                paragraphs.append([])
+            paragraphs[-1].append(item)
+        for part in paragraphs:
+            if part[0][3] and not any(t for _, _, t, _ in part):
+                continue
+            start = None
+            for idx, (n, key, tags, quiet) in enumerate(part + [(0, '', (), True)]):
+                if not tags and not quiet:
+                    if start is None:
+                        start = idx
+                    continue
+                if start is not None:
+                    length = idx - start
+                    whole = length == len(part)
+                    if length >= 3 or (whole and (length >= 2 or kind in ('verse', 'chorus'))):
+                        yield part[start][0], part[idx-1][0]
+                    start = None
 
 
 def structural_issues(rows, existing):
@@ -368,13 +445,13 @@ def structural_issues(rows, existing):
                             and SequenceMatcher(None, key, other).ratio() >= .90):
                         flag(n, REPEAT, examples[0][0])
                         break
-            if quiet or not refs or len(key) < 9:
+            if quiet or not refs or len(key) < REPEAT_MIN:
                 continue
             common, count = Counter(t for _, t in refs).most_common(1)[0]
             ref = next(r for r, t in refs if t == common)
-            if not tags and (len(common) >= 2 or count >= 2 or len(key) >= 17):
+            if not tags:
                 flag(n, REPEAT, ref)
-            elif (tags and count >= 2 and len(tags) == len(common) and len(tags) >= 2
+            elif (len(key) >= 9 and count >= 2 and len(tags) == len(common) and len(tags) >= 2
                   and sum(a != b for a, b in zip(tags, common)) == 1
                   and sum(t == tags for _, t in refs) == 1
                   and not any(NO_PLAY.search(chord) or chord == 'N.C' for chord in tags + common)
@@ -490,14 +567,15 @@ def issues(text):
         elif len(lyrics) in templates and not with_chords:
             problems.append((group[0][0], 'Verse has no chords; an earlier verse of the same length has chords'))
     signals = set(problems) | extended_issues(rows)
-    # A last empty heading may be a shorthand cue or a lost verse.
-    for n, value in reversed(list(enumerate(rows, 1))):
-        if not value.strip() or value.startswith(('#', '{language:', '{x-arrangement-id:')):
+    signals.update(section_omissions(rows))
+    signals.update(structural_issues(rows, signals))
+    for first, last in bare_passages(rows):
+        if notation_issue(rows[first-1]) or any(n == first and m in (CUE, RAW, HEADER) for n, m in signals):
             continue
-        if SECTION.fullmatch(value) and any(MARK.search(r) for r in rows if not r.startswith('{')):
-            signals.add((n, EMPTY))
-        break
-    return sorted(signals | structural_issues(rows, signals))
+        if not any(first <= n <= last and m.startswith(
+                (STANZA, REPEAT, RUN, NO_CHORDS, 'Verse has no chords')) for n, m in signals):
+            signals.add((first, STANZA))
+    return sorted(signals)
 
 
 def review_signature(rows, number, message):
@@ -573,16 +651,28 @@ def chordless_sections(rows):
 
 
 def main():
+    from build import read_arrangement
     entries = defaultdict(list)
     confirmed = []
     flagged = set()
     uncovered = []
+    passages = []
+    cue_count = 0
+    reader_rows = reader_songs = 0
+    hints = json.loads((ROOT / 'tools/review-hints.json').read_text(encoding='utf-8'))
     reviews = json.loads((ROOT / 'tools/verified-lines.json').read_text(encoding='utf-8'))
     paths = sorted((ROOT / 'ChordPro').glob('*.cho'), key=lambda p: p.name)
     for path in paths:
-        text = path.read_text(encoding='utf-8')
+        # Use the same input as the reader. A trailing UUID must not change
+        # verification signatures or invalidate a question near the end.
+        _, text = read_arrangement(path)
         rows = text.splitlines()
+        checks = reader_checks(text, reviews.get(path.name, {}), hints.get(path.name, {}))
+        reader_rows += len(checks)
+        reader_songs += bool(checks)
+        cue_count += len(list(section_omissions(rows)))
         uncovered.extend((path.name, n) for n in chordless_sections(rows))
+        passages.extend((path.name, a, b) for a, b in bare_passages(rows))
         for number, message in issues(text):
             name = path.stem.replace('[', r'\[').replace(']', r'\]')
             url = 'https://github.com/krystofkomanec/zpevnik-kk/blob/main/'+quote('ChordPro/'+path.name)
@@ -596,15 +686,22 @@ def main():
                 entries[priority(message)].append(f'{link} — {message}')
     lines = [
         '# Arrangement checks', '',
+        f'Reader questions before grouping repeated lines: {reader_rows} rows in {reader_songs} arrangements.',
+        f'Empty or abbreviated verse and chorus openings: {cue_count}.',
+        'The release check also compares chord changes and repeated passages to the previous published library.', '',
         f'Multi-line verses and choruses without accompaniment: {len(uncovered)} in {len({f for f, _ in uncovered})} arrangements.',
         'Counts explicit section headings only. Separate chord charts and explicit rests are allowed.', '',
         *(f'- {name}, line {n}' for name, n in uncovered),
+        f'Additional coverage scan: {len(passages)} passage(s) in {len({f for f, _, _ in passages})} arrangement(s).',
+        'Checks short named sections, unlabelled paragraphs and runs of three or more lines. '
+        'These are review candidates, including possible instructions and sustained chords.', '',
         f'Checked {len(paths)} arrangements. Review {len({f for f, _ in flagged})} of them against the source sheets.',
         f'Candidate lines: {len(flagged)}', '',
         'This list covers source rules. The reader also shows score-specific questions and rendered spacing issues from `tools/review-hints.json`.', '',
         'A line can trigger more than one check. Repeated passages may deliberately change harmony, '
         'and a chord grid may apply to several verses. Verify the source before changing any song.', '',
-        'Run `python3 tools/check_arrangements.py` to refresh this list. Run '
+        'Run `python3 tools/check_arrangements.py` to refresh this list. After building, run '
+        '`python3 tools/check_release.py` to check for regressions and '
         '`node tools/check_layout.cjs` after building the HTML to measure the rendered score separately.',
     ]
     for group in ('Notation and conversion', 'Spacing and alignment', 'Compare accompaniment with the source'):

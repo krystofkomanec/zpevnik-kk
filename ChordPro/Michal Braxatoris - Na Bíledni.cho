@@ -1,50 +1,48 @@
 {title: Na Bíledni}
 {artist: Michal Braxatoris}
 
-{comment: Sloky}
-[Hmi] [D] [A] [E]
-
+{comment: Sloka}
+[Hmi]Končí ta noc
+[D]Mizi ten stin
+[A]Nechceš se ptát
+[E]Neodpovím
+[Hmi]Není to moc
+[D]Jedna noc jeden dar
+[A]A soudcům mým
+[E]Střihli na talár
+[Hmi]Odumřelí
+[D]Vyvláčení
+[A]Po cedulích
+[E]Vykřičení
 {comment: Refrén}
-[D] [A] [E]
-ref. DAE
-Končí ta noc
-Mizi ten stin
-Nechceš se ptát
-Neodpovím
-Není to moc
-Jedna noc jeden dar
-A soudcům mým
-Střihli na talár
-Odumřelí
-Vyvláčení
-Po cedulích
-Vykřičení
-Řetězy Tvý nezkamení
-Jenom srdce
-Jenom srdce
-Svítá na bílé dni
-Příběh za nevšední
-Jsem krátkou chvíli Tvůj host
-Jedna noc po ní dost
-A vítám zapomnění
-Končí ta noc
-Kam jsem Tě dal
-Schoulený král
-Který tu byl
-Neuhasil
-Pochodeň svíc
-Těla tvého
-Tvých zřítelnic
-Unavený
-Vyvolený
-Po perutích
-Okřídlený
-Řetězy Tvý nezkamení
-Jenom srdce
-Jenom srdce
-Svítá na bílé dni
-Příběh za nevšední
-Jsem krátkou chvíli Tvůj host
-Jedna noc po ní dost
+[D]Řetězy Tvý nezkamení
+[A]Jenom srdce
+[E]Jenom srdce
+[D]Svítá [A]na bílé [E]dni
+[D]Příběh za nevšední
+[A]Jsem krátkou chvíli Tvůj host
+[E]Jedna noc po ní dost
+[D]A [A]vítám [E]zapomnění
+{comment: Sloka}
+[Hmi]Končí ta noc
+[D]Kam jsem Tě dal
+[A]Schoulený král
+[E]Který tu byl
+[Hmi]Neuhasil
+[D]Pochodeň svíc
+[A]Těla tvého
+[E]Tvých zřítelnic
+[Hmi]Unavený
+[D]Vyvolený
+[A]Po perutích
+[E]Okřídlený
+{comment: Refrén}
+[D]Řetězy Tvý nezkamení
+[A]Jenom srdce
+[E]Jenom srdce
+[D]Svítá [A]na bílé [E]dni
+[D]Příběh za nevšední
+[A]Jsem krátkou chvíli Tvůj host
+[E]Jedna noc po ní dost
 {language: cs}
 {x-arrangement-id: 256ee900-798b-50d9-a702-353624a0f4ca}
