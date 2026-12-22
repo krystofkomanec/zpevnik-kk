@@ -1511,6 +1511,9 @@ checksToggle.onchange=function(){
 };
 function reviewPrompt(code){
  switch(code){
+  case 'placement':return ['move-chord',t('Sedí nástupy doplněných akordů v této části?', 'Do the added chord changes line up in this section?')];
+  case 'harmony':return ['wrong-chord',t('Sedí upravený doprovod při hraní?', 'Do the revised chords sound right when played?')];
+  case 'keychange':return ['wrong-chord',t('Vrací se doprovod po změně tóniny už tady do F?', 'Does the accompaniment return to F here after the key change?')];
   case 'ocr':return ['lyrics',t('Je text správně přepsaný z předlohy?', 'Was this line transcribed correctly?')];
   case 'variant':return ['wrong-chord',t('Je odlišný akord v tomto opakování záměrný?', 'Is the different chord in this repeat intentional?')];
   case 'repeat':return ['missing-chord',t('Jsou v opakování všechny potřebné akordy?', 'Are all the chords present in this repeat?')];

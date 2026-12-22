@@ -7,6 +7,23 @@ from import_pdf import align, chord_row, reading_order
 
 
 class ConversionTests(unittest.TestCase):
+    def test_isolated_refrain_cues_are_not_complete_choruses(self):
+        for cue in ('R:', '2x Refrén', '2× Ref.', 'CHORUS', 'Refrén 2×'):
+            with self.subTest(cue=cue):
+                score = '[G]Intro\n\n' + cue + '\n'
+                self.assertIn('section', ck.reader_checks(score, {}, {})['3'])
+        self.assertIn((3, ck.CUE), issues('[G]Intro\n{comment: Refrén}\n2x'))
+        for text in ('R: [G]Sing', '{comment: Refrén}\n[C]Sing',
+                     'CHORUS\n[C]Sing', '[D]Intro\n2x',
+                     '[G]Chorus', '{start_of_tab}\nR:\n{end_of_tab}'):
+            self.assertNotIn(ck.CUE, [m for _, m in issues(text)])
+
+    def test_short_chordless_chorus_but_not_chart_or_rest(self):
+        prefix = '[D]Longer introduction\n{comment: Refrén}\n'
+        self.assertIn((3, ck.STANZA), issues(prefix + 'Hej\nHou'))
+        for lead in ('[G] [D]\n', '[N.C.]\n'):
+            self.assertNotIn(ck.STANZA, [m for _, m in issues(prefix + lead + 'Hej\nHou')])
+
     def test_two_columns_remain_in_reading_order(self):
         words = [(y, x, x+20, label) for y in range(10, 70, 10)
                  for x, label in ((30, "left"), (95, "side"), (320, "right"), (390, "side"))]

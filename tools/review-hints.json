@@ -96,12 +96,31 @@
       "17": "notation"
     }
   },
+  "Druhá tráva - Dřív než se rozloučíme.cho": {
+    "hash": "b91555f954612bb42420b47ca6211985baa5cae5ca72aa592cd4f6852e57c562",
+    "lines": {
+      "32": "harmony"
+    }
+  },
   "Druhá tráva - Letní romance.cho": {
     "hash": "7addffa5df519af5f97f7a8a112c133f1b3643c6956f89d559c6eb94345526fe",
     "lines": {
       "27": "notation",
       "42": "missing",
       "46": "notation"
+    }
+  },
+  "Druhá tráva - Návrat.cho": {
+    "hash": "039c1c98aaeaeb96e17463d369c6654d6f930ec3c8d43f704406ce13de4376b2",
+    "lines": {
+      "46": "placement"
+    }
+  },
+  "Druhá tráva - Vrať se.cho": {
+    "hash": "b5d8d2dfa3d4533e060b5c3f139b00627838eadc95e8fb4d68426dfefc7bcd1e",
+    "lines": {
+      "23": "placement",
+      "38": "ocr"
     }
   },
   "Every Avenue - I Can’t Not Love You.cho": {
@@ -153,6 +172,12 @@
       "32": "missing"
     }
   },
+  "Hoboes - Tereza.cho": {
+    "hash": "6493c518bd02073d0354577ce129859316a96865f998cbf502a56b6103552794",
+    "lines": {
+      "17": "placement"
+    }
+  },
   "Hop Trop - Říkal mi brácho.cho": {
     "hash": "511b48ffd03b95a711677e318e0bb44db2fa59b432a0f5dfd21cf4a3d5efd568",
     "lines": {
@@ -196,6 +221,12 @@
       "14": "plain"
     }
   },
+  "Javory - Javory.cho": {
+    "hash": "c6b0f403fec6bfdc99d727102c4086350a8a86d0f6bf3ae50bc22eb13e63c57d",
+    "lines": {
+      "35": "placement"
+    }
+  },
   "Jelen - Magdaléna.cho": {
     "hash": "8a4f0772e35f77bc67bd8066759605f4020a9ab4e333407b0e20b86803f7ca7e",
     "lines": {
@@ -203,10 +234,31 @@
       "35": "missing"
     }
   },
+  "Jiří Suchý, Jiří Šlitr - Blues na cestu poslední.cho": {
+    "hash": "3ec389c3310b90ba6c10cf84ee67cc061ca7fd7313f6436085acd2b97fef5f9a",
+    "lines": {
+      "5": "harmony"
+    }
+  },
+  "Kamelot - Amulet.cho": {
+    "hash": "7101757fd8428155434f4b2ff2d27671f366eb2d5b039345256c3cce38ac6c50",
+    "lines": {
+      "16": "harmony",
+      "33": "harmony",
+      "39": "harmony"
+    }
+  },
   "Kamelot - Psáno na březové kůře.cho": {
     "hash": "eed4383c2bddcc906622f99165284b8962450e252b658a2154117a47a558025f",
     "lines": {
       "6": "missing"
+    }
+  },
+  "Kamelot - Čas rozchodů.cho": {
+    "hash": "79accc7268beeae38e95657a0d5275ad5bcdeace56460b3a069c21935b1c9bfb",
+    "lines": {
+      "23": "harmony",
+      "53": "harmony"
     }
   },
   "Karel Kryl - Anděl.cho": {
@@ -222,6 +274,12 @@
     "lines": {
       "28": "notation",
       "38": "notation"
+    }
+  },
+  "Karel Plíhal - Námořnická.cho": {
+    "hash": "07c8b187b4632668802d6b37edd9f0d41406163b50ffd76e4f1b6d6243126c1a",
+    "lines": {
+      "36": "placement"
     }
   },
   "Kryštof - Ženy.cho": {
@@ -280,6 +338,12 @@
     "lines": {
       "35": "missing",
       "37": "missing"
+    }
+  },
+  "Michal Tučný - Jak chcete žít bez koní.cho": {
+    "hash": "50f97b3a05b50c796ea73e6139dda5a7ce5d552a5e01722095c56755f40ca9ed",
+    "lines": {
+      "11": "placement"
     }
   },
   "Monty Python - Always look on the bright Side of Life.cho": {
@@ -353,6 +417,12 @@
       "68": "plain"
     }
   },
+  "Olympic - Slzy tvý mámy.cho": {
+    "hash": "16e7f8d6dd89229716213bb7a535a7e01a101fa74f83aa71de58f27a271daa92",
+    "lines": {
+      "37": "placement"
+    }
+  },
   "Olympic - Zrcadlo.cho": {
     "hash": "1b62b8814de071580cf09379d363149f0eae254e49ede9e4dddbd35562b38ad0",
     "lines": {
@@ -392,6 +462,12 @@
     "hash": "19996af3b88d21a9ccac62d9f4ad205b4d849e8e4b2c05185db654b078c1a492",
     "lines": {
       "48": "variant"
+    }
+  },
+  "Radůza - Cestou do Jenkovic.cho": {
+    "hash": "89190545e5ead93b2d9ce18bc273717499deffc1066f4acaed3e0f6fa7c71030",
+    "lines": {
+      "15": "placement"
     }
   },
   "Rangers (Plavci) - Oh Shenandoah.cho": {
@@ -501,6 +577,12 @@
     "hash": "a828939ced4bae55b675c7547537acbf6ceb4837450c7a1d34456824a53b97b1",
     "lines": {
       "25": "missing"
+    }
+  },
+  "Traband - Lano, co k nebi nás poutá.cho": {
+    "hash": "496de43a6e51ec48b3c28c1e91ab51a99160abb2271b7eddc7c305a2ae84b188",
+    "lines": {
+      "25": "keychange"
     }
   },
   "Traband - Trosečník.cho": {

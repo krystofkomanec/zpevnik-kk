@@ -72,6 +72,9 @@ TAB_END = 'Tab block was not closed'
 COUNT_ERROR = 'Detached repeat count'
 PADDED = 'Large whitespace run next to lyrics'
 EMPTY = 'Section heading without content before the next heading'
+CUE = 'Refrain cue without the sung lines'
+REFRAIN_CUE = re.compile(
+    r'(?:\d+\s*[x×]\s*)?(?:R:|Ref\.|Refrén|Refrain|Chorus)(?:\s*\d+\s*[x×])?', re.I)
 HEADING = re.compile(
     r'\{(?:comment|c):\s*(?:\d+\.\s*)?(?:sloka|refrén|verse|chorus|bridge|intro|outro)(?:\s+\d+)?\s*\}', re.I)
 NO_CHORDS = 'No chord markers anywhere in this arrangement'
@@ -406,6 +409,11 @@ def structural_issues(rows, existing):
                         or (whole and kind in ('verse', 'chorus') and size >= 15)):
                     flag(run[0][0], STANZA)
             run = []
+        # A labelled section can consist entirely of short lines. Skip chord
+        # charts, spoken cues and sections already covered by another finding.
+        if (kind in ('verse', 'chorus') and len(group) >= 2
+                and not any(tags or quiet or n in covered for n, _, tags, quiet in group)):
+            flag(group[0][0], STANZA)
     return results
 
 
@@ -451,6 +459,14 @@ def issues(text):
             problems.append((number, 'Page footer in lyrics'))
         if re.match(r'^\s*=\s*\d+\b', row):
             problems.append((number, 'Unexpanded verse reference'))
+        # A standalone "Chorus" followed by the words is a heading. A bare
+        # repeat count is meaningful here only below an explicit chorus heading.
+        following = rows[number].strip() if number < len(rows) else ''
+        cue = REFRAIN_CUE.fullmatch(row.strip()) or (
+            number > 1 and section_kind(rows[number-2].strip()) == 'chorus'
+            and re.fullmatch(r'\d+\s*[x×]', row.strip(), re.I))
+        if cue and (not following or following.startswith('{')):
+            problems.append((number, CUE))
         if re.search(r'\w {2,}\w', row):
             problems.append((number, 'Repeated spaces between lyric characters'))
         if verse is not None:
@@ -507,7 +523,7 @@ def reader_checks(text, verified, extra):
             code = 'missing'
         elif message in (RAW, PACKED, 'Sequence of unmarked chords in lyrics'):
             code = 'plain'
-        elif message in (EMPTY, 'Unexpanded verse reference'):
+        elif message in (EMPTY, CUE, 'Unexpanded verse reference'):
             code = 'section'
         elif message.startswith(JOIN):
             code = 'word'
