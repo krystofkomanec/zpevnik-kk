@@ -1,8 +1,8 @@
 {
   "+44 - No, It Isn’t.cho": {
-    "hash": "1a9a88d470650889dded12651521e7857d129bd1dc78e14bee1c5b30c9da9d1f",
+    "hash": "b4337d1b210cd862dfd37cd91d365a231416beedd11e1ffd9cb637f3f59ed8ff",
     "lines": {
-      "36": "missing"
+      "36": "hold"
     }
   },
   "All Time Low - Therapy.cho": {
@@ -12,10 +12,10 @@
     }
   },
   "Anna K. - Nebe.cho": {
-    "hash": "fb2d9a5771335fbda651bcb76eb48ba8c78aeb759be141ad5a4a54586c4b5549",
+    "hash": "e4fa663ce244d3f189fe30da63075e9272455bfba9617176e616c84aa195cc84",
     "lines": {
       "17": "harmony",
-      "32": "missing",
+      "32": "hold",
       "37": "harmony",
       "44": "harmony"
     }
@@ -73,9 +73,9 @@
     }
   },
   "Chinaski - Dobrák od kosti.cho": {
-    "hash": "77f66eb59b5f65bf94a96fd0703b693961aa41d69c8449967a809ea67f49243d",
+    "hash": "2a2ecfe667d018d979f84302ee2cf59c77847a8d12f737f113f18bae2f6e097d",
     "lines": {
-      "29": "missing"
+      "29": "hold"
     }
   },
   "Chinaski - Drobná paralela.cho": {
@@ -610,13 +610,6 @@
       "37": "harmony"
     }
   },
-  "Kamelot - Čas rozchodů.cho": {
-    "hash": "79accc7268beeae38e95657a0d5275ad5bcdeace56460b3a069c21935b1c9bfb",
-    "lines": {
-      "23": "harmony",
-      "53": "harmony"
-    }
-  },
   "Kamil Střihavka - Země vzdálená.cho": {
     "hash": "4d7ac09d7f2126bd09e7305cce0563cb85fbe7b7d5a9387fd7808a964cd7a4b9",
     "lines": {
@@ -624,11 +617,10 @@
     }
   },
   "Karel Kryl - Anděl.cho": {
-    "hash": "2666c8f488b8042f660317401c42a1133a69cca22fee6f34e0b1c9bde11bd8b1",
+    "hash": "eb06fb4a0f295ee4ba255eebf90d149d051a6dc05be34e0551e221598372bb78",
     "lines": {
       "23": "placement",
       "28": "placement",
-      "39": "harmony",
       "42": "placement",
       "47": "placement",
       "61": "notation",
@@ -679,7 +671,7 @@
     }
   },
   "Karel Plíhal - Námořnická.cho": {
-    "hash": "07c8b187b4632668802d6b37edd9f0d41406163b50ffd76e4f1b6d6243126c1a",
+    "hash": "254b1b57e9f51ad36abc1e850615610d233427609271d894bcb83dc54d5954d6",
     "lines": {
       "36": "placement"
     }
@@ -1163,17 +1155,15 @@
     }
   },
   "Rebelové (muzikál) - Já budu chodit po špičkách.cho": {
-    "hash": "820750ae2dc63b2cd18f16a264825f7996a1e0ef5f330f3a1010d882d59e051b",
+    "hash": "9c46173679722fd5e54ad2a78a7f835a9e017fd96855a15207c8e971356ec875",
     "lines": {
       "5": "harmony",
-      "11": "harmony",
       "16": "harmony",
-      "23": "harmony",
-      "28": "harmony"
+      "23": "harmony"
     }
   },
   "Red Hot Chili Peppers - Californication.cho": {
-    "hash": "9eb50f488a7bf493ac6ae66e22b5491cd44dc5fe987def538f71274f8ab08aaf",
+    "hash": "553f366d2ca31978abe37e3e8ea039f45b63e04e3339c6228178692503a58a3f",
     "lines": {
       "13": "placement",
       "33": "placement",
@@ -1400,9 +1390,9 @@
     }
   },
   "Traband - A loď pluje.cho": {
-    "hash": "3d17d84e387deee3a1a4eef18ce64f63886f2470dc274171f7585328f21fa0e0",
+    "hash": "edda4527ca7f6306f5cb05f06272f3368b261b5cfd45eedb2d4ed8b5be8f8c11",
     "lines": {
-      "11": "missing"
+      "11": "hold"
     }
   },
   "Traband - Adam & Luna.cho": {
@@ -1461,13 +1451,13 @@
     }
   },
   "Traband - Dušan.cho": {
-    "hash": "6968925d21599f8bcd43e30e8c79d685a013d3d73418ac6e18555a46d2a7a48a",
+    "hash": "d0a342656abc20e0be09bc35b38fa59cdcccb9478ff57773131b4331a6cfc532",
     "lines": {
       "4": "harmony",
       "7": "harmony",
       "10": "harmony",
       "14": "harmony",
-      "24": "missing",
+      "24": "hold",
       "28": "harmony"
     }
   },
@@ -1629,11 +1619,11 @@
     }
   },
   "Traband - Moji učitelé.cho": {
-    "hash": "a1972ea5b7d5c72365a91fe06bef0f939733142216ea264fa1eb162c7e3adaff",
+    "hash": "a004f933da7643cdecbe1b920d521dd72928ab680c796c90178ecbb1fb97350c",
     "lines": {
       "33": "placement",
       "39": "placement",
-      "41": "missing"
+      "41": "hold"
     }
   },
   "Traband - Muž, který sázel stromy.cho": {
@@ -1710,21 +1700,21 @@
     }
   },
   "Traband - Paní z koloniálu.cho": {
-    "hash": "e446441eb58931bc5ab683597a8bb93bc66144deae21d7677cf4f39c3b2fc018",
+    "hash": "b038660b983963c03e6e29117047236972455863ab4b2be40116c93f2e5297a2",
     "lines": {
       "5": "harmony",
       "14": "harmony",
       "21": "harmony",
-      "32": "missing",
-      "41": "missing"
+      "32": "hold",
+      "41": "hold"
     }
   },
   "Traband - Partyzán.cho": {
-    "hash": "22dd1a53f09c2c45c4262d26d9945ece28dd9c9a11bf30457d0bd1123cdf7919",
+    "hash": "aeafb586ee30b39c7e9f8108727759d22f86d36e04160c580423740fd658420f",
     "lines": {
       "10": "placement",
       "15": "placement",
-      "16": "missing",
+      "16": "hold",
       "28": "harmony",
       "31": "harmony",
       "34": "harmony",
@@ -1822,9 +1812,10 @@
     }
   },
   "Traband - Tichý muž.cho": {
-    "hash": "61217cd2d17b9a6bf1014c45819f8144d38a1a346b4208e10cea26b63cd7f9b1",
+    "hash": "8aba7fcf4f969d2464504e673cd1c963b481fbbf4f83e8f629d99311ebae4491",
     "lines": {
-      "12": "harmony"
+      "13": "hold",
+      "22": "hold"
     }
   },
   "Traband - Trosečník.cho": {
@@ -1871,15 +1862,16 @@
     }
   },
   "Traband - Ve stejném okamžiku.cho": {
-    "hash": "15dc0aa5980f2ba9c0dfef0d6d7b916a960ff92d53bb6b22f5042eb9e966ce1e",
+    "hash": "555c203961eef217fcc87895193e13de03630a974df24effc73f78173670b3b0",
     "lines": {
-      "5": "missing",
+      "5": "hold",
       "9": "harmony",
       "12": "harmony",
       "20": "harmony",
       "23": "harmony",
       "27": "harmony",
       "30": "harmony",
+      "31": "hold",
       "34": "harmony"
     }
   },
