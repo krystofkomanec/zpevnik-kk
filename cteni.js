@@ -24,7 +24,7 @@ function litMoon(angle){
  var side=waxing?1:0,back=(width>0)===waxing?0:1;
  return 'M0 -11A11 11 0 0 '+side+' 0 11A'+Math.abs(width).toFixed(3)+' 11 0 0 '+back+' 0 -11Z';
 }
-var sky=el('sky'),skySetting=el('show-sky'),skyTimer;
+var sky=el('sky'),skySetting=el('show-sky'),skyTimer,weather;
 var czechTime=false;
 try{czechTime=Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Prague'}catch(ignore){}
 function skyTime(date){
@@ -48,6 +48,7 @@ function refreshSky(){
  sky.hidden=!enabled;
  var paused=!enabled || document.hidden || document.body.classList.contains('playing');
  sky.classList.toggle('still',paused);
+ if(weather)weather.refresh(paused);
  if(paused)return;
  var now=new Date(),state=skyTime(now),progress=state[1];
  document.body.dataset.sky=state[0];
@@ -61,7 +62,6 @@ skySetting.checked=get('sky','1')==='1';
 skySetting.onchange=function(){save('sky',this.checked?'1':'0');refreshSky()};
 document.addEventListener('visibilitychange',refreshSky);
 window.addEventListener('pageshow',refreshSky);
-refreshSky();
 var noSong={file:'',title:'',artist:'',cho:''};
 var size=Math.min(40,Math.max(14,Number(get('text','21'))||21)),dark=get('dark','0')==='1',current,shift=0;
 var order=el('library-order');
@@ -103,6 +103,9 @@ order.onchange=function(){
 };
 var english = get('language','cs') === 'en';
 function t(cs,en){return english ? en : cs}
+/* include:weather.js */
+weather=localWeather();
+refreshSky();
 function visible(song){return song.personal || !english || song.lyricsLanguage === 'en'}
 function translatePage(){
  document.documentElement.lang=t('cs','en');
@@ -118,6 +121,7 @@ function translatePage(){
   }
  });
  el('language').value=t('cs','en');
+ weather.translate();
 }
 el('language').onchange=function(){
  english=this.value==='en';save('language',english?'en':'cs');translatePage();
@@ -592,7 +596,7 @@ function showLibrarySettings(open){
  settingsPanel.hidden=!open;
  document.querySelector('.library-filters').classList.toggle('expanded',open);
  settingsButton.setAttribute('aria-expanded',String(open));
- if(!open){hideClearReports();el('clear-result').hidden=true}
+ if(!open){hideClearReports();el('clear-result').hidden=true;weather.closePicker()}
  placeUpdates();
  scheduleLibrary();
 }

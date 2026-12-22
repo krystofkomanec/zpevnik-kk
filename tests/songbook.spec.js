@@ -1098,7 +1098,7 @@ test('settings switches support touch, keyboard and saved state',async({page})=>
   await page.route(/^https?:/,route=>route.abort());
   await page.goto(offlineFile);
   await page.locator('#library-settings').click();
-  await expect(page.locator('input[role=switch]')).toHaveCount(5);
+  await expect(page.locator('input[role=switch]')).toHaveCount(6);
   const marker=page.getByRole('switch',{name:'Označit nejisté řádky otazníkem'});
   await expect(marker).toBeChecked();
   const box=await marker.boundingBox();

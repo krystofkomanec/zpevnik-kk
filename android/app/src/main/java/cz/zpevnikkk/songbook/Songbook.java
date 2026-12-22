@@ -13,7 +13,9 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 
 public final class Songbook extends Activity {
-    private static final int PICK = 10, SAVE = 11;
+    private static final int PICK = 10, SAVE = 11, LOCATION = 12;
+    private GeolocationPermissions.Callback locationReply;
+    private String locationOrigin;
     private WebView book;
     private LocalContent content;
     private ValueCallback<Uri[]> pending;
@@ -65,7 +67,7 @@ public final class Songbook extends Activity {
         options.setAllowFileAccess(false);
         options.setAllowContentAccess(false);
         options.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        options.setGeolocationEnabled(false);
+        options.setGeolocationEnabled(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(book,false);
         PackageInfo installed;
         try {
@@ -121,7 +123,38 @@ public final class Songbook extends Activity {
     @Override public void onBackPressed() {
         if(book.canGoBack()) book.goBack(); else moveTaskToBack(true);
     }
+    private void finishLocation(boolean allowed) {
+        GeolocationPermissions.Callback reply = locationReply;
+        String origin = locationOrigin;
+        locationReply = null;
+        locationOrigin = null;
+        if (reply != null) reply.invoke(origin, allowed && content.page.equals(book.getUrl()), false);
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] grants) {
+        super.onRequestPermissionsResult(code, permissions, grants);
+        if (code == LOCATION) finishLocation(grants.length == 1 && grants[0] == PackageManager.PERMISSION_GRANTED);
+    }
+
     private final class Chrome extends WebChromeClient {
+        @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+            if (!(LocalContent.ORIGIN.equals(origin) || (LocalContent.ORIGIN + "/").equals(origin))
+                    || !content.page.equals(book.getUrl()) || locationReply != null) {
+                cb.invoke(origin, false, false);
+                return;
+            }
+            locationReply = cb;
+            locationOrigin = origin;
+            String coarse = android.Manifest.permission.ACCESS_COARSE_LOCATION;
+            if (checkSelfPermission(coarse) == PackageManager.PERMISSION_GRANTED) finishLocation(true);
+            else requestPermissions(new String[]{coarse}, LOCATION);
+        }
+
+        @Override public void onGeolocationPermissionsHidePrompt() {
+            locationReply = null;
+            locationOrigin = null;
+        }
+
         @Override public boolean onJsPrompt(WebView view,String url,String message,String value,JsPromptResult result) {
             if(!content.page.equals(url)) { result.cancel(); return true; }
             if("kk-ready".equals(message)) {
@@ -183,6 +216,7 @@ public final class Songbook extends Activity {
     @Override protected void onPause(){book.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();book.onResume();fullscreen();}
     @Override protected void onDestroy(){
+        finishLocation(false);
         showReader();
         book.removeCallbacks(restoreBars);
         if(pending!=null)pending.onReceiveValue(null);

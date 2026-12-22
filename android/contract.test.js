@@ -8,6 +8,24 @@ const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const page = read('../index.html');
 const adapter = read('app/src/main/platform.js');
 
+test('weather has two exact data endpoints and one-time approximate location for the reader', () => {
+  const src = 'app/src/main/java/cz/zpevnikkk/songbook/';
+  const policy = read(src + 'LocalContent.java');
+  for (const [key,url] of [['FORECAST','https://api.open-meteo.com/v1/forecast'],
+                           ['PLACES','https://geocoding-api.open-meteo.com/v1/search']]) {
+    assert.ok(page.includes(url + '?'));
+    assert.ok(policy.includes(key + ' = "' + url + '"'));
+    assert.ok(policy.includes('base.equals(' + key + ')'));
+    assert.ok(policy.includes('+ ' + key + ' +'));
+  }
+  const permissions = read('app/src/main/AndroidManifest.xml');
+  assert.match(permissions,/ACCESS_COARSE_LOCATION/);
+  assert.doesNotMatch(permissions,/ACCESS_(FINE|BACKGROUND)_LOCATION/);
+  const activity = read(src + 'Songbook.java');
+  assert.ok(activity.includes('LocalContent.ORIGIN.equals(origin)'));
+  assert.ok(activity.includes('reply.invoke(origin, allowed && content.page.equals(book.getUrl()), false)'));
+});
+
 test('offline page still provides the interfaces used by Android', () => {
   const { appBuild, version } = JSON.parse(read('../version.json'));
   assert.ok(page.includes(appBuild));

@@ -8,6 +8,12 @@ In **Play mode**, tap the left or right third of the score to turn pages, use au
 
 A **?** beside a line marks a possible chord, spacing or import issue. Tap it to compare the passage, confirm **Plays correctly as written** or save a correction. New confirmations without comments follow an unchanged line and its context across updates. Personal notes and older confirmations stay with their original revision. Long-press other lines to report them. Under **Backups and reports** you can hide the prompts or export your decisions as JSON. Feedback stays local until you share it.
 
+## Local weather
+
+Turn on **Local weather** under **Sky by time of day** in library settings. Pick a town or use the device location once. [Open-Meteo](https://open-meteo.com/) receives the town search and the weather request uses coordinates rounded to 0.1°. The saved place stays fixed. Switch weather off to erase it.
+
+The header shows temperature and sky conditions. Readings are reused for one hour. If they expire offline, the normal sky remains. Weather refresh and animation pause while playing or when the page is hidden.
+
 ## Offline use and updates
 
 - **iPhone or iPad:** [Open the songbook in Safari](https://krystofkomanec.github.io/zpevnik-kk/) and choose **Share → Add to Home Screen**. Enable **Open as Web App** if offered. Launch the new icon once while connected and wait for **Offline ready**. Tap **Refresh** to restore the saved copy while online. Library tools can share the web link. Downloaded HTML also includes a basic reader for file previews that disable scripts.

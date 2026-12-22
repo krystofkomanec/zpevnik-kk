@@ -50,10 +50,34 @@
             <path id="moon-light" fill="#f3ebcd"/>
           </svg>
         </span>
+        <div class="weather-layer" hidden>
+          <svg class="clouds" width="100%" height="100%" focusable="false">
+            <defs>
+              <pattern id="cloud-bank" patternUnits="userSpaceOnUse" width="212" height="70">
+                <path fill="#d6e5e3" d="M3 21Q6 16 17 16Q23 7 37 10Q53 -1 67 15Q78 14 85 21Q49 24 3 21M112 42Q117 38 132 37Q140 29 150 32Q163 18 179 36Q193 35 202 42Q159 45 112 42"/>
+                <path fill="#97b1bb" d="M57 37Q62 31 79 32Q93 17 107 31Q121 28 135 37Q104 40 57 37M128 14Q135 11 147 11Q156 3 167 10Q178 10 183 14Z"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#cloud-bank)"/>
+          </svg>
+          <svg class="precip" width="100%" height="100%" focusable="false">
+            <defs>
+              <pattern id="rain-field" patternUnits="userSpaceOnUse" width="80" height="48">
+                <path stroke="#deeff6" stroke-linecap="round" d="M5 8l-2 5m27 6-2 5m18-20-2 5m18 18-2 5m15-19-2 5M15 34l-2 5m29-1-2 5"/>
+              </pattern>
+              <pattern id="snow-field" patternUnits="userSpaceOnUse" width="80" height="48" fill="#f3fbff">
+                <circle cx="7" cy="12" r="1"/><circle cx="29" cy="30" r="1.25"/><circle cx="56" cy="16" r="1.1"/>
+                <circle cx="45" cy="40" r=".8"/><circle cx="72" cy="34" r=".85"/><circle cx="32" cy="6" r=".75"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%"/>
+          </svg>
+        </div>
         <svg class="horizon" width="100%" height="100%" viewBox="0 0 800 64" preserveAspectRatio="none" focusable="false">
           <path fill="#91b5aa" opacity=".16" d="M0 64V43l97 4 45-6 68 10 74-8 65 7 85-11 38 6 46-4 99 10 68-11 62 8 53-7v23Z"/>
           <path fill="#0b302d" opacity=".58" d="M0 64V51l78 4 91-8 84 7 46-3 66 8 71-5 59-7 39 5 61 4 54-7 33 3 48-7 70 4v15Z"/>
         </svg>
+        <span id="weather-temp" hidden></span>
       </div>
       <div>
         <button id="theme" title="Tmavý režim" data-en-title="Dark mode" aria-label="Tmavý režim" data-en-aria-label="Dark mode" aria-pressed="false">☀</button></div>
@@ -197,6 +221,29 @@
               <label class="checks-setting"><span data-en="Sky by time of day">Obloha podle času</span>
                 <span class="switch"><input id="show-sky" type="checkbox" role="switch" checked><span class="switch-track" aria-hidden="true"></span></span>
               </label>
+              <div id="weather-settings" hidden>
+                <label class="checks-setting"><span data-en="Local weather">Místní počasí</span>
+                  <span class="switch"><input id="show-weather" type="checkbox" role="switch" aria-controls="weather-panel"><span class="switch-track" aria-hidden="true"></span></span>
+                </label>
+                <div id="weather-panel" hidden>
+                  <p id="weather-status" role="status"></p>
+                  <div id="weather-actions" hidden>
+                    <button id="weather-change" type="button" data-en="Change location">Změnit místo</button>
+                    <button id="weather-refresh" type="button" data-en="Refresh">Obnovit</button>
+                  </div>
+                  <div id="weather-choice">
+                    <button id="weather-locate" type="button" data-en="Use my location once">Jednou zjistit polohu</button>
+                    <form id="weather-search">
+                      <input id="weather-city" type="search" autocomplete="off" maxlength="80" required minlength="2" placeholder="Město nebo obec" data-en-placeholder="City or town" aria-label="Město nebo obec" data-en-aria-label="City or town">
+                      <button type="submit" data-en="Find">Najít</button>
+                    </form>
+                    <div id="weather-results"></div>
+                  </div>
+                  <p class="weather-info"><a id="weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a>
+                    <span data-en="receives your search query to find a town and coordinates rounded to 0.1° for weather. The saved place stays fixed until you change it. Switching weather off deletes it.">při hledání dostane název obce a pro počasí souřadnice zaokrouhlené na 0,1°. Místo se samo nemění. Vypnutím počasí ho smažeš.</span>
+                  </p>
+                </div>
+              </div>
               <div id="update-slot">
                 <div id="updates">
                   <p id="update-status" role="status" hidden></p>
