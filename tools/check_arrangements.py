@@ -72,6 +72,9 @@ TAB_END = 'Tab block was not closed'
 COUNT_ERROR = 'Detached repeat count'
 PADDED = 'Large whitespace run next to lyrics'
 EMPTY = 'Section heading without content before the next heading'
+CUE = 'Refrain cue without the sung lines'
+REFRAIN_CUE = re.compile(
+    r'(?:\d+\s*[x×]\s*)?(?:R:|Ref\.|Refrén|Refrain|Chorus)(?:\s*\d+\s*[x×])?', re.I)
 HEADING = re.compile(
     r'\{(?:comment|c):\s*(?:\d+\.\s*)?(?:sloka|refrén|verse|chorus|bridge|intro|outro)(?:\s+\d+)?\s*\}', re.I)
 NO_CHORDS = 'No chord markers anywhere in this arrangement'
@@ -406,6 +409,11 @@ def structural_issues(rows, existing):
                         or (whole and kind in ('verse', 'chorus') and size >= 15)):
                     flag(run[0][0], STANZA)
             run = []
+        # A labelled section can consist entirely of short lines. Skip chord
+        # charts, spoken cues and sections already covered by another finding.
+        if (kind in ('verse', 'chorus') and len(group) >= 2
+                and not any(tags or quiet or n in covered for n, _, tags, quiet in group)):
+            flag(group[0][0], STANZA)
     return results
 
 
@@ -451,6 +459,14 @@ def issues(text):
             problems.append((number, 'Page footer in lyrics'))
         if re.match(r'^\s*=\s*\d+\b', row):
             problems.append((number, 'Unexpanded verse reference'))
+        # A standalone "Chorus" followed by the words is a heading. A bare
+        # repeat count is meaningful here only below an explicit chorus heading.
+        following = rows[number].strip() if number < len(rows) else ''
+        cue = REFRAIN_CUE.fullmatch(row.strip()) or (
+            number > 1 and section_kind(rows[number-2].strip()) == 'chorus'
+            and re.fullmatch(r'\d+\s*[x×]', row.strip(), re.I))
+        if cue and (not following or following.startswith('{')):
+            problems.append((number, CUE))
         if re.search(r'\w {2,}\w', row):
             problems.append((number, 'Repeated spaces between lyric characters'))
         if verse is not None:
@@ -507,7 +523,7 @@ def reader_checks(text, verified, extra):
             code = 'missing'
         elif message in (RAW, PACKED, 'Sequence of unmarked chords in lyrics'):
             code = 'plain'
-        elif message in (EMPTY, 'Unexpanded verse reference'):
+        elif message in (EMPTY, CUE, 'Unexpanded verse reference'):
             code = 'section'
         elif message.startswith(JOIN):
             code = 'word'
@@ -535,15 +551,38 @@ def reader_checks(text, verified, extra):
     return {str(n): codes for n, codes in sorted(checks.items())}
 
 
+def chordless_sections(rows):
+    """Find complete named verses and choruses with multiple lines but no chart.
+
+    Unlike a run of bare lyrics, a section can span several blank lines and
+    contain a separate chord grid. Count playable symbols only, not repeats.
+    """
+    start = None
+    for n, raw in enumerate([*rows, '{end}'], 1):
+        row = raw.strip()
+        if row.startswith('{'):
+            if start and lyrics >= 2 and not accompanied:
+                yield start
+            start = n if section_kind(row) in ('verse', 'chorus') else None
+            lyrics, accompanied = 0, False
+        elif start and row and not row.startswith('#'):
+            if rest_cue(row) or any(SYMBOL.fullmatch(ch) for ch in MARK.findall(row)):
+                accompanied = True
+            if len(folded(row)) >= 3:
+                lyrics += 1
+
+
 def main():
     entries = defaultdict(list)
     confirmed = []
     flagged = set()
+    uncovered = []
     reviews = json.loads((ROOT / 'tools/verified-lines.json').read_text(encoding='utf-8'))
     paths = sorted((ROOT / 'ChordPro').glob('*.cho'), key=lambda p: p.name)
     for path in paths:
         text = path.read_text(encoding='utf-8')
         rows = text.splitlines()
+        uncovered.extend((path.name, n) for n in chordless_sections(rows))
         for number, message in issues(text):
             name = path.stem.replace('[', r'\[').replace(']', r'\]')
             url = 'https://github.com/krystofkomanec/zpevnik-kk/blob/main/'+quote('ChordPro/'+path.name)
@@ -557,6 +596,9 @@ def main():
                 entries[priority(message)].append(f'{link} — {message}')
     lines = [
         '# Arrangement checks', '',
+        f'Multi-line verses and choruses without accompaniment: {len(uncovered)} in {len({f for f, _ in uncovered})} arrangements.',
+        'Counts explicit section headings only. Separate chord charts and explicit rests are allowed.', '',
+        *(f'- {name}, line {n}' for name, n in uncovered),
         f'Checked {len(paths)} arrangements. Review {len({f for f, _ in flagged})} of them against the source sheets.',
         f'Candidate lines: {len(flagged)}', '',
         'This list covers source rules. The reader also shows score-specific questions and rendered spacing issues from `tools/review-hints.json`.', '',
