@@ -396,13 +396,31 @@ test('identical checks share one marker and confirmation without merging other c
   expect(errors).toEqual([]);
 });
 
-test('Anděl groups repeated passages and restores an older confirmation on a later repeat',async({page})=>{
+test('Anděl groups the same added chords in both versions of a verse',async({page})=>{
   await page.route(/^https?:/,route=>route.abort());
   await page.goto(offlineFile);
   await page.locator('#search').fill('andel');
   const item=page.locator('#list .item').filter({hasText:'Karel Kryl'}).first();
-  await expect(item.locator('.review-count')).toHaveText('8× ?');
+  await expect(item.locator('.review-count')).toHaveText('7× ?');
   await item.click();
+  const markers=page.locator('#score .check-mark');
+  await expect(markers).toHaveCount(7);
+  await markers.nth(1).click();
+  await expect(page.locator('#check-group')).toContainText('23, 84');
+  await page.locator('#check-accept').click();
+  await expect(page.locator('#score .reported')).toHaveCount(2);
+  await expect(item.locator('.review-count')).toHaveText('6× ?');
+});
+
+test('five repeated passages restore an older confirmation on a later repeat',async({page})=>{
+  await openOffline(page);
+  // Keep the five original line numbers independent of future song revisions.
+  const repeated=[19,58,79,99,118];
+  const cho=Array.from({length:118},(_,i)=>repeated.includes(i+1)?'[C]One [G]two':'[D]Line '+(i+1)).join('\n');
+  const review=Object.fromEntries([...repeated,20,21,22,23,24,25,26].map(n=>[n,['gap']]));
+  await install(page,[{...englishSong,cho,review}]);
+  const item=page.locator('#list .item').first();
+  await expect(item.locator('.review-count')).toHaveText('8× ?');
   const markers=page.locator('#score .check-mark');
   await expect(markers).toHaveCount(8);
   await markers.first().click();

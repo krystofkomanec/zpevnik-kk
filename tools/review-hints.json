@@ -1,6 +1,6 @@
 {
   "All Time Low - Remembering Sunday.cho": {
-    "hash": "89b18481beb632788df18b9bc79c154def1da0941290727734413d9c0a53f908",
+    "hash": "e29086ea2142aeafdea9ccd5c62a244091c17dc1936d736c110c5c7a7bf2efdd",
     "lines": {
       "70": "missing"
     }
@@ -12,11 +12,11 @@
     }
   },
   "Anna K. - Nebe.cho": {
-    "hash": "d39b2a921f75e148db9cc8c39ad70ce4d0707c6733c708fa1d65fc44f41c5422",
+    "hash": "fb2d9a5771335fbda651bcb76eb48ba8c78aeb759be141ad5a4a54586c4b5549",
     "lines": {
-      "20": "missing",
-      "37": "missing",
-      "44": "missing"
+      "17": "harmony",
+      "37": "harmony",
+      "44": "harmony"
     }
   },
   "Biffy Clyro - God And Satan.cho": {
@@ -233,14 +233,16 @@
   "Fleret - Zafúkané.cho": {
     "hash": "b2f8c64d17ac171f7be14c13329c4148463e542ca9fd2c8f32cd91ceb2b788bc",
     "lines": {
-      "13": "missing",
+      "13": "harmony",
       "27": "harmony",
       "41": "harmony"
     }
   },
   "Fleret - Čistá jak Vizovice.cho": {
-    "hash": "41a47fcea4189ad139c56c5219dad75eab032accc6f56453ba5caea008f022ac",
+    "hash": "5dcceeac9fcd2be67d9fe00b507ff4962e3997d91306dc825905ae3516f90b97",
     "lines": {
+      "18": "harmony",
+      "30": "harmony",
       "31": "placement"
     }
   },
@@ -304,6 +306,12 @@
       "45": "gap",
       "50": "gap",
       "74": "gap"
+    }
+  },
+  "Green Day - Last Night On Earth.cho": {
+    "hash": "209ebc2a602c2fe3369702cdb0c5b2c0eab00d1bc39ac83e7ef9a4624894d5b3",
+    "lines": {
+      "33": "harmony"
     }
   },
   "Greenhorns - John Hardy.cho": {
@@ -704,9 +712,9 @@
     }
   },
   "Lucie - Medvídek.cho": {
-    "hash": "93019a340ac6ad876df5a97e3f62cf0e577ae31e8a1081900ef85c635993d132",
+    "hash": "9c731e70475c633f89f08ad6ecac659c1ea6f5e76b7d8e8d4e7357e66f774c03",
     "lines": {
-      "20": "missing",
+      "20": "harmony",
       "32": "placement"
     }
   },
@@ -917,6 +925,12 @@
     "lines": {
       "11": "placement",
       "23": "placement"
+    }
+  },
+  "Neil Young - Old Man.cho": {
+    "hash": "7f024257b95e47ff6a40aa8ea9df527fca7911e862e068f25f164130636a06aa",
+    "lines": {
+      "20": "placement"
     }
   },
   "Neuvedený interpret - Song Jirky Káry.cho": {
@@ -1216,10 +1230,16 @@
       "50": "harmony"
     }
   },
-  "Skillet - Lucy.cho": {
-    "hash": "17815f91556975f38a9d0f547e16c268168614ea8482862973c62308e1d722eb",
+  "Simple Plan - Welcome To My Life.cho": {
+    "hash": "229cf38c46cce0a7c95cd1865d68dc962e8ca699ad20764cf81d32db26dc9fcf",
     "lines": {
-      "36": "ocr"
+      "56": "placement"
+    }
+  },
+  "Skillet - Lucy.cho": {
+    "hash": "4e8ef3442184e3462df774431995e58f5277d550553ba34e955ab6518e5f0c0b",
+    "lines": {
+      "35": "ocr"
     }
   },
   "Spirituál kvintet - Batalion.cho": {
@@ -1464,9 +1484,10 @@
     }
   },
   "Traband - Jdu krajinou.cho": {
-    "hash": "a4707c8c8a4d12dac2c4ca72911fadbbf4ce7e4b8f5be88dd82a154e7dcd774a",
+    "hash": "c78d43123ab58f32692aa1b5362fef8dd6b43fe8261afc78937f7ba346ec3d5c",
     "lines": {
-      "20": "placement"
+      "20": "placement",
+      "24": "harmony"
     }
   },
   "Traband - Kalná řeka.cho": {
