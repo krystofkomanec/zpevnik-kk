@@ -34,23 +34,66 @@ def lines(text):
                 r'^(?:sólo|solo)\s*\(', rows[n-1].strip(), re.I)]
 
 
+def charts(text):
+    """Keep chord-only rows in their original section, including repeated headings."""
+    section = ('', 0)
+    seen = {}
+    grids = {}
+    tab = False
+    for n, raw in enumerate(text.splitlines(), 1):
+        row = raw.strip()
+        if tab:
+            tab = row not in ('{eot}', '{end_of_tab}')
+        elif row in ('{sot}', '{start_of_tab}'):
+            tab = True
+        elif row.startswith('{'):
+            if ck.section_kind(row) or re.match(r'^\{(?:c|comment):', row):
+                seen[row] = seen.get(row, 0) + 1
+                section = (row, seen[row])
+        elif row and not row.startswith('#') and not ck.folded(row):
+            count = chord_count(row)
+            if count:
+                grids.setdefault(section, []).append((n, count))
+    return grids
+
+
 def regressions(previous, current, hints):
     old_count, new_count = chord_count(previous), chord_count(current)
     if new_count < old_count:
         yield 1, f'Fewer playable chord symbols ({old_count} to {new_count})'
     before, after = lines(previous), lines(current)
     a, b = [[item[1] for item in group] for group in (before, after)]
+    old_grids, new_grids = charts(previous), charts(current)
+    for section, old_grid in old_grids.items():
+        new_grid = new_grids.get(section, [])
+        if sum(v for _, v in new_grid) < sum(v for _, v in old_grid):
+            yield old_grid[0][0], 'Shortened or removed chord chart (previous line number)'
+        elif len(new_grid) == len(old_grid):
+            for (_, old), (n, new) in zip(old_grid, new_grid):
+                if new < old:
+                    yield n, 'Chord changes moved between chart rows'
     # Compare occurrences in order. New chords elsewhere must not compensate
     # for removing a single change from an otherwise identical line.
-    for i, j, length in SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
-        for offset in range(length):
-            _, _, old, silent = before[i + offset]
-            n, _, new, quiet = after[j + offset]
+    for op, i, end, j, stop in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op not in ('equal', 'replace'):
+            continue
+        for _, key, old, silent in before[i:end]:
+            if op == 'equal':
+                n, _, new, quiet = after[j]
+                j += 1
+            else:
+                similar = [(SequenceMatcher(None, key, item[1], autojunk=False).ratio(), item)
+                           for item in after[j:stop] if abs(len(key) - len(item[1])) <= 3]
+                score, match = max(similar, default=(0, None))
+                if score < .86:
+                    continue
+                n, _, new, quiet = match
             if silent or quiet or len(new) >= len(old):
                 continue
             if new and hints.get(str(n)) in ('placement', 'harmony'):
                 continue  # Deliberate redistribution with a visible question.
-            yield n, f'Lost chord changes on the same lyric ({len(old)} to {len(new)})'
+            label = 'same lyric' if op == 'equal' else 'edited lyric'
+            yield n, f'Lost chord changes on the {label} ({len(old)} to {len(new)})'
     # Deleted refrains no longer have a row for a line-level checker to flag.
     # Require two neighbouring lines and ignore printed line breaks.
     old_text, new_text = ''.join(a), ''.join(b)
@@ -58,8 +101,7 @@ def regressions(previous, current, hints):
         for index, (x, y) in enumerate(zip(a, a[1:])):
             pair = x + y
             count = old_text.count(pair)
-            if (min(len(x), len(y)) >= 6 and len(pair) >= 18 and count > 1
-                    and 0 < new_text.count(pair) < count):
+            if count > 1 and new_text.count(pair) < count:
                 yield before[index][0], 'Repeated passage removed or changed (previous line number)'
                 break
 
@@ -72,7 +114,8 @@ def problems(song, prior, verified, hints):
     findings = [(n, m) for n, m in signals
                 if ck.review_signature(rows, n, m) not in verified]
     for n, message in findings:
-        if message in (ck.BROKEN, ck.PACKED, ck.INVALID, ck.TAB_END, ck.NO_CHORDS):
+        if message in (ck.BROKEN, ck.PACKED, ck.INVALID, ck.TAB_END, ck.NO_CHORDS,
+                       ck.INLINE_DIRECTIVE, ck.OCR_CHORD):
             yield n, message
         if message in (ck.CUE, ck.EMPTY, 'Unexpanded verse reference') and hints.get(str(n)) != 'section':
             yield n, message

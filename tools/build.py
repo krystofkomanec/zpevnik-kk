@@ -262,6 +262,11 @@ def build():
         song['lyricsLanguage'] = language
         if not prior or file in provenance:
             song['lang'] = chord_notation(cho, language)
+        notation = directive('x-chord-notation')
+        if notation:
+            if notation not in ('cz', 'en'):
+                raise ValueError(f'{file}: x-chord-notation must be cz or en')
+            song['lang'] = notation
         if prior and prior['file'] != file:
             song['legacyFiles'] = list(dict.fromkeys([*prior.get('legacyFiles', []), prior['file']]))
         tab_files = re.findall(r'^\{image: src="(tabs/[a-z0-9-]+\.png)"\}$', cho, re.M)

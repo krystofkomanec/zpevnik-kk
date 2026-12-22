@@ -1,17 +1,17 @@
 # Arrangement checks
 
-Reader questions before grouping repeated lines: 937 rows in 313 arrangements.
+Reader questions before grouping repeated lines: 940 rows in 312 arrangements.
 Empty or abbreviated verse and chorus openings: 0.
 The release check also compares chord changes and repeated passages to the previous published library.
 
 Multi-line verses and choruses without accompaniment: 0 in 0 arrangements.
 Counts explicit section headings only. Separate chord charts and explicit rests are allowed.
 
-Additional coverage scan: 11 passages in 10 arrangements.
+Additional coverage scan: 1 passage(s) in 1 arrangement(s).
 Checks short named sections, unlabelled paragraphs and runs of three or more lines. These are review candidates, including possible instructions and sustained chords.
 
-Checked 602 arrangements. Review 61 of them against the source sheets.
-Candidate lines: 99
+Checked 602 arrangements. Review 46 of them against the source sheets.
+Candidate lines: 74
 
 This list covers source rules. The reader also shows score-specific questions and rendered spacing issues from `tools/review-hints.json`.
 
@@ -66,15 +66,12 @@ Run `python3 tools/check_arrangements.py` to refresh this list. After building, 
 - [Čechomor - Tady jsem doma, line 18](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/%C4%8Cechomor%20-%20Tady%20jsem%20doma.cho#L18) — Long trailing chord run on a lyric line
 - [Čechomor - Tady jsem doma, line 34](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/%C4%8Cechomor%20-%20Tady%20jsem%20doma.cho#L34) — Long trailing chord run on a lyric line
 
-## Compare accompaniment with the source (58)
+## Compare accompaniment with the source (33)
 
-- [+44 - No, It Isn’t, line 36](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/%2B44%20-%20No%2C%20It%20Isn%E2%80%99t.cho#L36) — Check missing accompaniment in a stanza
 - [Alex Clare - Too Close, line 28](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Alex%20Clare%20-%20Too%20Close.cho#L28) — Repeated lyric has fewer chord changes (compare line 52)
 - [Alex Clare - Too Close, line 66](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Alex%20Clare%20-%20Too%20Close.cho#L66) — Repeated lyric has fewer chord changes (compare line 52)
-- [Anna K. - Nebe, line 32](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Anna%20K.%20-%20Nebe.cho#L32) — Check missing accompaniment in a stanza
 - [Biffy Clyro - Opposite, line 36](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Biffy%20Clyro%20-%20Opposite.cho#L36) — Different harmony in an otherwise repeated passage (compare line 32)
 - [Bratři Ryvolové - Odjíždím, line 62](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Brat%C5%99i%20Ryvolov%C3%A9%20-%20Odj%C3%AD%C5%BEd%C3%ADm.cho#L62) — Repeated lyric has fewer chord changes (compare line 18)
-- [Chinaski - Dobrák od kosti, line 29](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Chinaski%20-%20Dobr%C3%A1k%20od%20kosti.cho#L29) — Check missing accompaniment in a stanza
 - [Chinaski - Schody, line 17](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Chinaski%20-%20Schody.cho#L17) — Repeated lyric has fewer chord changes (compare line 25)
 - [David Stypka - Jericho, line 16](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/David%20Stypka%20-%20Jericho.cho#L16) — Repeated lyric has fewer chord changes (compare line 31)
 - [Druhá tráva - Návrat, line 14](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Druh%C3%A1%20tr%C3%A1va%20-%20N%C3%A1vrat.cho#L14) — Repeated lyric has fewer chord changes (compare line 11)
@@ -84,11 +81,6 @@ Run `python3 tools/check_arrangements.py` to refresh this list. After building, 
 - [Elton John - Your Song, line 65](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Elton%20John%20-%20Your%20Song.cho#L65) — Different harmony in an otherwise repeated passage (compare line 33)
 - [Glass Animals - Heat Waves, line 103](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Glass%20Animals%20-%20Heat%20Waves.cho#L103) — Different harmony in an otherwise repeated passage (compare line 14)
 - [Goo Goo Dolls - Iris, line 75](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Goo%20Goo%20Dolls%20-%20Iris.cho#L75) — Repeated lyric has fewer chord changes (compare line 23)
-- [Karel Kryl - Anděl, line 20](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Karel%20Kryl%20-%20And%C4%9Bl.cho#L20) — Different harmony in an otherwise repeated passage (compare line 19)
-- [Marsyas - Zmrzlinář, line 22](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Marsyas%20-%20Zmrzlin%C3%A1%C5%99.cho#L22) — Check missing accompaniment in a stanza (compare line 7)
-- [Marsyas - Zmrzlinář, line 31](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Marsyas%20-%20Zmrzlin%C3%A1%C5%99.cho#L31) — Check missing accompaniment in a stanza
-- [Marsyas - Zmrzlinář, line 35](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Marsyas%20-%20Zmrzlin%C3%A1%C5%99.cho#L35) — Check missing accompaniment in a stanza
-- [Matthew and the Atlas - I Will Remain, line 41](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Matthew%20and%20the%20Atlas%20-%20I%20Will%20Remain.cho#L41) — Check missing accompaniment in a stanza (compare line 48)
 - [Mulholland Drive, line 52](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Mulholland%20Drive.cho#L52) — Different harmony in an otherwise repeated passage (compare line 23)
 - [No Doubt - Don’t Speak, line 28](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/No%20Doubt%20-%20Don%E2%80%99t%20Speak.cho#L28) — Different harmony in an otherwise repeated passage (compare line 24)
 - [No Doubt - Don’t Speak, line 71](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/No%20Doubt%20-%20Don%E2%80%99t%20Speak.cho#L71) — Repeated lyric has fewer chord changes (compare line 24)
@@ -104,26 +96,9 @@ Run `python3 tools/check_arrangements.py` to refresh this list. After building, 
 - [Skillet - Lucy, line 39](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Skillet%20-%20Lucy.cho#L39) — Different harmony in an otherwise repeated passage (compare line 67)
 - [Stu Larsen - San Francisco, line 21](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Stu%20Larsen%20-%20San%20Francisco.cho#L21) — Different harmony in an otherwise repeated passage (compare line 22)
 - [Stu Larsen - San Francisco, line 68](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Stu%20Larsen%20-%20San%20Francisco.cho#L68) — Different harmony in an otherwise repeated passage (compare line 58)
-- [Tenacious D - Beelzeboss, line 87](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Tenacious%20D%20-%20Beelzeboss.cho#L87) — Check missing accompaniment in a stanza (compare line 23)
-- [Tenacious D - Beelzeboss, line 140](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Tenacious%20D%20-%20Beelzeboss.cho#L140) — Check missing accompaniment in a stanza (compare line 23)
 - [The High Kings - The Parting Glass, line 12](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/The%20High%20Kings%20-%20The%20Parting%20Glass.cho#L12) — Different harmony in an otherwise repeated passage (compare line 16)
 - [The Killers - Exitlude (verze 2), line 15](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/The%20Killers%20-%20Exitlude%20%28verze%202%29.cho#L15) — Different harmony in an otherwise repeated passage (compare line 23)
-- [Traband - A loď pluje, line 11](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20A%20lo%C4%8F%20pluje.cho#L11) — Check missing accompaniment in a stanza
-- [Traband - Dej mi, Bože, dobrou ženu, line 11](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Dej%20mi%2C%20Bo%C5%BEe%2C%20dobrou%20%C5%BEenu.cho#L11) — Check missing accompaniment in a stanza
-- [Traband - Dušan, line 24](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Du%C5%A1an.cho#L24) — Check missing accompaniment in a stanza
-- [Traband - Moji učitelé, line 41](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Moji%20u%C4%8Ditel%C3%A9.cho#L41) — Check missing accompaniment in a stanza
 - [Traband - Na konci cesty, line 8](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Na%20konci%20cesty.cho#L8) — Different harmony in an otherwise repeated passage (compare line 5)
-- [Traband - Paní z koloniálu, line 32](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Pan%C3%AD%20z%20koloni%C3%A1lu.cho#L32) — Check missing accompaniment in a stanza
-- [Traband - Paní z koloniálu, line 41](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Pan%C3%AD%20z%20koloni%C3%A1lu.cho#L41) — Long lyric passage without chord markers (lines 41–48)
-- [Traband - Partyzán, line 16](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Partyz%C3%A1n.cho#L16) — Long lyric passage without chord markers (lines 16–21)
-- [Traband - Partyzán, line 32](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Partyz%C3%A1n.cho#L32) — Check missing accompaniment in a stanza
-- [Traband - Ve stejném okamžiku, line 5](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Ve%20stejn%C3%A9m%20okam%C5%BEiku.cho#L5) — Check missing accompaniment in a stanza
-- [Traband - Ve stejném okamžiku, line 13](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Ve%20stejn%C3%A9m%20okam%C5%BEiku.cho#L13) — Check missing accompaniment in a stanza
-- [Traband - Ve stejném okamžiku, line 17](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Ve%20stejn%C3%A9m%20okam%C5%BEiku.cho#L17) — Check missing accompaniment in a stanza
-- [Traband - Ve stejném okamžiku, line 24](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Ve%20stejn%C3%A9m%20okam%C5%BEiku.cho#L24) — Check missing accompaniment in a stanza
-- [Traband - Ve stejném okamžiku, line 35](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Ve%20stejn%C3%A9m%20okam%C5%BEiku.cho#L35) — Check missing accompaniment in a stanza
-- [Traband - Vetřelec, line 55](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Vet%C5%99elec.cho#L55) — Check missing accompaniment in a stanza (compare line 5)
-- [Traband - Vetřelec, line 58](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Traband%20-%20Vet%C5%99elec.cho#L58) — Check missing accompaniment in a stanza (compare line 8)
 - [Zdeněk Svěrák, Jaroslav Uhlíř - Ani k stáru, line 19](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/Zden%C4%9Bk%20Sv%C4%9Br%C3%A1k%2C%20Jaroslav%20Uhl%C3%AD%C5%99%20-%20Ani%20k%20st%C3%A1ru.cho#L19) — Repeated lyric has fewer chord changes (compare line 18)
 - [twenty one pilots - Heathens, line 53](https://github.com/krystofkomanec/zpevnik-kk/blob/main/ChordPro/twenty%20one%20pilots%20-%20Heathens.cho#L53) — Different harmony in an otherwise repeated passage (compare line 7)
 

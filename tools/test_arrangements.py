@@ -180,7 +180,8 @@ class ReviewTests(unittest.TestCase):
 
     def test_section_headings_and_images(self):
         self.assertIn((1, ck.EMPTY), issues("{comment: 1. sloka}\n\n{comment: Refrén}"))
-        self.assertFalse(issues('{comment: Intro}\n{image: src="tabs/x.png"}\n{comment: Verse}'))
+        self.assertFalse(issues('{comment: Verse}\n{image: src="tabs/x.png"}'))
+        self.assertIn((3, ck.EMPTY), issues('{comment: Intro}\n{image: src="tabs/x.png"}\n{comment: Verse}'))
 
     def test_advisory_signals_leave_import_validation_unchanged(self):
         self.assertIsNone(ck.notation_issue("a[G][D]gain"))

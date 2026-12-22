@@ -12,6 +12,36 @@ def errors(text, old=None, manual=None, review=None, verified=None):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_chord_before_heading_and_ocr_inside_the_score(self):
+        for bad in ('[Ami]{comment: Refrén}', 'text {soc}', '{comment: Intro}[G]',
+                    'Cítm7', 'KKKK EK KKK EEK EK EEK KKK KKK KARR RE'):
+            with self.subTest(bad=bad):
+                self.assertTrue(errors('[G]Intro\n' + bad + '\n[A]Last'))
+        self.assertFalse(errors('# [Ami]{comment: Refrén}\n{soc}\n[C#m7]Words\n{eoc}'))
+        self.assertFalse(errors('[G]Intro\n{sot}\n[Ami]{comment: Example}\n{eot}'))
+        self.assertIn((1, ck.EMPTY), errors('{comment: Refrén}\n'))
+
+    def test_compensating_standalone_charts(self):
+        for heading in ('', '{comment: Verse}\n', '{comment: 2. sloka}\n'):
+            old = '{comment: Verse}\n[C] [G] [A]\nŽivot je cesta\n' + heading + '[C] [G]\nCesta je život'
+            new = old.replace('[G] [A]', '[G]').replace('[G]\nCesta', '[G] [A]\nCesta')
+            self.assertEqual(gate.chord_count(old), gate.chord_count(new))
+            self.assertTrue(any('chart' in msg for _, msg in errors(new, old)))
+            self.assertFalse(errors(old.replace('[G]', '[D]'), old))
+
+    def test_moved_change_with_typo(self):
+        old = '[C]Jeden [D]den\n[G]Jiný den'
+        edited = '[C]Jenden den\n[G]Jiný [D]den'
+        self.assertTrue(any('edited lyric' in msg for _, msg in errors(edited, old)))
+        self.assertFalse(errors(old.replace('Jeden', 'Jenden'), old))
+
+    def test_repeated_short_text_and_loss_of_all_copies(self):
+        for pair in ('[C]Hej hou\n[G]Pojď dál\n', '[C]Dlouhý první řádek\n[G]A druhý dlouhý řádek\n'):
+            before = '[G]Intro\n' + pair * 2
+            for after in ('[G]Intro\n' + pair + '[C] [G]', '[G]Intro\n[C] [G] [C] [G]'):
+                self.assertEqual(gate.chord_count(before), gate.chord_count(after))
+                self.assertTrue(any('Repeated passage' in msg for _, msg in errors(after, before)))
+
     def test_cues_even_before_solo_and_partial_ending(self):
         for heading in ('Refrén', 'Refrén 2×', 'Verse III', '3. sloka', 'Chorus · Reprise'):
             for cue in ('(2x)', '2×', '(x2)', '…', '...', '. . .', '*:', '...... [G]last line'):
@@ -110,3 +140,18 @@ class ReleaseTests(unittest.TestCase):
                 self.assertTrue(all(ck.MARK.search(line) for line in opening))
                 self.assertGreaterEqual(text.count('\n'.join(opening)), count)
                 self.assertFalse(list(ck.section_omissions(text.splitlines())))
+
+    def test_audited_chords_and_directives(self):
+        def score(name):
+            return build.read_arrangement(ck.ROOT / 'ChordPro' / name)[1]
+        mayer = score('John Mayer - Slow Dancing in a Burning Room.cho')
+        self.assertNotIn('Cítm7', mayer)
+        self.assertIn('[C#m7]deep', mayer)
+        nirvana = score('Nirvana - The Man Who Sold The World.cho')
+        self.assertNotIn('KKKK EK', nirvana)
+        rebelove = score('Rebelové (muzikál) - Já budu chodit po špičkách.cho')
+        self.assertNotIn(']{comment:', rebelove)
+        self.assertEqual(rebelove.count('{comment: Refrén}'), 2)
+        self.assertEqual(rebelove.count('[Ami]Já budu chodit [D]po špičkách'), 3)
+        self.assertEqual(score('Kamelot - Čas rozchodů.cho').count('[Ami9]vyhrát'), 2)
+        self.assertNotIn('[Bmi][Ami]', score('Karel Kryl - Anděl.cho'))

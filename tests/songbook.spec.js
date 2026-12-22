@@ -419,20 +419,47 @@ test('unchanged confirmations follow a moved line while edits to its check reope
   expect(errors).toEqual([]);
 });
 
+test('Californication plays international B minor as Czech H minor and transposes to C minor',async({page})=>{
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#search').fill('californication');
+  await page.locator('#list .item').first().click();
+  const chords=chordLabels(page);
+  await expect(chords.filter({hasText:/^Hm$/})).toHaveCount(2);
+  await expect(chords.filter({hasText:/^Bm$/})).toHaveCount(0);
+  await page.locator('#song-settings-button').click();
+  await page.locator('#up').click();
+  await expect(chords.filter({hasText:/^Cm$/})).toHaveCount(2);
+});
+
+test('Tichý muž shows the accompaniment and a check on both reported rap lines',async({page})=>{
+  await page.route(/^https?:/,route=>route.abort());
+  await page.goto(offlineFile);
+  await page.locator('#search').fill('tichy muz');
+  await page.locator('#list .item').filter({hasText:'Traband'}).first().click();
+  for(const n of [13,22]){
+    const row=page.locator('#score [data-source-line="'+(n-1)+'"]');
+    await expect(row.locator('.ch')).toHaveText('Ami');
+    await row.locator('.check-mark').click();
+    await expect(page.locator('#report-check')).toContainText('držení předchozího akordu');
+    await page.locator('#report-cancel').click();
+  }
+});
+
 test('Anděl groups the same added chords in both versions of a verse',async({page})=>{
   await page.route(/^https?:/,route=>route.abort());
   await page.goto(offlineFile);
   await page.locator('#search').fill('andel');
   const item=page.locator('#list .item').filter({hasText:'Karel Kryl'}).first();
-  await expect(item.locator('.review-count')).toHaveText('7× ?');
+  await expect(item.locator('.review-count')).toHaveText('5× ?');
   await item.click();
   const markers=page.locator('#score .check-mark');
-  await expect(markers).toHaveCount(7);
-  await markers.nth(1).click();
+  await expect(markers).toHaveCount(5);
+  await markers.first().click();
   await expect(page.locator('#check-group')).toContainText('23, 84');
   await page.locator('#check-accept').click();
   await expect(page.locator('#score .reported')).toHaveCount(2);
-  await expect(item.locator('.review-count')).toHaveText('6× ?');
+  await expect(item.locator('.review-count')).toHaveText('4× ?');
 });
 
 test('five repeated passages restore an older confirmation on a later repeat',async({page})=>{

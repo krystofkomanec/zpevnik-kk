@@ -1517,6 +1517,7 @@ checksToggle.onchange=function(){
 };
 function reviewPrompt(code){
  switch(code){
+  case 'hold':return ['wrong-chord',t('Zde je navržené držení předchozího akordu. Sedí při hraní až do další změny?', 'This passage suggests holding the previous chord. Does it work until the next change?')];
   case 'fragment':return ['section-break',t('Patří tento úryvek ke skladbě? Ověř také doprovod podle připojených akordů.', 'Does this fragment belong to this song? Check the accompaniment against the attached chord chart too.')];
   case 'placement':return ['move-chord',t('Sedí nástupy doplněných akordů v této části?', 'Do the added chord changes line up in this section?')];
   case 'harmony':return ['wrong-chord',t('Sedí upravený doprovod při hraní?', 'Do the revised chords sound right when played?')];

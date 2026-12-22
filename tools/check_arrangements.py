@@ -58,6 +58,8 @@ def rest_cue(row):
 
 
 BROKEN = 'Unmatched or nested chord brackets'
+INLINE_DIRECTIVE = 'ChordPro directive embedded in a lyric or chord line'
+OCR_CHORD = 'Damaged standalone chord or OCR debris'
 PACKED = 'Multiple chords in one bracket. The reader may drop them'
 INVALID = 'Non-chord text or damaged chord symbol in brackets'
 RAW = 'Likely chord notation left as ordinary text'
@@ -89,6 +91,13 @@ def lyric_key(line):
 
 def line_signals(row):
     """Check structure separately from errors requiring musical judgement."""
+    if re.search(r'\{\s*(?:[\w-]+\s*:|(?:[se]o[tvcb]|start_of_\w+|end_of_\w+)\s*\})', row, re.I):
+        yield INLINE_DIRECTIVE
+    tokens = row.split()
+    if (re.fullmatch(r'\s*[A-H][^\W\d_]*[^\x00-\x7f][a-z]*m(?:aj)?\d+\s*', row)
+            or (len(tokens) >= 8 and all(re.fullmatch('[A-Z]{2,5}', t) for t in tokens)
+                and len(set(''.join(tokens))) <= 4 and len(set(tokens)) >= 4)):
+        yield OCR_CHORD
     if DEBRIS.search(row) or re.search(r'\(akordy a text\)|\b\d{1,2}\.\s*20\d\d .+ - ', row, re.I):
         yield HEADER
     if re.search(r'©|[^\W\d_]5[^\W\d_]|\b5[ei]\b|\b(?:p es|k íž\w*|b íšk\w*)\b', TAG.sub('', row)):
@@ -171,6 +180,8 @@ def extended_issues(rows):
         if tab or row.lstrip().startswith('#'):
             continue
         if value.startswith('{'):
+            if not re.fullmatch(r'\{[^{}]*\}', value):
+                findings.add((n, INLINE_DIRECTIVE))
             if not value.endswith('}'):
                 findings.add((n, 'Incomplete ChordPro directive'))
             silent = bool(SPOKEN_SECTION.fullmatch(value) or NO_PLAY.search(value))
@@ -556,8 +567,7 @@ def issues(text):
         elif len(lyrics) in templates and not with_chords:
             problems.append((group[0][0], 'Verse has no chords; an earlier verse of the same length has chords'))
     signals = set(problems) | extended_issues(rows)
-    if any(MARK.search(r) for r in rows if not r.startswith('{')):
-        signals.update(section_omissions(rows))
+    signals.update(section_omissions(rows))
     signals.update(structural_issues(rows, signals))
     for first, last in bare_passages(rows):
         if notation_issue(rows[first-1]) or any(n == first and m in (CUE, RAW, HEADER) for n, m in signals):
@@ -682,7 +692,7 @@ def main():
         f'Multi-line verses and choruses without accompaniment: {len(uncovered)} in {len({f for f, _ in uncovered})} arrangements.',
         'Counts explicit section headings only. Separate chord charts and explicit rests are allowed.', '',
         *(f'- {name}, line {n}' for name, n in uncovered),
-        f'Additional coverage scan: {len(passages)} passages in {len({f for f, _, _ in passages})} arrangements.',
+        f'Additional coverage scan: {len(passages)} passage(s) in {len({f for f, _, _ in passages})} arrangement(s).',
         'Checks short named sections, unlabelled paragraphs and runs of three or more lines. '
         'These are review candidates, including possible instructions and sustained chords.', '',
         f'Checked {len(paths)} arrangements. Review {len({f for f, _ in flagged})} of them against the source sheets.',

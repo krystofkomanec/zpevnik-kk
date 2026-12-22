@@ -1,14 +1,14 @@
 # Kontrola doprovodu ve všech 602 skladbách
 
-Srovnání vydání 48 (knihovna 23) a místní knihovny 24. Změnil se zápis 229 skladeb. Názvy, interpreti, pořadí a identifikátory zůstaly zachované.
+Srovnání vydání 48 (knihovna 23) a knihovny 24. Změnil se zápis 241 skladeb. Názvy, interpreti, pořadí a identifikátory zůstaly zachované.
 
 | Co kontrolujeme | Knihovna 23 | Knihovna 24 |
 |---|---:|---:|
 | Skladby zcela bez akordů | 2 | 0 |
 | Výslovně označené víceřádkové sloky a refrény bez doprovodu | 0 | 0 |
 | Prázdné nebo zkrácené začátky slok a refrénů | 18 ve 13 skladbách | 0 |
-| Pasáže k prověření podle rozšířené kontroly | 354 ve 166 skladbách | 11 v 10 skladbách |
-| Řádky k prověření podle pravidel příslušné verze v ARRANGEMENT-CHECKS.md | 541 ve 233 skladbách | 99 v 61 skladbách |
+| Pasáže k prověření podle rozšířené kontroly | 354 ve 166 skladbách | 1 pokyn ke hmatu |
+| Řádky k prověření podle pravidel příslušné verze v ARRANGEMENT-CHECKS.md | 541 ve 233 skladbách | 74 ve 46 skladbách |
 
 Původní údaj o nulovém počtu prázdných slok zahrnoval jen výslovně označené delší části. Rozšířená kontrola běžela nad oběma knihovnami. Hledá i krátké pojmenované části, odstavce bez nadpisu a souvislé úseky alespoň tří řádků. Zohledňuje samostatné rozpisy akordů, pauzy a mluvené úseky. Každý nález může znamenat také držený akord nebo pokyn pro hráče.
 
@@ -21,15 +21,15 @@ Původní údaj o nulovém počtu prázdných slok zahrnoval jen výslovně ozna
 
 ## Co ověřit při hraní
 
-U shodných opakování se doprovod přenesl podle odpovídající pasáže. Kde se text, délka nebo rytmus liší, jde místy o odhad. Ve 170 z 229 upravených skladeb zůstala alespoň jedna otázka na harmonii nebo přesné umístění akordu. Hudební správnost všech návrhů vyžaduje kontrolu při hraní.
+U shodných opakování se doprovod přenesl podle odpovídající pasáže. Kde se text, délka nebo rytmus liší, jde místy o odhad. Ve 181 z 241 upravených skladeb zůstala alespoň jedna otázka na harmonii, tóninu, držení nebo přesné umístění akordu. Hudební správnost všech návrhů vyžaduje kontrolu při hraní.
 
-V celé knihovně se před započtením osobních potvrzení zobrazuje 853 skupin otázek ve 313 skladbách. Zpěvník slučuje opakované výskyty a zahrnuje i ruční poznámky, nejisté akordy, převod textu a rozestupy. Počty z tabulky se proto nesčítají. Konkrétní řádky automatické kontroly uvádí [přehled nálezů](ARRANGEMENT-CHECKS.md).
+V celé knihovně se před započtením osobních potvrzení zobrazuje 851 skupin otázek ve 312 skladbách. Zpěvník slučuje opakované výskyty a zahrnuje i ruční poznámky, nejisté akordy, převod textu a rozestupy. Počty z tabulky se proto nesčítají. Konkrétní řádky automatické kontroly uvádí [přehled nálezů](ARRANGEMENT-CHECKS.md).
 
-### Všech 11 pasáží z rozšířené kontroly
+### Jak jsme zpracovali původních 11 pasáží
 
-První řádek tabulky je vysvětlení hmatu. Zbylých deset pasáží v devíti písních má přímo v aplikaci otazník pro chybějící doprovod. Čísla odkazují na zdrojové soubory knihovny 24.
+První řádek tabulky je vysvětlení hmatu. U dalších deseti pasáží v devíti písních je navrženo držení posledního akordu do další změny. Tato varianta má vlastní otazník. Zůstává k ověření při hraní. Čísla odkazují na zdrojové soubory knihovny 24.
 
-| Skladba | Řádky | Proč zde zůstala mezera |
+| Skladba | Řádky | Původní důvod kontroly |
 |---|---|---|
 | [If It Makes You Happy](ChordPro/Sheryl%20Crow%20-%20If%20It%20Makes%20You%20Happy.cho#L61) | 61–63 | Pokyn ke hmatu C*, bez otazníku |
 | [No, It Isn’t](ChordPro/%2B44%20-%20No%2C%20It%20Isn%E2%80%99t.cho#L36) | 36 | Nedokončená fráze |
@@ -42,6 +42,19 @@ První řádek tabulky je vysvětlení hmatu. Zbylých deset pasáží v devíti
 | [Paní z koloniálu](ChordPro/Traband%20-%20Pan%C3%AD%20z%20koloni%C3%A1lu.cho#L41) | 41–49 | Navazující výčet |
 | [Partyzán](ChordPro/Traband%20-%20Partyz%C3%A1n.cho#L16) | 16–21 | Možné držení Dmi |
 | [Ve stejném okamžiku](ChordPro/Traband%20-%20Ve%20stejn%C3%A9m%20okam%C5%BEiku.cho#L5) | 5–7 | Možné pokračování předchozího akordu |
+
+## Dodatečné opravy po auditu
+
+Ve 25 skladbách se po prvním auditu změnil zápis. Na 32 řádcích v 15 skladbách je návrh držet předchozí akord. Tato místa nepovažujeme za potvrzená z nahrávky.
+
+- [Californication](https://gtr.institute/songs/red-hot-chili-peppers/californication) používá pro sólo mezinárodní Bm. Direktivou `{x-chord-notation: en}` nastavujeme zápis nezávisle na řeči textu. Čtečka zobrazí Hm, po zvýšení o půltón Cm.
+- [Slow Dancing in a Burning Room](https://www.proguitarchords.com/slow-dancing-in-a-burning-room-chords-and-lyrics-john-mayer/) má po opravě převodu C#m7 přímo nad slabikou. Za závěrem The Man Who Sold The World zmizela řada náhodných písmen.
+- [Tichý muž](https://ktweb.cz/ezpevnik/kytarohrani.pdf/#page=87) má u obou hlášených míst v rapu viditelné Ami. Doprovod je návrh pro hraní.
+- U [Anděla](https://plnyzpevnik.cz/zpevnik/karel-kryl/andel) je opravené zakončení s G7. V [Já budu chodit po špičkách](https://plnyzpevnik.cz/zpevnik/petr-novak/ja-budu-chodit-po-spickach) používáme Ami a D a opravili jsme nadpis přilepený k akordu.
+- [Čas rozchodů](https://kytaristka.cz/zpevnik/kamelot/cas-rozchodu) má v obou hlášených pasážích Ami9. U [Námořnické](https://www.zpevnicek.cz/UkazText.php?id=424&tr=0) jsme sjednotili začátky slok v D.
+- Další srovnání doprovodu se týkalo skladeb [Touha](https://akordy.kytary.cz/song/touha), [Zmrzlinář](https://kytaristka.cz/zpevnik/marsyas/zmrzlinar) a [Psáno na březové kůře](https://pisnicky-akordy.cz/kamelot/psano-na-brezove-kure).
+
+Před vydáním se hlídá také úbytek akordů v samostatných rozpisech, přesun změny spojený s malým překlepem a vymizení všech výskytů opakované dvojice řádků. Patnáct ručně ověřených přestaveb zápisu má v `tools/verified-lines.json` popsáno, proč se změnilo členění. Každý záznam platí pouze pro shodnou starou a novou podobu skladby.
 
 ## Příklady ověření zápisu
 
