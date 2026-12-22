@@ -114,10 +114,11 @@
     }
   },
   "Daniel Landa - Touha.cho": {
-    "hash": "a38a864d0898635f55dbcb48178a1d1e21b94c06a6df8701f5dd7802ae60a71a",
+    "hash": "cb303715e5dfea3c0f1e11261b13e2a062dc512b7e620083ad07676afb4080c6",
     "lines": {
-      "4": "ocr",
-      "5": "missing"
+      "16": "placement",
+      "22": "placement",
+      "25": "placement"
     }
   },
   "David Bowie - Space Oddity.cho": {
@@ -598,10 +599,11 @@
     }
   },
   "Kamelot - Psáno na březové kůře.cho": {
-    "hash": "8ca66a6b07ab77117ccd85cc9da46585326173b268a2cde92042e1fe3b391654",
+    "hash": "fd8e0279204cae2fe8ebedae25765590e84381cfdb07d5a34a89fa6b713f8517",
     "lines": {
-      "6": "missing",
-      "13": "harmony"
+      "6": "placement",
+      "13": "harmony",
+      "21": "placement"
     }
   },
   "Kamelot - Zachraňte koně.cho": {
@@ -779,16 +781,18 @@
     }
   },
   "Marsyas - Zmrzlinář.cho": {
-    "hash": "5285b1599beb94cc781fcde11758db9b764d5a908abec8d6634ad1422c71ae12",
+    "hash": "9ec616a727d930263ac7cff69c79e6ae08f669211ecccf5863132d9ed8a8d240",
     "lines": {
       "8": "harmony",
       "15": "harmony",
       "19": "harmony",
-      "23": "harmony"
+      "23": "harmony",
+      "31": "hold",
+      "35": "hold"
     }
   },
   "Matthew and the Atlas - I Will Remain.cho": {
-    "hash": "80b82bd7005d016fd1d18ff0b845768510ef061207be145c72f04ac3e6248afe",
+    "hash": "4d009108c6c0a17e0f1fb1e25f200e3db79de5e954ea0a2a1f39fdbb92483cf4",
     "lines": {
       "18": "harmony"
     }
@@ -1345,6 +1349,13 @@
       "31": "plain"
     }
   },
+  "Tenacious D - Beelzeboss.cho": {
+    "hash": "9c6ec43a692a1dfc1ca34e49263a5ddadee51a0c3271c18b8b79426cbe410312",
+    "lines": {
+      "87": "hold",
+      "140": "harmony"
+    }
+  },
   "The Beatles - Hey Jude.cho": {
     "hash": "601a51a4496fe12b214b8950031f0cf9808aa87169a8d6449f4c3c27f9ffa7f4",
     "lines": {
@@ -1360,9 +1371,14 @@
     }
   },
   "The Script - It’s Not Right for You.cho": {
-    "hash": "4079f9a43b47961b7046547b9b5b35c2ff83c29084d596914f3cca09680cbd71",
+    "hash": "a22481f036278d8ff4317a5a6cecbb3a9f24702b07dda8a745165c7cf5df85e1",
     "lines": {
-      "27": "missing"
+      "27": "hold",
+      "31": "hold",
+      "54": "hold",
+      "59": "hold",
+      "84": "hold",
+      "88": "hold"
     }
   },
   "Tomáš Klus - Chybíš mi.cho": {
@@ -1423,6 +1439,12 @@
       "27": "harmony"
     }
   },
+  "Traband - Dej mi, Bože, dobrou ženu.cho": {
+    "hash": "89010222e6b943f127120230b0b09c67bbff365e5c646d02b3a1dce9b9a3c8a1",
+    "lines": {
+      "11": "hold"
+    }
+  },
   "Traband - Deža ví.cho": {
     "hash": "e4cc52a1694dd77bdf495117dd0db00382629caa8760633e19d02210ea60bc55",
     "lines": {
@@ -1451,13 +1473,14 @@
     }
   },
   "Traband - Dušan.cho": {
-    "hash": "d0a342656abc20e0be09bc35b38fa59cdcccb9478ff57773131b4331a6cfc532",
+    "hash": "abeed9810d450e7f03e676501a024af376244aa849fbedb3b542972129a655cb",
     "lines": {
       "4": "harmony",
       "7": "harmony",
       "10": "harmony",
       "14": "harmony",
       "24": "hold",
+      "26": "hold",
       "28": "harmony"
     }
   },
@@ -1710,13 +1733,14 @@
     }
   },
   "Traband - Partyzán.cho": {
-    "hash": "aeafb586ee30b39c7e9f8108727759d22f86d36e04160c580423740fd658420f",
+    "hash": "b34c65cb02b345f9a8a0592282ddcec492425741c3567122f845878b4ae0d9d9",
     "lines": {
       "10": "placement",
       "15": "placement",
       "16": "hold",
       "28": "harmony",
       "31": "harmony",
+      "32": "hold",
       "34": "harmony",
       "37": "harmony",
       "40": "harmony",
@@ -1862,17 +1886,21 @@
     }
   },
   "Traband - Ve stejném okamžiku.cho": {
-    "hash": "555c203961eef217fcc87895193e13de03630a974df24effc73f78173670b3b0",
+    "hash": "aecf2ff69b334ea9e7111447b2b9ae40a2223bfd1db13c452c534f718fc162ce",
     "lines": {
       "5": "hold",
       "9": "harmony",
       "12": "harmony",
+      "13": "hold",
+      "17": "hold",
       "20": "harmony",
       "23": "harmony",
+      "24": "hold",
       "27": "harmony",
       "30": "harmony",
       "31": "hold",
-      "34": "harmony"
+      "34": "harmony",
+      "35": "hold"
     }
   },
   "Traband - Ve zlatém kočáře.cho": {
@@ -1882,10 +1910,13 @@
     }
   },
   "Traband - Vetřelec.cho": {
-    "hash": "2a9632e939d4189daf1e3138e88c4ffb54bb00de15abf44eb6d04993116afb53",
+    "hash": "3a6e27010d19df689b948cbac72f29e30b9b24f4991757a70a7f2836a2831631",
     "lines": {
       "41": "keychange",
-      "46": "keychange"
+      "46": "keychange",
+      "55": "hold",
+      "56": "hold",
+      "58": "hold"
     }
   },
   "Traband - Viděl jsem člověka.cho": {
