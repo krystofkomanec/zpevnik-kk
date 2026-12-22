@@ -92,7 +92,7 @@ python -X utf8 tools/build.py
 python -X utf8 tools/check_arrangements.py
 python -X utf8 tools/check_release.py --base library-49-1
 node tools/check_layout.cjs
-npx playwright test
+npx playwright test --output=test-results/playwright
 ```
 
 Prohlédni také `gaps` v souborech `test-results/arrangement-layout/layout390.json` a `layout800.json`. Velké mezery samy o sobě běh nezastaví. Porovnej ID a seznam skladeb před a po, zkontroluj diff a samostatně vykazuj pokrytí, doložené opravy, sporné případy a nezkontrolovaná místa. Uveď, co jsi ověřil z nahrávky nebo při hraní a co jen ze zápisu.

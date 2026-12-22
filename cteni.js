@@ -1527,7 +1527,7 @@ function reviewPrompt(code){
   case 'harmony':return ['wrong-chord',t('Sedí upravený doprovod při hraní?', 'Do the revised chords sound right when played?')];
   case 'keychange':return ['wrong-chord',t('Vrací se doprovod po změně tóniny už tady do F?', 'Does the accompaniment return to F here after the key change?')];
   case 'ocr':return ['lyrics',t('Je text správně přepsaný z předlohy?', 'Was this line transcribed correctly?')];
-  case 'variant':return ['wrong-chord',t('Je odlišný akord v tomto opakování záměrný?', 'Is the different chord in this repeat intentional?')];
+  case 'variant':return ['wrong-chord',t('Sedí v tomto opakování akordy i jejich pořadí?', 'Are the chords and their order correct in this repeat?')];
   case 'repeat':return ['missing-chord',t('Jsou v opakování všechny potřebné akordy?', 'Are all the chords present in this repeat?')];
   case 'missing':return ['missing-chord',t('Má tato část pokračovat bez akordů?', 'Should this passage continue without chord symbols?')];
   case 'plain':return ['missing-chord',t('Mají tyto akordy zůstat přímo v textu?', 'Should these chords stay inline with the lyrics?')];
