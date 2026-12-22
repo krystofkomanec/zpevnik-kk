@@ -1,10 +1,4 @@
 {
-  "All Time Low - Remembering Sunday.cho": {
-    "hash": "e29086ea2142aeafdea9ccd5c62a244091c17dc1936d736c110c5c7a7bf2efdd",
-    "lines": {
-      "70": "missing"
-    }
-  },
   "All Time Low - Therapy.cho": {
     "hash": "0099d7a23d7d309737218c546ac9435a6cc608c571f0839274626c7c914f17d9",
     "lines": {
@@ -172,7 +166,7 @@
     "hash": "7addffa5df519af5f97f7a8a112c133f1b3643c6956f89d559c6eb94345526fe",
     "lines": {
       "27": "notation",
-      "42": "missing",
+      "42": "placement",
       "46": "notation"
     }
   },
@@ -786,6 +780,12 @@
       "15": "harmony",
       "19": "harmony",
       "23": "harmony"
+    }
+  },
+  "Matthew and the Atlas - I Will Remain.cho": {
+    "hash": "80b82bd7005d016fd1d18ff0b845768510ef061207be145c72f04ac3e6248afe",
+    "lines": {
+      "18": "harmony"
     }
   },
   "Maxim Turbulenc (folkové) - Tři citrónky.cho": {
