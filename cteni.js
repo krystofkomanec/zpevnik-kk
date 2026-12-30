@@ -708,32 +708,38 @@ function drawLine(line,lang,seen){
  var row=make('div',undefined,line.indexOf('[')<0?'line lyrics-only':'line');
  line=line.trim().replace(/^(\[[^\]]+\])\s+(?=[A-Za-zÀ-ž])/, '$1').replace(/\](?=\[(?!\*\d+×\]))/g,'] ');
  line.split(/\s+/).forEach(function(word,i){
-  var lastMark=null,offset=0;
+  var lastMark=null;
   if(i)row.appendChild(document.createTextNode(' '));
   var w=make('span',undefined,'word'),rx=/\[([^\]]+)\](?:\[\*(\d+)×\])?([^\[]*)/g,m,first=word.indexOf('[');
   if(first!==0)w.appendChild(document.createTextNode(first<0?word:word.slice(0,first)));
-  if(first>0)offset+=first;
-  if(first<0)offset+=word.length;
+  w.freePrefix=first<0?word.length:first;
+  var offset=w.freePrefix;
   while((m=rx.exec(word))){
    var chunk=make('span',undefined,'chunk'),c=transpose(m[1],lang);
    if(c!=='N.C.'&&seen.indexOf(c)<0)seen.push(c);
-   if(lastMark){
-    var missing=lastMark.width-(offset-lastMark.offset);
-    if(missing>0){
-     lastMark.chunk.style.paddingRight=missing+'ch';
+   // The lyric stays intact. If badges compete for a syllable, use the
+   // unused space before the first change, then reserve room at the word end.
+   var start=offset,width=(c.length+(m[2]?m[2].length+1:0))*.99+1.06;
+   if(lastMark && lastMark.end>start){
+    if(lastMark.first && first>0){
+     var left=Math.min(first,lastMark.width/2,lastMark.end-start);
+     lastMark.lane.style.left=-left+'ch';
+     lastMark.end-=left;
+     w.freePrefix-=left;
     }
+    start=lastMark.end;
    }
-   lastMark={offset:offset,width:(c.length+(m[2]?m[2].length+1:0))*.99+1.06,chunk:chunk};
-   offset+=m[3].length;
    var lane=make('span',undefined,'chord-lane');
+   if(start>offset)lane.style.left=(start-offset)+'ch';
+   lastMark={first:!lastMark,end:start+width,width:width,lane:lane};
+   offset+=m[3].length;
    var badge=make('span',c,'ch');
    if(m[2])badge.appendChild(make('small',' '+m[2]+'×'));
    lane.appendChild(badge);chunk.appendChild(lane);
    chunk.appendChild(document.createTextNode(m[3]||'\u200b'));w.appendChild(chunk);
   }
-  if(lastMark && offset-lastMark.offset<lastMark.width)w.style.paddingRight=(lastMark.width-offset+lastMark.offset)+'ch';
+  if(lastMark && lastMark.end>offset)w.style.paddingRight=(lastMark.end-offset)+'ch';
   w.lyric=word.replace(/\[[^\]]+\]/g,'');
-  w.freePrefix=first<0?word.length:first;
   if(w.lyric.length>20)w.className+=' long-word';
   row.appendChild(w);
  });
@@ -1235,7 +1241,8 @@ function wrapVerses(area){
   var metrics=words.map(function(word,i){
    // Use free space above the following syllables, stopping before their first chord.
    var following=words[i+1],tail=parseFloat(word.style.paddingRight)||0;
-   var reclaim=tail && following?Math.min(tail,following.freePrefix)*unit*.98:0;
+   // The ordinary inter-word space also fits under a trailing chord.
+   var reclaim=tail && following?Math.min(tail,following.freePrefix+(word.lyric && following.lyric?1:0))*unit*.98:0;
    return {lyric:word.lyric,width:word.getBoundingClientRect().width,reclaim:reclaim};
   });
   var breaks=phraseBreaks(metrics,width,unit,area.lang==='cs');

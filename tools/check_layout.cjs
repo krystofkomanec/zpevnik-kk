@@ -96,9 +96,14 @@ function measure(start) {
         const word = t.parentElement.closest('.word');
         for (const rect of range.getClientRects()) {
           checkBounds(rect);
-          if (prev && Math.abs(rect.bottom - prev.bottom) < 2 && (rect.left - prev.right) / unit > largest) {
-            largest = (rect.left - prev.right) / unit;
-            where = word && word === prev.word ? 'within' : 'between';
+          if (prev && Math.abs(rect.bottom - prev.bottom) < 2) {
+            const distance = (rect.left - prev.right) / unit;
+            const inside = word && word === prev.word;
+            if (inside && distance >= 3.9) throw Error('Gap inside a word in ' + song.file + ':' + n);
+            if (distance > largest) {
+              largest = distance;
+              where = inside ? 'within' : 'between';
+            }
           }
           prev = { right: rect.right, bottom: rect.bottom, word };
         }

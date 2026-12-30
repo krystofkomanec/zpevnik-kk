@@ -30,6 +30,32 @@ test('Hurá! separates all three choruses from its instrumental breaks', async (
 for (const [width, height] of [[390,844],[800,1280]]) {
   test.describe('reviewed scores at ' + width, () => {
     test.use({viewport:{width,height}});
+    test('nearby long chord symbols leave syllables joined in Ukolébavka', async ({page}) => {
+      await open(page, 'Ukolébavka');
+      const row = page.locator('#score [data-source-line="21"]');
+      const word = row.locator('.word').filter({has:page.locator('.ch').nth(1)}).last();
+      for (const step of ['original','transposed','play']) {
+        if (step === 'transposed') {
+          await page.click('#song-settings-button');
+          await page.click('#up');
+        }
+        if (step === 'play') await page.click('#play');
+        await expect(word.locator('.ch')).toHaveCount(2);
+        const metrics = await word.evaluate(node => {
+          const badges = [...node.querySelectorAll('.ch')].map(e=>e.getBoundingClientRect());
+          const syllables = [...node.querySelectorAll('.chunk')].map(e=>{
+            const range = document.createRange();
+            range.selectNodeContents(e.lastChild);
+            return range.getBoundingClientRect();
+          });
+          return {space:syllables[1].left-syllables[0].right,
+            overlap:badges[0].right-badges[1].left,offset:badges[0].top-badges[1].top};
+        });
+        expect(Math.abs(metrics.space)).toBeLessThan(1);
+        expect(metrics.overlap).toBeLessThan(0);
+        expect(Math.abs(metrics.offset)).toBeLessThan(1);
+      }
+    });
     test('God And Satan keeps the verse, chorus extension and vocal ending separate', async ({page}) => {
       await open(page, 'God And Satan');
       const score = page.locator('#score');
