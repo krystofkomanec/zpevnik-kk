@@ -528,8 +528,8 @@ test('Želva keeps lyric phrases and entire short verses together as the screen 
 test('song dice respect filters and reset the next score without leaving play mode', async ({page}) => {
   await page.setViewportSize({width:390,height:720});
   const errors = await openOffline(page);
-  const a = {...englishSong, title:'Dice Alpha', cho:'[D]First line\n'.repeat(60)};
-  const b = {...czechSong, title:'Dice Beta', cho:'[G]Second line\n'.repeat(60)};
+  const a = {...englishSong, title:'Dice Alpha', cho:Array.from({length:60},(_,i)=>'[D]First line '+i).join('\n')};
+  const b = {...czechSong, title:'Dice Beta', cho:Array.from({length:60},(_,i)=>'[G]Second line '+i).join('\n')};
   const c = {...englishSong, id:'01234567-89ab-cdef-0123-456789abcde3', file:'Third.cho', title:'Third'};
   await install(page,[a,b,c]);
   await page.locator('#home-button').click();
@@ -1486,4 +1486,47 @@ test('invalid update metadata never replaces the working offline library',async(
   await page.reload();
   await expect(page.locator('#list .item')).toContainText(englishSong.title);
   expect(errors).toEqual([]);
+});
+
+test('counts adjacent copies, keeps the place of later returns and preserves variants',async({page})=>{
+  const errors=await openOffline(page);
+  const refrain=['{comment: Refrén}','[C]One','[D]Two'];
+  const cho=[...refrain,'',...refrain,...refrain,'{comment: Sloka}','[F]Verse',
+    ...refrain,'{comment: Refrén}','[C]One','[G]Two','{comment: Outro}','[D]End','[D]End'].join('\n');
+  await install(page,[{...czechSong,cho}]);
+  const score=page.locator('#score'),toggles=score.locator('.repeat-toggle');
+  await expect(toggles).toHaveText(['(3×)','(2)','(2×)']);
+  await expect(score.locator('.ch')).toHaveText(['C','D','F','C','G','D']);
+  await toggles.nth(1).click();
+  await expect(score.locator('.ch')).toHaveText(['C','D','F','C','D','C','G','D']);
+  await page.click('#song-settings-button');
+  await page.click('#up');
+  await expect(toggles.nth(1)).toHaveAttribute('aria-expanded','true');
+  await page.click('#play');
+  await toggles.first().click();
+  await toggles.last().click();
+  await expect(score.locator('.line')).toHaveCount(13);
+  await expect(score.locator('[data-source-line="5"]')).toBeVisible();
+  await toggles.first().click();
+  await expect(toggles.first()).toHaveText('(3×)');
+  expect(errors).toEqual([]);
+});
+
+test('printed counts, review markers, saved notes and distinct endings stay visible',async({page})=>{
+  await openOffline(page);
+  const cho=['{soc: Refrén (2×)}','[C]a','[C]a','{eoc}','{comment: Bridge}','[D]a','[D]a',
+    '{comment: Intro}','[G]a','[G]a','{comment: Outro}','[C]a','[C]b','[C]a','[C]c'].join('\n');
+  await install(page,[{...czechSong,cho,review:{7:['word']}}]);
+  const score=page.locator('#score');
+  await expect(score.locator('.repeat-toggle')).toHaveText('(2×)');
+  await expect(score.locator('.check-mark')).toHaveCount(1);
+  await score.locator('.repeat-toggle').click();
+  await score.locator('[data-source-line="9"]').press('Enter');
+  await page.fill('#report-detail','This line only');
+  await page.click('#report-form [type=submit]');
+  await page.click('#song-settings-button');
+  await page.click('#up');
+  await expect(score.locator('.repeat-toggle')).toHaveCount(0);
+  await expect(score.locator('.reported')).toHaveCount(1);
+  await expect(score.locator('.line')).toHaveCount(10);
 });

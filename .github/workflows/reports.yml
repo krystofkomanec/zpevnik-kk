@@ -1,0 +1,44 @@
+name: Song reports
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Device access or queue processing
+        type: choice
+        required: true
+        options: [process, approve, revoke, probe]
+      device:
+        description: Device code only, no names or contact details (leave blank for process or probe)
+        type: string
+        required: false
+  schedule:
+    - cron: '13,43 * * * *'
+permissions:
+  contents: read
+  issues: write
+jobs:
+  reports:
+    if: >-
+      github.repository == 'krystofkomanec/zpevnik-kk' &&
+      github.ref == 'refs/heads/main' &&
+      (vars.SONGBOOK_REPORTS == 'true' || inputs.operation == 'probe') &&
+      (github.event_name == 'schedule' ||
+       (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
+        (inputs.operation == 'process' || github.run_attempt == 1)))
+    concurrency:
+      group: song-reports-${{ (inputs.operation == 'approve' || inputs.operation == 'revoke') && github.run_id || 'queue' }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check the queue or manage an approved device
+        run: node reporting/process.cjs
+        env:
+          REPORT_OPERATION: ${{ inputs.operation || 'process' }}
+          DEVICE_CODE: ${{ inputs.device }}
+          GITHUB_TOKEN: ${{ (inputs.operation == 'process' || !inputs.operation) && github.token || '' }}
+          QUEUE_KEY: ${{ secrets.SONGBOOK_QUEUE_KEY }}

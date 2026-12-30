@@ -6,7 +6,9 @@ Search titles, artists and lyrics offline. The gear beside search opens sorting 
 
 In **Play mode**, tap the left or right third of the score to turn pages, use auto-scroll or follow the visual metronome. Each song remembers your text size, transposition and capo on this device.
 
-A **?** beside a line marks a possible chord, spacing or import issue. Tap it to compare the passage, confirm **Plays correctly as written** or save a correction. New confirmations without comments follow an unchanged line and its context across updates. Personal notes and older confirmations stay with their original revision. Long-press other lines to report them. Under **Backups and reports** you can hide the prompts or export your decisions as JSON. Feedback stays local until you share it.
+A **?** beside a line marks a possible chord, spacing or import issue. Tap it to compare the passage, confirm **Plays correctly as written** or save a correction. New confirmations without comments follow an unchanged line and its context across updates. Personal notes and older confirmations stay with their original revision. Long-press other lines to report them. Under **Backups and reports** you can hide the prompts or export your decisions as JSON. Private notes and confirmations stay on this device.
+
+Repeated passages with identical lyrics and chords can be expanded by tapping the count. **Chorus (2×)** means play it twice in a row. **Chorus (2)** marks its second appearance later in the song. Different endings and passages with notes or review prompts stay visible.
 
 ## Local weather
 
@@ -34,7 +36,7 @@ Personal songs stay in this browser profile or Android installation, separate fr
 
 Upload one PDF per song to the [song inbox](https://github.com/krystofkomanec/zpevnik-kk/upload/main/inbox), named `Artist - Title.pdf`. Contributors with write access can upload directly. Other GitHub users can add a PDF to their fork and open a pull request. After it is merged and converted, the song appears in the next library update.
 
-To report a correction, long-press or right-click the affected line. Use **Library tools → Export reports** to share your notes.
+Long-press or right-click a line to save a private note. You can export your notes as JSON. When [device approval](reporting/README.md) is enabled, approved friends can also preview and submit a separate public GitHub report. **Suggest a song** in library settings sends only the title and artist for review. Approval of a device never publishes a song automatically.
 
 ### Check a catalog change
 

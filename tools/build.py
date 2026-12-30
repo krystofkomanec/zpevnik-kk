@@ -323,8 +323,11 @@ def build():
     catalog=[]
     payload.write_text(dump(dict(schema=1,version=version,songs=songs,catalog=catalog))+'\n')
     assets = ROOT / 'app'
+    reporting = os.environ.get('SONGBOOK_REPORTS', 'false').lower() == 'true'
     fingerprint = hashlib.sha256()
-    for asset in ('songbook.html', 'songbook.css', 'share.png', 'sw.js', 'personal.js', 'weather.js'):
+    if reporting:
+        fingerprint.update(b'approved-report-receiver-v1')
+    for asset in ('songbook.html', 'songbook.css', 'share.png', 'sw.js', 'personal.js', 'weather.js', 'repeats.js', 'report-schema.js', 'report-device.js', 'public-reports.js'):
         fingerprint.update((assets / asset).read_bytes())
     fingerprint.update((ROOT / 'cteni.js').read_bytes())
     app_build = fingerprint.hexdigest()[:16]
@@ -346,6 +349,11 @@ def build():
         'library': library_script,
         'preview_library': preview_library(songs),
         'reader': (ROOT / 'cteni.js').read_text()
+            .replace('/* include:repeats.js */', (assets / 'repeats.js').read_text())
+            .replace('/* include:report-schema.js */', (assets / 'report-schema.js').read_text())
+            .replace('/* include:report-device.js */', (assets / 'report-device.js').read_text())
+            .replace('/* include:public-reports.js */', (assets / 'public-reports.js').read_text()
+                     .replace('/* receiver-enabled */false', dump(reporting)))
             .replace('/* include:personal.js */', (assets / 'personal.js').read_text())
             .replace('/* include:weather.js */', (assets / 'weather.js').read_text()),
     }

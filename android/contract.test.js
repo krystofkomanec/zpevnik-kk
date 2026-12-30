@@ -104,3 +104,13 @@ test('the QR destination is an exact allowed external link on Android', () => {
   assert.ok(policy.includes('url.equals(REPO + "' + asset + '")'));
   assert.ok(policy.includes('request.isForMainFrame() && request.hasGesture()'));
 });
+
+test('reports allow the single receiver and published issue links only', () => {
+  const policy=read('app/src/main/java/cz/zpevnikkk/songbook/LocalContent.java');
+  const receiver='https://krystofkomanec.cz/zpevnik/report.php';
+  assert.ok(page.includes(receiver) && policy.includes('REPORTS = "'+receiver+'"'));
+  assert.ok(policy.includes('REPORTS.equals(u.toString())') && policy.includes('+ REPORTS +'));
+  assert.ok(policy.includes('"POST".equals(request.getMethod())'));
+  assert.ok(policy.includes('issues/[1-9][0-9]*'));
+  assert.ok(!page.includes('issues/new') && !policy.includes('issues/new'));
+});

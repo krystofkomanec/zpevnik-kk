@@ -273,6 +273,32 @@
                 <span class="switch"><input id="show-checks" type="checkbox" role="switch" checked><span class="switch-track" aria-hidden="true"></span></span>
               </label>
               <p data-en="Repeated lines with identical chords and checks share one question mark. Confirm once for all occurrences.">Stejné řádky se shodnými akordy a stejnou kontrolou mají jeden otazník. Stačí je potvrdit jednou.</p>
+              <details id="issue-device" hidden>
+                <summary data-en="Device approval for reporting">Přístup k hlášení chyb</summary>
+                <p id="device-status" role="status"></p>
+                <button id="device-create" type="button" data-en="Get device code">Získat kód zařízení</button>
+                <div id="device-details" hidden>
+                  <textarea id="device-code" rows="2" aria-label="Kód zařízení" data-en-aria-label="Device code" readonly spellcheck="false"></textarea>
+                  <div class="backup-row">
+                    <button id="device-copy" type="button" data-en="Copy code">Kopírovat kód</button>
+                    <button id="device-check" type="button" data-en="Check access">Ověřit přístup</button>
+                  </div>
+                </div>
+              </details>
+              <details id="suggest-song" hidden>
+                <summary data-en="Suggest a song">Navrhnout skladbu</summary>
+                <form id="suggest-form">
+                  <label><span data-en="Song title">Název skladby</span><input id="suggest-title" required maxlength="120" autocomplete="off"></label>
+                  <label><span data-en="Artist">Interpret</span><input id="suggest-artist" required maxlength="120" autocomplete="off"></label>
+                  <p data-en="Only the title and artist will appear publicly on GitHub. Offline suggestions wait on this device.">Na GitHubu se veřejně zobrazí jen název a interpret. Bez připojení počká návrh v zařízení.</p>
+                  <button type="submit" id="suggest-send" data-en="Submit public suggestion">Odeslat veřejný návrh</button>
+                  <p role="status" id="suggest-status"></p>
+                </form>
+              </details>
+              <section id="issue-queue" hidden>
+                <h3 data-en="GitHub reports">Hlášení pro GitHub</h3>
+                <div id="issue-outbox"></div>
+              </section>
               <button id="export-notes">Export připomínek</button>
               <button id="clear-notes" type="button" disabled data-en="Delete local reports">Smazat místní připomínky</button>
               <div id="clear-confirm" role="group" aria-labelledby="clear-question" aria-describedby="clear-warning" hidden>
@@ -433,8 +459,9 @@
       <form id="report-form">
         <h2 id="report-title" tabindex="-1"></h2>
         <p id="report-context"></p>
-        <p id="report-check" hidden></p>
         <p id="report-text"></p>
+        <div id="report-private-checks">
+        <p id="report-check" hidden></p>
         <p id="report-reference" hidden></p>
         <p id="saved-notes" hidden></p>
         <div id="check-choice" hidden>
@@ -442,6 +469,7 @@
           <button id="check-accept" type="button" aria-describedby="check-group check-hint"></button>
           <strong id="check-confirmed" hidden></strong>
           <p id="check-hint" data-en="The lyrics and chords stay the same. Your confirmation is saved on this device and included when you export reports.">Text ani akordy se nezmění. Potvrzení se uloží v tomto zařízení a bude součástí exportu připomínek.</p>
+        </div>
         </div>
         <label><span id="report-kind-label"></span>
           <select id="report-kind">
@@ -454,10 +482,27 @@
             <option value="section-break" data-en="Wrong section break">Špatně rozdělený text</option>
           </select>
         </label>
-        <label><span data-en="Note (optional)">Poznámka (nepovinná)</span><textarea id="report-detail" rows="2"></textarea>
+        <label id="local-detail"><span data-en="Private note (optional)">Soukromá poznámka (nepovinná)</span><textarea id="report-detail" rows="2"></textarea>
         </label>
+        <div id="issue-panel" hidden>
+          <label id="issue-target" hidden><span data-en="Which chord?">Který akord?</span>
+            <select id="issue-chord"></select>
+          </label>
+          <label><span data-en="Public comment (optional)">Veřejný komentář (nepovinný)</span>
+            <textarea id="issue-detail" rows="2" maxlength="300" aria-describedby="issue-warning"></textarea>
+          </label>
+          <div class="issue-preview">
+            <strong data-en="Public on GitHub">Veřejně na GitHubu</strong>
+            <p id="issue-preview"></p>
+            <p id="issue-warning"></p>
+          </div>
+          <button type="button" id="issue-send"></button>
+          <button type="button" id="issue-back" data-en="Back">Zpět</button>
+        </div>
         <p role="status" id="report-error"></p>
-        <button type="submit" data-en="Save report">Uložit připomínku</button> <button id="report-cancel" type="button" data-en="Cancel">Zrušit</button>
+        <span id="local-actions"><button type="submit" data-en="Save on device">Uložit u mě</button>
+          <button id="issue-open" hidden type="button" data-en="Report on GitHub">Nahlásit na GitHub</button></span>
+        <button id="report-cancel" type="button" data-en="Cancel">Zrušit</button>
     </form></div>
     <script>{{library}}</script>
     <script>{{reader}}</script>

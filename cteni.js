@@ -122,6 +122,7 @@ function translatePage(){
  });
  el('language').value=t('cs','en');
  weather.translate();
+ if(publicReports)publicReports.translate();
 }
 el('language').onchange=function(){
  english=this.value==='en';save('language',english?'en':'cs');translatePage();
@@ -596,6 +597,7 @@ function showLibrarySettings(open){
  settingsPanel.hidden=!open;
  document.querySelector('.library-filters').classList.toggle('expanded',open);
  settingsButton.setAttribute('aria-expanded',String(open));
+ if(open)publicReports.refresh();
  if(!open){hideClearReports();el('clear-result').hidden=true;weather.closePicker()}
  placeUpdates();
  scheduleLibrary();
@@ -1065,7 +1067,8 @@ function render(){updateDice();personal.songControls();var s=current,score=el('s
  groupStanzas(score);
  var firstLine=score.querySelector('.line');
  if(firstLine){firstLine.tabIndex=0;firstLine.setAttribute('aria-describedby','score-keys')}
- markChecks(score);schedulePages();markReports(score);chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
+ markChecks(score);markReports(score);compactRepeats(score,rows);schedulePages();
+ chartSymbols=ch;el('guitar').hidden=!ch.length;el('chords').textContent=ch.join(' · ');showCharts();el('pitch').textContent=pitchText(shift);el('pitch-hint').hidden=!shift;el('pitch-hint').textContent=pitchText(shift);el('small').disabled=size<=14;el('big').disabled=size>=40;el('down').disabled=shift<=-12;el('up').disabled=shift>=12}
 }
 var settingKinds=['capo','pitch','zoom','tempo','speed','harp'],songAliases=new Map();
 function songKey(song){return song.id?'id:'+song.id:song.file}
@@ -1260,7 +1263,7 @@ function scoreBreaks(area,positions){
   var rect=row.getBoundingClientRect(),top=rect.top-origin;
   positions.push({row:row,top:top,bottom:rect.bottom-origin});
   if(index && !keepHeading)breaks.push(top);
-  keepHeading=row.classList.contains('section');
+  keepHeading=row.classList.contains('section') && !row.classList.contains('repeat-cue');
   if(!row.classList.contains('line'))return;
   // Keep a wrapped line on one page, including its heading if there is one.
   if(rect.bottom-origin-Math.floor(breaks[breaks.length-1])<=area.clientHeight)return;
@@ -1509,6 +1512,10 @@ function groupStanzas(score){
   Array.prototype.forEach.call(block.children,function(line){line.dataset.section=title});
  });
 }
+/* include:repeats.js */
+/* include:report-schema.js */
+/* include:report-device.js */
+/* include:public-reports.js */
 var notePrefix='zpevnik.line-note.',selectedLine=null,triggerRow=null;
 // Advisory markers belong to one revision and never change ChordPro text.
 var checksToggle=el('show-checks');
@@ -1616,7 +1623,7 @@ function openReport(row,restoring){
  row.returnControl=focused && focused.classList.contains('check-mark') && row.contains(focused)?focused:null;
  selectedLine={revision:current.revision||1,line:index+1};
  if(current.id)selectedLine.id=current.id;else selectedLine.file=current.file;
- triggerRow=row;prepareCheck(row,lines);
+ triggerRow=row;publicReports.start();prepareCheck(row,lines);
  var saved=el('saved-notes');
  saved.hidden=!row.savedNotes;
  saved.textContent=row.savedNotes?t('Uložené poznámky','Saved notes')+'\n'+row.savedNotes.join('\n\n'):'';
@@ -1650,14 +1657,25 @@ reportOverlay.addEventListener('click',function(event){
 });
 el('check-accept').onclick=function(){if(selectedLine && selectedLine.checks)saveReport('as-written')};
 el('report-form').onsubmit=function(event){
- event.preventDefault();saveReport(el('report-kind').value);
+ event.preventDefault();if(!publicReports.active())saveReport(el('report-kind').value);
 };
 function saveReport(kind){
- if(!selectedLine)return;
- var record=selectedLine;record.type=kind;if(shift)record.displayShift=shift;var detail=el('report-detail').value.trim();if(detail)record.detail=detail;record.created=new Date().toISOString();
+ if(!selectedLine || publicReports.active())return;
+ var record=Object.assign({},selectedLine,{type:kind,created:new Date().toISOString()});
+ if(shift)record.displayShift=shift;
+ var detail=el('report-detail').value.trim();
+ if(detail)record.detail=detail;
  if(kind==='as-written' && !detail)record.reviewContext=triggerRow.reviewContext;
  else delete record.reviewContext;
- try{localStorage.setItem(notePrefix+Date.now()+'.'+Math.random().toString(36).slice(2),JSON.stringify(record))}
+ try{
+  var repeated=reports().some(function(old){
+   return reportSong(old)===reportSong(record) && old.revision===record.revision && old.line===record.line &&
+    old.type===record.type && old.detail===record.detail && (old.displayShift||0)===(record.displayShift||0) &&
+    old.reviewContext===record.reviewContext && JSON.stringify(old.checks)===JSON.stringify(record.checks);
+  });
+  if(repeated){closeReport();return}
+  localStorage.setItem(notePrefix+Date.now()+'.'+Math.random().toString(36).slice(2),JSON.stringify(record));
+ }
  catch(error){el('report-error').textContent=t('Připomínku se nepodařilo uložit.','Could not save this report.');return}
  flagReported(triggerRow,record);closeReport();reportCount();
  refreshNoteIcons();
@@ -1983,7 +2001,7 @@ document.addEventListener('keydown',function(e){
  if(selectedLine){
   if(e.key==='Escape'){closeReport();return}
   if(e.key==='Tab'){
-   var first=el('check-accept').hidden?el('report-kind'):el('check-accept'),last=el('report-cancel');
+   var first=publicReports.active() || el('check-accept').hidden?el('report-kind'):el('check-accept'),last=el('report-cancel');
    if(e.shiftKey && (document.activeElement===first || document.activeElement===el('report-title'))){e.preventDefault();last.focus()}
    if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus()}
   }
@@ -2238,6 +2256,7 @@ if(isAppleTouch && hosted){
  }
 }
 personal.load().then(function(){
+ publicReports.refresh();
 translatePage();theme();
 el('search').value=libraryView.query;
 var initialView=history.state && history.state.songbookView;

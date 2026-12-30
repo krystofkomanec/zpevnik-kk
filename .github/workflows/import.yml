@@ -20,6 +20,8 @@ jobs:
           ref: main
           persist-credentials: false
           fetch-depth: 0
+      - name: Check report authentication on loopback
+        run: php reporting/test.php
       - name: Install PDF and OCR tools
         run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils tesseract-ocr-eng tesseract-ocr-ces
       - name: Test arrangement conversion
@@ -27,6 +29,7 @@ jobs:
       - name: Build songbook
         env:
           FAIL_ON_IMPORT_ERROR: 'true'
+          SONGBOOK_REPORTS: ${{ vars.SONGBOOK_REPORTS }}
           SONGBOOK_RELEASE: ${{ github.run_number }}
           REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
         run: python3 tools/build.py

@@ -33,6 +33,12 @@ for (const [width, height] of [[390,844],[800,1280]]) {
     test('God And Satan keeps the verse, chorus extension and vocal ending separate', async ({page}) => {
       await open(page, 'God And Satan');
       const score = page.locator('#score');
+      // The first four outro lines are two copies of the same pair.
+      const repeat = score.locator('.section').filter({hasText:'Outro'}).locator('.repeat-toggle');
+      await expect(repeat).toHaveText('(2×)');
+      await expect(score.locator('.ch')).toHaveCount(96);
+      await expect(score.locator('.stanza-block').last().locator('.line')).toHaveCount(3);
+      await repeat.click();
       for (const play of [false,true]) {
         if (play) await page.locator('#play').click();
         await expect(score.locator('.ch')).toHaveCount(103);

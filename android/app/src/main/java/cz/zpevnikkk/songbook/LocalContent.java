@@ -17,10 +17,11 @@ final class LocalContent extends WebViewClient {
     private static final String RAW = "https://raw.githubusercontent.com/krystofkomanec/zpevnik-kk/main/";
     private static final String API = "https://api.github.com/repos/krystofkomanec/zpevnik-kk/contents/";
     static final String ORIGIN = "https://appassets.androidplatform.net";
+    private static final String REPORTS = "https://krystofkomanec.cz/zpevnik/report.php";
     private static final String FORECAST = "https://api.open-meteo.com/v1/forecast";
     private static final String PLACES = "https://geocoding-api.open-meteo.com/v1/search";
     private static final String POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-        + "img-src data: blob:; connect-src " + RAW + " " + WEB + " " + API + " " + FORECAST + " " + PLACES + " blob:; "
+        + "img-src data: blob:; connect-src " + RAW + " " + WEB + " " + API + " " + FORECAST + " " + PLACES + " " + REPORTS + " blob:; "
         + "worker-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
     private final AssetManager assets;
     private final String adapter;
@@ -44,8 +45,9 @@ final class LocalContent extends WebViewClient {
     @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
         String url = request.getUrl().toString();
         if (page.equals(url)) return false;
+        boolean issue = url.matches(java.util.regex.Pattern.quote(REPO) + "issues/[1-9][0-9]*");
         if (request.isForMainFrame() && request.hasGesture() &&
-            (url.equals(REPO + "upload/main/inbox") || url.equals(REPO + "releases") ||
+            (issue || url.equals(REPO + "upload/main/inbox") || url.equals(REPO + "releases") ||
              url.equals("https://open-meteo.com/") ||
              url.equals("https://krystofkomanec.github.io/zpevnik-kk/download.html") ||
              url.equals(REPO + "releases/latest/download/zpevnik-kk.apk") ||
@@ -73,6 +75,8 @@ final class LocalContent extends WebViewClient {
                 return blocked();
             }
         }
+        if (!request.isForMainFrame() && REPORTS.equals(u.toString()) &&
+            ("POST".equals(request.getMethod()) || "OPTIONS".equals(request.getMethod()))) return null;
         String base = u.buildUpon().clearQuery().fragment(null).build().toString();
         if (!request.isForMainFrame() && ("GET".equals(request.getMethod()) || "OPTIONS".equals(request.getMethod())) &&
             (base.equals(FORECAST) || base.equals(PLACES) ||

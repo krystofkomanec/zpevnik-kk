@@ -426,7 +426,7 @@ summary {
   color:var(--accent);
   font:600 1.18rem/1.25 Georgia,serif;
 }
-.tool-group > button,.tool-group > a,.backup-row button {
+.tool-group > button,.tool-group > a,.backup-row button,#device-create {
   display:flex;
   align-items:center;
   justify-content:center;
@@ -1768,3 +1768,44 @@ body:not(.browse) #library .library-title { align-items:center }
   .item[aria-current=true],mark.search-hit { outline:2px solid Highlight; outline-offset:-2px }
   button:focus-visible,summary:focus-visible { outline:3px solid Highlight }
 }
+
+/* Sharing is a separate, explicit step. Keep local text out of the preview. */
+#issue-open,#issue-back,#issue-queue button {
+  color:var(--accent); background:var(--surface); border:1px solid var(--outline);
+}
+#report-form #issue-send { background:var(--accent); color:var(--paper); border:1px solid var(--accent) }
+#report-form #report-cancel { border:0; color:var(--muted); background:transparent }
+.issue-preview,#issue-queue {
+  padding:12px; margin:12px 0; border-radius:10px; background:var(--wash); color:var(--ink);
+  font-size:.92rem; line-height:1.45; overflow-wrap:break-word;
+}
+#issue-queue h3 { margin:0; font-size:1rem }
+#issue-queue button { min-height:48px; margin:4px 6px 0 0 }
+#issue-queue .issue-draft { display:block; padding:10px 0; border-bottom:1px solid var(--edge) }
+#issue-queue .issue-draft:last-child { padding-bottom:0; border:0 }
+#issue-queue p,#report-form #issue-warning { margin:4px 0 0; color:var(--muted) }
+#issue-preview { white-space:pre-wrap; word-break:break-word }
+#report-form #report-error { padding:8px 0; font-weight:600 }
+
+#issue-device,#suggest-song { margin:12px 0; border-top:1px solid var(--edge); padding-top:10px }
+#issue-device summary,#suggest-song summary { color:var(--accent); cursor:pointer; padding:8px 0; font-weight:600 }
+#device-code { display:block; resize:none; box-sizing:border-box; width:100%; min-width:0; background:var(--wash); color:var(--ink); margin-top:10px; padding:10px 6px; border:0; border-radius:6px; font:14px/1.5 monospace }
+
+#score .repeat-toggle {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:36px; min-width:54px; padding:2px .52em; gap:.4em;
+  color:var(--accent); background:var(--wash); border:1px solid var(--edge);
+  font:600 .85em/1.3 system-ui,sans-serif; border-radius:9px; white-space:nowrap;
+}
+#score .repeat-toggle::after {
+  content:""; width:.36em; height:.36em; border-right:2px solid; border-bottom:2px solid;
+  transform:translateY(-.1em) rotate(45deg);
+}
+#score .repeat-toggle[aria-expanded=true]::after { transform:translateY(.1em) rotate(225deg) }
+#score .repeat-only { margin-top:.5em }
+#score .repeat-label { flex-wrap:wrap; overflow-wrap:anywhere }
+
+#suggest-form label { display:block; margin-top:9px; font-size:.94rem }
+#suggest-form input,#suggest-send { display:block; padding:9px; width:100%; min-height:44px; margin-top:6px; border:1px solid var(--outline); border-radius:9px; background:var(--surface); color:var(--ink) }
+#suggest-send { margin-top:12px; background:var(--accent); color:var(--paper); border-color:var(--accent) }
+#suggest-status:empty { display:none }

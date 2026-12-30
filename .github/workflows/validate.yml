@@ -21,12 +21,15 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - name: Check report authentication on loopback
+        run: php reporting/test.php
       - name: Install PDF tools
         run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils tesseract-ocr-eng tesseract-ocr-ces
       - name: Run build and conversion regressions
         run: python3 -m unittest discover -s tools -v
       - name: Build and verify repeatability
         env:
+          SONGBOOK_REPORTS: ${{ vars.SONGBOOK_REPORTS }}
           REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
         run: |
           python3 tools/build.py

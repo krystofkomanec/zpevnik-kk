@@ -26,6 +26,9 @@ function install() {
       current = song;
       loadSongSettings();
       render();
+      if (window.expandAllRepeats) {
+        for (const toggle of document.querySelectorAll('#score .repeat-toggle[aria-expanded="false"]')) toggle.click();
+      }
       if (layoutFrame) cancelAnimationFrame(layoutFrame);
       measurePages();
       return pages;
@@ -104,6 +107,7 @@ function measure(start) {
     }
     const blank = pages.slice(0, -1).map(x => area.clientHeight - (x.end - x.start));
     return {
+      repeats: area.querySelectorAll('.repeat-toggle').length,
       file: song.file, id: song.id, markers: marks.length, lines: lines.length, pages: pages.length, gaps,
       collisions: [...new Set(collisions)], splits: [...new Set(splits)], clipped: [...new Set(clipped)],
       lost, vertical, maxBlank: Math.round(Math.max(0, ...blank)), overflow: area.scrollWidth - area.clientWidth
@@ -124,6 +128,7 @@ async function run() {
         ? route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }) : route.abort());
       await page.goto('https://appassets.androidplatform.net/index.html');
       await page.waitForSelector('#list .item', { timeout: 5000 });
+      await page.evaluate(flag => {window.expandAllRepeats = flag}, process.env.KK_EXPAND_REPEATS === '1');
       const actual = await page.evaluate(() => window.audit.enter());
       const expected = new Map(library.songs.map(s => [s.id, s]));
       assert.equal(expected.size, library.songs.length, 'Duplicate arrangement IDs');
